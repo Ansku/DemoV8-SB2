@@ -46,3 +46,5 @@ hs_err_pid*.log
 ### Local
 local/
 error-screenshots/
+styles.css
+*.cache

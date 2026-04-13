@@ -1,0 +1,588 @@
+package com.demo.application.ui.view;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+
+import org.junit.Before;
+import org.junit.Test;
+
+import com.demo.application.data.Availability;
+import com.demo.application.data.Category;
+import com.demo.application.data.Product;
+import com.demo.application.service.AppDataCache;
+import com.demo.application.service.ProductDataService;
+import com.demo.application.service.UserService;
+import com.vaadin.addon.charts.Chart;
+import com.vaadin.addon.charts.model.DataSeries;
+import com.vaadin.server.ServiceException;
+import com.vaadin.testbench.uiunittest.UIUnitTest;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.Grid;
+import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
+
+/**
+ * UI unit tests for the filtering logic added to {@link ProductView}.
+ * <p>
+ * The view starts on the MOCK data set which contains three products:
+ * <ul>
+ * <li>Book A — 12.99 €, AVAILABLE, stock 5, category {Books}</li>
+ * <li>Gadget B — 99.00 €, COMING, stock 0, category {Electronics}</li>
+ * <li>Book C — 7.50 €, DISCONTINUED, stock 2, category {Books,
+ * Electronics}</li>
+ * </ul>
+ */
+public class ProductViewFilterTest extends UIUnitTest {
+
+    private UI ui;
+    private ProductDataService productDataService;
+    private UserService userService;
+    private AppDataCache appDataCache;
+    private ProductView view;
+
+    @Before
+    public void setUp() throws ServiceException {
+        ui = mockVaadin();
+        productDataService = mock(ProductDataService.class);
+        userService = mock(UserService.class);
+        appDataCache = mock(AppDataCache.class);
+
+        when(appDataCache.getProductDataService())
+                .thenReturn(productDataService);
+        when(appDataCache.getUserService()).thenReturn(userService);
+
+        when(productDataService.getAllProducts())
+                .thenReturn(createTestProducts());
+        when(appDataCache.getProducts()).thenReturn(createTestProducts());
+
+        view = new MockProductView(appDataCache);
+        ui.setContent(view);
+    }
+
+    // ── Helper accessors ───────────────────────────────────────────────
+
+    @SuppressWarnings("unchecked")
+    private Grid<Product> grid() {
+        return $(Grid.class).id("products-grid");
+    }
+
+    private TextField nameFilter() {
+        return $(TextField.class).id("filter-name");
+    }
+
+    private TextField priceMinFilter() {
+        return $(TextField.class).id("filter-price-min");
+    }
+
+    private TextField priceMaxFilter() {
+        return $(TextField.class).id("filter-price-max");
+    }
+
+    @SuppressWarnings("unchecked")
+    private ComboBox<Availability> availabilityFilter() {
+        return $(ComboBox.class).id("filter-availability");
+    }
+
+    private TextField stockMinFilter() {
+        return $(TextField.class).id("filter-stock-min");
+    }
+
+    @SuppressWarnings("unchecked")
+    private ComboBox<Category> categoryFilter() {
+        return $(ComboBox.class).id("filter-category");
+    }
+
+    private Button clearFiltersButton() {
+        return $(Button.class).id("clear-filters-btn");
+    }
+
+    // ── Filter widget existence ────────────────────────────────────────
+
+    @Test
+    public void filterRow_nameFieldExists() {
+        assertNotNull("Name filter field should exist", nameFilter());
+    }
+
+    @Test
+    public void filterRow_priceMinFieldExists() {
+        assertNotNull("Price min filter field should exist", priceMinFilter());
+    }
+
+    @Test
+    public void filterRow_priceMaxFieldExists() {
+        assertNotNull("Price max filter field should exist", priceMaxFilter());
+    }
+
+    @Test
+    public void filterRow_availabilityComboBoxExists() {
+        assertNotNull("Availability filter should exist", availabilityFilter());
+    }
+
+    @Test
+    public void filterRow_stockMinFieldExists() {
+        assertNotNull("Stock min filter field should exist", stockMinFilter());
+    }
+
+    @Test
+    public void filterRow_categoryComboBoxExists() {
+        assertNotNull("Category filter should exist", categoryFilter());
+    }
+
+    @Test
+    public void clearFiltersButton_exists() {
+        assertNotNull("Clear Filters button should exist",
+                clearFiltersButton());
+    }
+
+    // ── Name filter ────────────────────────────────────────────────────
+
+    @Test
+    public void nameFilter_matchesSubstring() {
+        nameFilter().setValue("Book");
+        // "Book A" and "Book C" match
+        assertEquals("Two products should match 'Book'", 2,
+                test(grid()).size());
+    }
+
+    @Test
+    public void nameFilter_isCaseInsensitive() {
+        nameFilter().setValue("gadget");
+        assertEquals("One product should match 'gadget'", 1,
+                test(grid()).size());
+    }
+
+    @Test
+    public void nameFilter_noMatch_showsEmpty() {
+        nameFilter().setValue("Nonexistent");
+        assertEquals("No products should match 'Nonexistent'", 0,
+                test(grid()).size());
+    }
+
+    @Test
+    public void nameFilter_empty_showsAll() {
+        nameFilter().setValue("Book");
+        assertEquals(2, test(grid()).size());
+        nameFilter().setValue("");
+        assertEquals("All products should show when filter is cleared", 3,
+                test(grid()).size());
+    }
+
+    @Test
+    public void nameFilter_whitespaceOnly_showsAll() {
+        nameFilter().setValue("   ");
+        assertEquals("Whitespace-only filter should show all products", 3,
+                test(grid()).size());
+    }
+
+    // ── Price min filter ───────────────────────────────────────────────
+
+    @Test
+    public void priceMinFilter_filtersProductsBelowThreshold() {
+        priceMinFilter().setValue("10");
+        // Book A (12.99) and Gadget B (99.00) pass; Book C (7.50) does not
+        assertEquals("Two products should have price >= 10", 2,
+                test(grid()).size());
+    }
+
+    @Test
+    public void priceMinFilter_exactMatch_isInclusive() {
+        priceMinFilter().setValue("12.99");
+        // Book A (12.99) and Gadget B (99.00) pass
+        assertEquals("Products with price exactly equal to min should pass", 2,
+                test(grid()).size());
+    }
+
+    @Test
+    public void priceMinFilter_invalidInput_showsAll() {
+        priceMinFilter().setValue("abc");
+        assertEquals("Invalid price input should show all products", 3,
+                test(grid()).size());
+    }
+
+    @Test
+    public void priceMinFilter_negativeInput_showsAll() {
+        priceMinFilter().setValue("-5");
+        assertEquals("Negative price input should be ignored and show all", 3,
+                test(grid()).size());
+    }
+
+    // ── Price max filter ───────────────────────────────────────────────
+
+    @Test
+    public void priceMaxFilter_filtersProductsAboveThreshold() {
+        priceMaxFilter().setValue("50");
+        // Book A (12.99) and Book C (7.50) pass; Gadget B (99.00) does not
+        assertEquals("Two products should have price <= 50", 2,
+                test(grid()).size());
+    }
+
+    @Test
+    public void priceMaxFilter_exactMatch_isInclusive() {
+        priceMaxFilter().setValue("99.00");
+        // All three pass
+        assertEquals("Products with price exactly equal to max should pass", 3,
+                test(grid()).size());
+    }
+
+    // ── Price range filter ─────────────────────────────────────────────
+
+    @Test
+    public void priceRange_combinedMinAndMax() {
+        priceMinFilter().setValue("10");
+        priceMaxFilter().setValue("50");
+        // Only Book A (12.99) passes
+        assertEquals("Only Book A should be in the 10–50 range", 1,
+                test(grid()).size());
+    }
+
+    // ── Availability filter ────────────────────────────────────────────
+
+    @Test
+    public void availabilityFilter_available_showsOnlyAvailable() {
+        availabilityFilter().setValue(Availability.AVAILABLE);
+        assertEquals("One product should be AVAILABLE", 1, test(grid()).size());
+    }
+
+    @Test
+    public void availabilityFilter_coming_showsOnlyComing() {
+        availabilityFilter().setValue(Availability.COMING);
+        assertEquals("One product should be COMING", 1, test(grid()).size());
+    }
+
+    @Test
+    public void availabilityFilter_discontinued_showsOnlyDiscontinued() {
+        availabilityFilter().setValue(Availability.DISCONTINUED);
+        assertEquals("One product should be DISCONTINUED", 1,
+                test(grid()).size());
+    }
+
+    @Test
+    public void availabilityFilter_null_showsAll() {
+        availabilityFilter().setValue(Availability.AVAILABLE);
+        assertEquals(1, test(grid()).size());
+        availabilityFilter().setValue(null);
+        assertEquals("Clearing availability filter should show all products", 3,
+                test(grid()).size());
+    }
+
+    // ── Stock min filter ───────────────────────────────────────────────
+
+    @Test
+    public void stockMinFilter_filtersProductsBelowThreshold() {
+        stockMinFilter().setValue("3");
+        // Only Book A (5) passes; Gadget B (0) and Book C (2) do not
+        assertEquals("One product should have stock >= 3", 1,
+                test(grid()).size());
+    }
+
+    @Test
+    public void stockMinFilter_zero_showsAll() {
+        stockMinFilter().setValue("0");
+        assertEquals("Min stock of 0 should show all products", 3,
+                test(grid()).size());
+    }
+
+    @Test
+    public void stockMinFilter_exactMatch_isInclusive() {
+        stockMinFilter().setValue("2");
+        // Book A (5) and Book C (2) pass
+        assertEquals("Products with stock exactly equal to min should pass", 2,
+                test(grid()).size());
+    }
+
+    @Test
+    public void stockMinFilter_invalidInput_showsAll() {
+        stockMinFilter().setValue("xyz");
+        assertEquals("Invalid stock input should show all products", 3,
+                test(grid()).size());
+    }
+
+    @Test
+    public void stockMinFilter_negativeInput_showsAll() {
+        stockMinFilter().setValue("-1");
+        assertEquals("Negative stock input should be ignored and show all", 3,
+                test(grid()).size());
+    }
+
+    // ── Category filter ────────────────────────────────────────────────
+
+    @Test
+    public void categoryFilter_booksCategory_showsMatchingProducts() {
+        Category books = findCategoryByName("Books");
+        assertNotNull("Books category should be available", books);
+        categoryFilter().setValue(books);
+        // Book A {Books} and Book C {Books, Electronics}
+        assertEquals("Two products should have the 'Books' category", 2,
+                test(grid()).size());
+    }
+
+    @Test
+    public void categoryFilter_electronicsCategory_showsMatchingProducts() {
+        Category electronics = findCategoryByName("Electronics");
+        assertNotNull("Electronics category should be available", electronics);
+        categoryFilter().setValue(electronics);
+        // Gadget B {Electronics} and Book C {Books, Electronics}
+        assertEquals("Two products should have the 'Electronics' category", 2,
+                test(grid()).size());
+    }
+
+    @Test
+    public void categoryFilter_null_showsAll() {
+        Category books = findCategoryByName("Books");
+        categoryFilter().setValue(books);
+        assertEquals(2, test(grid()).size());
+        categoryFilter().setValue(null);
+        assertEquals("Clearing category filter should show all products", 3,
+                test(grid()).size());
+    }
+
+    // ── Combined filters ───────────────────────────────────────────────
+
+    @Test
+    public void combinedFilters_nameAndAvailability() {
+        nameFilter().setValue("Book");
+        availabilityFilter().setValue(Availability.AVAILABLE);
+        // Only "Book A" matches both
+        assertEquals("Only Book A should match name 'Book' + AVAILABLE", 1,
+                test(grid()).size());
+    }
+
+    @Test
+    public void combinedFilters_nameAndPriceRange() {
+        nameFilter().setValue("Book");
+        priceMinFilter().setValue("10");
+        // Book A (12.99) matches name and price; Book C (7.50) fails price
+        assertEquals("Only Book A should match name 'Book' + price >= 10", 1,
+                test(grid()).size());
+    }
+
+    @Test
+    public void combinedFilters_categoryAndStock() {
+        Category electronics = findCategoryByName("Electronics");
+        categoryFilter().setValue(electronics);
+        stockMinFilter().setValue("1");
+        // Book C has Electronics and stock 2; Gadget B has Electronics but
+        // stock 0
+        assertEquals("Only Book C should match 'Electronics' + stock >= 1", 1,
+                test(grid()).size());
+    }
+
+    @Test
+    public void combinedFilters_allFiltersActive_narrowsToSingleProduct() {
+        Category books = findCategoryByName("Books");
+        nameFilter().setValue("Book A");
+        priceMinFilter().setValue("10");
+        priceMaxFilter().setValue("20");
+        availabilityFilter().setValue(Availability.AVAILABLE);
+        stockMinFilter().setValue("3");
+        categoryFilter().setValue(books);
+        assertEquals("Only Book A should pass all filters", 1,
+                test(grid()).size());
+    }
+
+    @Test
+    public void combinedFilters_allFiltersActive_noMatch() {
+        nameFilter().setValue("Gadget");
+        availabilityFilter().setValue(Availability.AVAILABLE);
+        // Gadget B is COMING, not AVAILABLE
+        assertEquals("No products should match conflicting filters", 0,
+                test(grid()).size());
+    }
+
+    // ── Clear filters ──────────────────────────────────────────────────
+
+    @Test
+    public void clearFilters_resetsAllFiltersAndShowsAllProducts() {
+        // Apply several filters
+        nameFilter().setValue("Book");
+        availabilityFilter().setValue(Availability.AVAILABLE);
+        assertEquals(1, test(grid()).size());
+
+        // Clear all
+        test(clearFiltersButton()).click();
+
+        assertEquals("All products should show after clearing filters", 3,
+                test(grid()).size());
+    }
+
+    @Test
+    public void clearFilters_resetsFilterFieldValues() {
+        nameFilter().setValue("test");
+        priceMinFilter().setValue("10");
+        priceMaxFilter().setValue("50");
+        stockMinFilter().setValue("3");
+
+        test(clearFiltersButton()).click();
+
+        assertEquals("Name filter should be empty", "",
+                nameFilter().getValue());
+        assertEquals("Price min filter should be empty", "",
+                priceMinFilter().getValue());
+        assertEquals("Price max filter should be empty", "",
+                priceMaxFilter().getValue());
+        assertEquals("Stock min filter should be empty", "",
+                stockMinFilter().getValue());
+    }
+
+    // ── Data set switching with filters ────────────────────────────────
+
+    @Test
+    public void switchDataSet_reappliesActiveFilters() {
+        // Apply a name filter on MOCK data
+        nameFilter().setValue("Book");
+        assertEquals("Should show 2 on MOCK", 2, test(grid()).size());
+
+        // Switch to DATABASE
+        Button switchButton = $(Button.class).caption("Switch data set")
+                .first();
+        test(switchButton).click();
+
+        // Same filter should still be active on DATABASE data
+        // (database test data also has "Book A" and "Book C")
+        assertEquals("Name filter should be re-applied after switch", 2,
+                test(grid()).size());
+    }
+
+    @Test
+    public void switchDataSet_andBack_filtersStillActive() {
+        nameFilter().setValue("Gadget");
+        assertEquals(1, test(grid()).size());
+
+        // Switch to DATABASE, then back to MOCK
+        Button switchButton = $(Button.class).caption("Switch data set")
+                .first();
+        test(switchButton).click();
+        test(switchButton).click();
+
+        assertEquals("Filter should still be active after toggling back", 1,
+                test(grid()).size());
+    }
+
+    // ── Pie chart synchronisation ──────────────────────────────────────
+
+    @Test
+    public void filter_updatesPieChart() {
+        Chart chart = $(Chart.class).first();
+        assertNotNull("Pie chart should exist", chart);
+
+        // Apply filter that shows only 1 product
+        availabilityFilter().setValue(Availability.AVAILABLE);
+
+        // Pie chart series should be updated (not empty)
+        DataSeries series = (DataSeries) chart.getConfiguration().getSeries()
+                .get(0);
+        assertNotNull("Pie chart should have a data series after filtering",
+                series);
+        // The single matching product (Book A, stock 5, category Books) should
+        // produce exactly one data point.
+        assertEquals("Pie chart should show one category for filtered data", 1,
+                series.getData().size());
+    }
+
+    @Test
+    public void clearFilters_updatesPieChart() {
+        Chart chart = $(Chart.class).first();
+        availabilityFilter().setValue(Availability.AVAILABLE);
+
+        DataSeries seriesFiltered = (DataSeries) chart.getConfiguration()
+                .getSeries().get(0);
+        int filteredSize = seriesFiltered.getData().size();
+
+        test(clearFiltersButton()).click();
+
+        DataSeries seriesAll = (DataSeries) chart.getConfiguration().getSeries()
+                .get(0);
+        // With all products showing, there are 2 categories (Books and
+        // Electronics)
+        assertEquals("Pie chart should reflect all categories after clearing",
+                2, seriesAll.getData().size());
+    }
+
+    // ── Edge cases ─────────────────────────────────────────────────────
+
+    @Test
+    public void priceMinFilter_blank_afterPreviousValue_showsAll() {
+        priceMinFilter().setValue("50");
+        assertEquals(1, test(grid()).size()); // only Gadget B
+        priceMinFilter().setValue("");
+        assertEquals("Clearing price min should show all products", 3,
+                test(grid()).size());
+    }
+
+    @Test
+    public void stockMinFilter_blank_afterPreviousValue_showsAll() {
+        stockMinFilter().setValue("5");
+        assertEquals(1, test(grid()).size()); // only Book A
+        stockMinFilter().setValue("");
+        assertEquals("Clearing stock min should show all products", 3,
+                test(grid()).size());
+    }
+
+    // ── Test data ──────────────────────────────────────────────────────
+
+    /**
+     * Finds a category by name from the category filter's combo box items.
+     *
+     * @param name
+     *            the category name to search for
+     * @return the matching Category, or {@code null}
+     */
+    @SuppressWarnings("unchecked")
+    private Category findCategoryByName(String name) {
+        ComboBox<Category> combo = categoryFilter();
+        // The ComboBox uses a ListDataProvider; fetch its items
+        return ((com.vaadin.data.provider.ListDataProvider<Category>) combo
+                .getDataProvider()).getItems().stream()
+                        .filter(cat -> name.equals(cat.getName())).findFirst()
+                        .orElse(null);
+    }
+
+    /**
+     * Creates a small set of test products matching the mock data in
+     * {@code ProductView.sortedProducts()}.
+     *
+     * @return list of test products
+     */
+    private List<Product> createTestProducts() {
+        List<Product> products = new ArrayList<>();
+        Category cat1 = new Category();
+        cat1.setName("Books");
+        Category cat2 = new Category();
+        cat2.setName("Electronics");
+
+        Product p1 = new Product();
+        p1.setProductName("Book A");
+        p1.setPrice(new BigDecimal("12.99"));
+        p1.setAvailability(Availability.AVAILABLE);
+        p1.setStockCount(5);
+        p1.setCategories(new HashSet<>(Arrays.asList(cat1)));
+
+        Product p2 = new Product();
+        p2.setProductName("Gadget B");
+        p2.setPrice(new BigDecimal("99.00"));
+        p2.setAvailability(Availability.COMING);
+        p2.setStockCount(0);
+        p2.setCategories(new HashSet<>(Arrays.asList(cat2)));
+
+        Product p3 = new Product();
+        p3.setProductName("Book C");
+        p3.setPrice(new BigDecimal("7.50"));
+        p3.setAvailability(Availability.DISCONTINUED);
+        p3.setStockCount(2);
+        p3.setCategories(new HashSet<>(Arrays.asList(cat1, cat2)));
+
+        products.add(p1);
+        products.add(p2);
+        products.add(p3);
+        return products;
+    }
+}

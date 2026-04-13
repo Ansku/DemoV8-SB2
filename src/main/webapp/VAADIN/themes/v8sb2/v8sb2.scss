@@ -1,0 +1,43 @@
+/*
+ * Custom theme for DemoV8-SB2 application.
+ */
+
+ @import "../valo/valo.scss";
+
+ @mixin v8sb2 {
+  @include valo;
+
+  // white background for borderless text fields
+  .v-textfield-custom-bg {
+    background-color: #ffffff;
+  }
+
+  // a bit darker background to make the borderless fields stand out
+  .v-verticallayout-custom-bg {
+    background-color: rgb(240, 244, 247);
+  }
+   
+  /* HelloView main content */
+  .hello-content {
+    display: flex;
+    flex-direction: row;
+    gap: 1em;
+  }
+
+  .hello-image {
+    height: auto;
+    min-width: 50px;
+    max-width: 100%;
+    min-height: 50px;
+    max-height: 100%;
+    display: block;
+    background: #eee;
+  }
+  
+  .admin-note-layout.v-margin-left {
+	padding-left: 54px;
+  }
+  .admin-note-layout .v-caption-align-center {
+    text-align: center;
+  }
+}

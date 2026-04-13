@@ -1,0 +1,10 @@
+@import "v8sb2.scss";
+@import "addons.scss";
+
+// This file prefixes all rules with the theme name to avoid causing conflicts with other themes.
+// The actual styles should be defined in mytheme.scss
+
+.v8sb2 {
+  @include addons;
+  @include v8sb2;
+}
