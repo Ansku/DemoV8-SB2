@@ -114,12 +114,12 @@ public class MainView extends VerticalLayout {
         Button helloBtn = new Button("Hello",
                 e -> showView(new HelloView(), subViewContent));
         helloBtn.setId("nav-hello");
-        Button categoryBtn = new Button("Categories",
-                e -> showView(createCategoryView(), subViewContent));
-        categoryBtn.setId("nav-categories");
         Button aboutBtn = new Button("About",
                 e -> showView(createAboutView(), subViewContent));
         aboutBtn.setId("nav-about");
+        Button categoryBtn = new Button("Categories",
+                e -> showView(createCategoryView(), subViewContent));
+        categoryBtn.setId("nav-categories");
         Button productBtn = new Button("Products",
                 e -> showView(createProductView(), subViewContent));
         productBtn.setId("nav-products");
@@ -133,7 +133,7 @@ public class MainView extends VerticalLayout {
         loginLayout.setId("nav-login-layout");
 
         // build the main view
-        navBar.addComponents(versionLabel, helloBtn, categoryBtn, aboutBtn,
+        navBar.addComponents(versionLabel, helloBtn, aboutBtn, categoryBtn,
                 productBtn, usersBtn, loginLayout);
         navBar.setComponentAlignment(versionLabel, Alignment.MIDDLE_LEFT);
         navBar.setComponentAlignment(loginLayout, Alignment.MIDDLE_RIGHT);
