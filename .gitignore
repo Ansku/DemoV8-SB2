@@ -1,0 +1,48 @@
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### GitHub Copilot
+.eclipse
+.github
+.copilot-plugin
+copilot-instructions.md
+
+### Vaadin Copilot
+.vaadin
+
+### Java crash logs
+hs_err_pid*.log
+
+### Local
+local/
+error-screenshots/
