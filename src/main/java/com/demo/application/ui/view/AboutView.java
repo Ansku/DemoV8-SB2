@@ -16,19 +16,19 @@ import com.demo.application.ui.AppDataBroadcaster.DataChangeListener;
 import com.demo.application.ui.AppDataBroadcaster.EntityType;
 import com.demo.application.ui.AppUI;
 import com.demo.application.util.SanitizationUtil;
-import com.vaadin.icons.VaadinIcons;
-import com.vaadin.shared.ui.ContentMode;
-import com.vaadin.shared.ui.MarginInfo;
-import com.vaadin.ui.Alignment;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.CheckBox;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.TabSheet;
-import com.vaadin.ui.TextArea;
-import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.themes.ValoTheme;
+import com.vaadin.featurepack.shared.ui.ContentMode;
+import com.vaadin.featurepack.ui.Alignment;
+import com.vaadin.featurepack.ui.ValoTheme;
+import com.vaadin.featurepack.ui.VerticalLayout;
+import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.featurepack.ui.MarginInfo;
+import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.featurepack.ui.FTabSheet;
+import com.vaadin.featurepack.ui.HorizontalLayout;
+import com.vaadin.flow.component.UI;
+import com.vaadin.featurepack.ui.Label;
 
 /**
  * About view that displays an admin-editable note (message of the day).
@@ -101,7 +101,7 @@ public class AboutView extends VerticalLayout implements LoginChangeListener {
     }
 
     private void init() {
-        removeAllComponents();
+        removeAll();
 
         // A horizontal layout for the top row
         final HorizontalLayout aboutRow = new HorizontalLayout();
@@ -113,10 +113,10 @@ public class AboutView extends VerticalLayout implements LoginChangeListener {
                         + "message edits always do.<br>"
                         + "Login as Admin or Super to edit the message.",
                 ContentMode.HTML);
-        CheckBox aboutCheckbox = new CheckBox("Show details");
+        Checkbox aboutCheckbox = new Checkbox("Show details");
 
         // TabSheet with dummy data below
-        TabSheet tabSheet = new TabSheet();
+        FTabSheet tabSheet = new FTabSheet();
 
         // Tab 1 layout
         VerticalLayout tab1Layout = new VerticalLayout();
@@ -124,30 +124,30 @@ public class AboutView extends VerticalLayout implements LoginChangeListener {
         Label tab1Label = new Label("This is dummy content for tab 1.");
         Label tab1Details = new Label("Dummy details for tab 1.");
         tab1Details.setVisible(false);
-        tab1Layout.addComponents(tab1Label, tab1Details);
+        tab1Layout.add(tab1Label, tab1Details);
         // Tab 2 layout
         VerticalLayout tab2Layout = new VerticalLayout();
         tab2Layout.setMargin(new MarginInfo(true, false, false, false));
         Label tab2Label = new Label("This is dummy content for tab 2.");
         Label tab2Details = new Label("Dummy details for tab 2.");
         tab2Details.setVisible(false);
-        tab2Layout.addComponents(tab2Label, tab2Details);
+        tab2Layout.add(tab2Label, tab2Details);
         // Tab 3 layout
         VerticalLayout tab3Layout = new VerticalLayout();
         tab3Layout.setMargin(new MarginInfo(true, false, false, false));
         Label tab3Label = new Label("This is dummy content for tab 3.");
         Label tab3Details = new Label("Dummy details for tab 3.");
         tab3Details.setVisible(false);
-        tab3Layout.addComponents(tab3Label, tab3Details);
+        tab3Layout.add(tab3Label, tab3Details);
 
-        tabSheet.addTab(tab1Layout, "Tab 1");
-        tabSheet.addTab(tab2Layout, "Tab 2");
-        tabSheet.addTab(tab3Layout, "Tab 3");
+        tabSheet.add("Tab 1", tab1Layout);
+        tabSheet.add("Tab 2", tab2Layout);
+        tabSheet.add("Tab 3", tab3Layout);
 
         // Build the view
-        aboutRow.addComponents(aboutLabel, aboutCheckbox);
+        aboutRow.add(aboutLabel, aboutCheckbox);
         aboutRow.setComponentAlignment(aboutCheckbox, Alignment.BOTTOM_CENTER);
-        addComponents(aboutRow, tabSheet);
+        add(aboutRow, tabSheet);
 
         // Listen to checkbox changes
         aboutCheckbox.addValueChangeListener(event -> {
@@ -159,7 +159,7 @@ public class AboutView extends VerticalLayout implements LoginChangeListener {
 
         // Info label
         Label infoLabel = new Label(
-                VaadinIcons.INFO_CIRCLE.getHtml() + " About this application");
+                VaadinIcon.INFO_CIRCLE.getHtml() + " About this application");
         infoLabel.setContentMode(ContentMode.HTML);
         infoLabel.setId("info-label");
 
@@ -167,7 +167,7 @@ public class AboutView extends VerticalLayout implements LoginChangeListener {
         adminsNote = new Label();
         adminsNote.setContentMode(ContentMode.HTML);
         adminsNote.setId("admins-note");
-        adminsNote.addStyleName("align-center");
+        adminsNote.addClassName("align-center");
         adminsNote.setWidth("500px");
 
         // Admin's note editor (hidden by default)
@@ -183,8 +183,8 @@ public class AboutView extends VerticalLayout implements LoginChangeListener {
         // Edit button (admin-only, hidden by default)
         editButton = new Button();
         editButton.setId("admin-edit");
-        editButton.setIcon(VaadinIcons.EDIT);
-        editButton.addStyleNames(ValoTheme.BUTTON_BORDERLESS,
+        editButton.setIcon(VaadinIcon.EDIT);
+        editButton.addClassNames(ValoTheme.BUTTON_BORDERLESS,
                 ValoTheme.BUTTON_SMALL);
         editButton.setDescription("Edit admin note");
         editButton.setVisible(false);
@@ -201,8 +201,8 @@ public class AboutView extends VerticalLayout implements LoginChangeListener {
         adminsNoteField.addBlurListener(blurEvent -> saveAndCloseEditor());
 
         noteLayout = new HorizontalLayout();
-        noteLayout.addStyleName("admin-note-layout");
-        noteLayout.addComponents(adminsNote, adminsNoteField, editButton);
+        noteLayout.addClassName("admin-note-layout");
+        noteLayout.add(adminsNote, adminsNoteField, editButton);
         noteLayout.setComponentAlignment(adminsNote, Alignment.MIDDLE_CENTER);
         noteLayout.setComponentAlignment(adminsNoteField,
                 Alignment.MIDDLE_CENTER);
@@ -213,7 +213,7 @@ public class AboutView extends VerticalLayout implements LoginChangeListener {
             noteLayout.setMargin(false);
         }
 
-        addComponents(infoLabel, noteLayout);
+        add(infoLabel, noteLayout);
         setComponentAlignment(infoLabel, Alignment.MIDDLE_CENTER);
         setComponentAlignment(noteLayout, Alignment.MIDDLE_CENTER);
 
@@ -280,7 +280,7 @@ public class AboutView extends VerticalLayout implements LoginChangeListener {
      * update is pushed to the browser.
      */
     private void onMessageDataChanged() {
-        final UI ui = getUI();
+        final UI ui = getUI().orElse(null);
         if (ui == null) {
             return;
         }
@@ -328,7 +328,7 @@ public class AboutView extends VerticalLayout implements LoginChangeListener {
      * @return {@code true} if the current user is authenticated
      */
     boolean isLoggedIn() {
-        UI ui = getUI();
+        UI ui = getUI().orElse(null);
         if (ui instanceof AppUI) {
             return ((AppUI) ui).isLoggedIn();
         }
@@ -341,7 +341,7 @@ public class AboutView extends VerticalLayout implements LoginChangeListener {
      * @return {@code true} if the current user is an admin
      */
     public boolean isAdmin() {
-        UI ui = getUI();
+        UI ui = getUI().orElse(null);
         if (ui instanceof AppUI) {
             return ((AppUI) ui).isAdmin();
         }

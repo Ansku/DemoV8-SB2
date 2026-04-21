@@ -17,14 +17,14 @@ import com.demo.application.ui.AppDataBroadcaster;
 import com.demo.application.ui.AppDataBroadcaster.DataChangeListener;
 import com.demo.application.ui.AppDataBroadcaster.EntityType;
 import com.demo.application.ui.AppUI;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.ComboBox;
-import com.vaadin.ui.Grid;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
-import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.renderers.ComponentRenderer;
+import com.vaadin.featurepack.ui.Vaadin8ComboBox;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.featurepack.ui.VerticalLayout;
+import com.vaadin.featurepack.util.V8Utils;
+import com.vaadin.flow.component.UI;
+import com.vaadin.featurepack.ui.Label;
+import com.vaadin.flow.component.notification.Notification;
 
 /**
  * Admin-only user management view that displays a Grid of all users and allows
@@ -93,14 +93,14 @@ public class UserManagementView extends VerticalLayout
     }
 
     private void buildView() {
-        removeAllComponents();
+        removeAll();
 
         if (!isAdmin()) {
             LOGGER.warn("user_management_access_denied: user is not admin");
             accessDeniedLabel = new Label(
                     "Access Denied. You must be an administrator to view this page.");
             accessDeniedLabel.setId("access-denied-label");
-            addComponent(accessDeniedLabel);
+            add(accessDeniedLabel);
             return;
         }
 
@@ -112,28 +112,28 @@ public class UserManagementView extends VerticalLayout
         Label titleLabel = new Label("User Management");
         titleLabel.setId("user-management-title");
 
-        grid = new Grid<>("Users");
+        grid = new Grid<>();
         grid.setId("users-grid");
         grid.setSizeFull();
 
         grid.addColumn(user -> sanitizeHtml(user.getUsername()))
-                .setCaption("Username").setId("username-column")
+                .setHeader("Username").setKey("username-column")
                 .setResizable(true);
 
         grid.addColumn(
                 user -> user.getRole() != null ? user.getRole().toString() : "")
-                .setCaption("Role").setId("role-column").setResizable(true);
+                .setHeader("Role").setKey("role-column").setResizable(true);
 
-        grid.addColumn(user -> createRoleComboBox(user),
-                new ComponentRenderer()).setCaption("Change Role")
-                .setId("change-role-column");
+        V8Utils.addColumn(grid, user -> createRoleComboBox(user),
+                new ComponentRenderer()).setHeader("Change Role")
+                .setKey("change-role-column");
 
-        grid.addColumn(user -> createDeleteButton(user),
-                new ComponentRenderer()).setCaption("Actions")
-                .setId("actions-column");
+        V8Utils.addColumn(grid, user -> createDeleteButton(user),
+                new ComponentRenderer()).setHeader("Actions")
+                .setKey("actions-column");
 
-        contentLayout.addComponents(titleLabel, grid);
-        addComponent(contentLayout);
+        contentLayout.add(titleLabel, grid);
+        add(contentLayout);
 
         refreshGrid();
     }
@@ -146,10 +146,10 @@ public class UserManagementView extends VerticalLayout
      *            the user whose role can be changed
      * @return the role change ComboBox
      */
-    private ComboBox<User.Role> createRoleComboBox(User user) {
-        ComboBox<User.Role> roleCombo = new ComboBox<>();
+    private Vaadin8ComboBox<User.Role> createRoleComboBox(User user) {
+        Vaadin8ComboBox<User.Role> roleCombo = new Vaadin8ComboBox<>();
         roleCombo.setItems(Arrays.asList(User.Role.USER, User.Role.ADMIN));
-        roleCombo.setEmptySelectionAllowed(false);
+        roleCombo.setClearButtonVisible(false);
         roleCombo.setValue(user.getRole());
         roleCombo.setWidth("120px");
 
@@ -160,7 +160,7 @@ public class UserManagementView extends VerticalLayout
         }
 
         roleCombo.addValueChangeListener(event -> {
-            if (event.isUserOriginated()) {
+            if (event.isFromClient()) {
                 User.Role newRole = event.getValue();
                 if (newRole == null) {
                     return;
@@ -203,7 +203,7 @@ public class UserManagementView extends VerticalLayout
      */
     private Button createDeleteButton(User user) {
         Button deleteButton = new Button("Delete");
-        deleteButton.addStyleName("danger");
+        deleteButton.addClassName("danger");
 
         // Prevent self-deletion
         if (isCurrentUser(user)) {
@@ -285,7 +285,7 @@ public class UserManagementView extends VerticalLayout
      * @return {@code true} if the current user is an admin
      */
     public boolean isAdmin() {
-        return ((AppUI) getUI()).isAdmin();
+        return ((AppUI) getUI().orElse(null)).isAdmin();
     }
 
     /**
@@ -295,11 +295,11 @@ public class UserManagementView extends VerticalLayout
      * @return {@code true} if the current user is authenticated
      */
     public boolean isLoggedIn() {
-        return ((AppUI) getUI()).isLoggedIn();
+        return ((AppUI) getUI().orElse(null)).isLoggedIn();
     }
 
     public void onUserDataChanged() {
-        final UI ui = getUI();
+        final UI ui = getUI().orElse(null);
         if (ui == null) {
             return;
         }

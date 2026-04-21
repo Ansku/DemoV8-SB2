@@ -36,14 +36,13 @@ import com.demo.application.ui.view.MockProductView;
 import com.demo.application.ui.view.MockUserManagementView;
 import com.demo.application.ui.view.ProductView;
 import com.demo.application.ui.view.UserManagementView;
-import com.vaadin.server.ServiceException;
-import com.vaadin.testbench.uiunittest.UIUnitTest;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.Component;
-import com.vaadin.ui.CssLayout;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.UI;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.featurepack.util.V8Utils;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.UI;
+import com.vaadin.featurepack.ui.HorizontalLayout;
+import com.vaadin.featurepack.ui.Label;
 
 /**
  * UI unit tests (browserless tests for application logic) for {@link MainView}.
@@ -84,7 +83,7 @@ public class MainViewTest extends UIUnitTest {
                         AuthorityUtils.createAuthorityList("ROLE_GUEST")));
 
         mainView = createTestMainView();
-        ui.setContent(mainView);
+        V8Utils.setContent(ui, mainView);
     }
 
     @After
@@ -111,7 +110,7 @@ public class MainViewTest extends UIUnitTest {
         Label userLabel = $(Label.class).id("nav-user");
         assertEquals("User: Guest (GUEST)", userLabel.getValue());
 
-        CssLayout subViewContent = $(CssLayout.class).id("subview-content");
+        Div subViewContent = $(Div.class).id("subview-content");
         assertSingleSubviewOfType(subViewContent, HelloView.class);
 
         assertNotNull($(Button.class).id("nav-login"));
@@ -119,7 +118,7 @@ public class MainViewTest extends UIUnitTest {
 
     @Test
     public void clickingNavigationButtons_swapsSubviewContent() {
-        CssLayout subViewContent = $(CssLayout.class).id("subview-content");
+        Div subViewContent = $(Div.class).id("subview-content");
 
         test($(Button.class).id("nav-categories")).click();
         assertSingleSubviewOfType(subViewContent, CategoryView.class);
@@ -152,7 +151,7 @@ public class MainViewTest extends UIUnitTest {
 
         // Re-create the MainView so it picks up the new security context
         mainView = createTestMainView();
-        ui.setContent(mainView);
+        V8Utils.setContent(ui, mainView);
 
         Button usersBtn = $(Button.class).id("nav-users");
         assertNotNull("Users button should exist in nav bar", usersBtn);
@@ -170,7 +169,7 @@ public class MainViewTest extends UIUnitTest {
 
         // Re-create the MainView so it picks up the new security context
         mainView = createTestMainView();
-        ui.setContent(mainView);
+        V8Utils.setContent(ui, mainView);
 
         Button usersBtn = $(Button.class).id("nav-users");
         assertNotNull("Users button should exist in nav bar", usersBtn);
@@ -202,10 +201,10 @@ public class MainViewTest extends UIUnitTest {
         };
     }
 
-    private void assertSingleSubviewOfType(CssLayout container,
+    private void assertSingleSubviewOfType(Div container,
             Class<? extends Component> expectedType) {
         assertEquals(1, container.getComponentCount());
-        Component onlyComponent = container.getComponent(0);
+        Component onlyComponent = container.getComponentAt(0);
         assertTrue(
                 "Expected content to be " + expectedType.getSimpleName()
                         + " but was " + onlyComponent.getClass().getName(),
