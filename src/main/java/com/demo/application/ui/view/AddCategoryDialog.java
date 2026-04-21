@@ -6,19 +6,20 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.demo.application.data.Category;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.FormLayout;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Notification;
-import com.vaadin.ui.TextField;
-import com.vaadin.ui.Window;
+import com.vaadin.featurepack.ui.FormLayout;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.featurepack.util.V8Utils;
+import com.vaadin.featurepack.ui.HorizontalLayout;
+import com.vaadin.flow.component.dialog.Dialog;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.component.notification.Notification;
 
 /**
  * Dialog window for adding a new or editing an existing {@link Category}.
  * Provides a field for the category name with input validation matching the
  * entity constraints ({@code min = 5, max = 40}).
  */
-public class AddCategoryDialog extends Window {
+public class AddCategoryDialog extends Dialog {
 
     private static final Logger LOGGER = LoggerFactory
             .getLogger(AddCategoryDialog.class);
@@ -63,7 +64,7 @@ public class AddCategoryDialog extends Window {
         setModal(true);
         setResizable(false);
         setWidth("400px");
-        center();
+        V8Utils.center(this);
 
         FormLayout form = new FormLayout();
         form.setMargin(true);
@@ -73,7 +74,7 @@ public class AddCategoryDialog extends Window {
         categoryNameField.setWidth("100%");
         categoryNameField.setRequiredIndicatorVisible(true);
 
-        form.addComponent(categoryNameField);
+        form.add(categoryNameField);
 
         // Pre-fill field when editing an existing category
         if (editingCategory != null) {
@@ -103,7 +104,7 @@ public class AddCategoryDialog extends Window {
         HorizontalLayout buttons = new HorizontalLayout(saveButton,
                 cancelButton);
 
-        form.addComponent(buttons);
+        form.add(buttons);
         setContent(form);
     }
 

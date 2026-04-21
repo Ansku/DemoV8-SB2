@@ -20,15 +20,15 @@ import com.demo.application.data.Product;
 import com.demo.application.service.AppDataCache;
 import com.demo.application.service.ProductDataService;
 import com.demo.application.service.UserService;
-import com.vaadin.addon.charts.Chart;
-import com.vaadin.addon.charts.model.DataSeries;
-import com.vaadin.server.ServiceException;
-import com.vaadin.testbench.uiunittest.UIUnitTest;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.ComboBox;
-import com.vaadin.ui.Grid;
-import com.vaadin.ui.TextField;
-import com.vaadin.ui.UI;
+import com.vaadin.flow.data.provider.ListDataProvider;
+import com.vaadin.featurepack.ui.Vaadin8ComboBox;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.charts.Chart;
+import com.vaadin.featurepack.util.V8Utils;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.charts.model.DataSeries;
+import com.vaadin.flow.component.textfield.TextField;
 
 /**
  * UI unit tests for the filtering logic added to {@link ProductView}.
@@ -65,7 +65,7 @@ public class ProductViewFilterTest extends UIUnitTest {
         when(appDataCache.getProducts()).thenReturn(createTestProducts());
 
         view = new MockProductView(appDataCache);
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
     }
 
     // ── Helper accessors ───────────────────────────────────────────────
@@ -88,8 +88,8 @@ public class ProductViewFilterTest extends UIUnitTest {
     }
 
     @SuppressWarnings("unchecked")
-    private ComboBox<Availability> availabilityFilter() {
-        return $(ComboBox.class).id("filter-availability");
+    private Vaadin8ComboBox<Availability> availabilityFilter() {
+        return $(Vaadin8ComboBox.class).id("filter-availability");
     }
 
     private TextField stockMinFilter() {
@@ -97,8 +97,8 @@ public class ProductViewFilterTest extends UIUnitTest {
     }
 
     @SuppressWarnings("unchecked")
-    private ComboBox<Category> categoryFilter() {
-        return $(ComboBox.class).id("filter-category");
+    private Vaadin8ComboBox<Category> categoryFilter() {
+        return $(Vaadin8ComboBox.class).id("filter-category");
     }
 
     private Button clearFiltersButton() {
@@ -538,9 +538,9 @@ public class ProductViewFilterTest extends UIUnitTest {
      */
     @SuppressWarnings("unchecked")
     private Category findCategoryByName(String name) {
-        ComboBox<Category> combo = categoryFilter();
+        Vaadin8ComboBox<Category> combo = categoryFilter();
         // The ComboBox uses a ListDataProvider; fetch its items
-        return ((com.vaadin.data.provider.ListDataProvider<Category>) combo
+        return ((ListDataProvider<Category>) combo
                 .getDataProvider()).getItems().stream()
                         .filter(cat -> name.equals(cat.getName())).findFirst()
                         .orElse(null);

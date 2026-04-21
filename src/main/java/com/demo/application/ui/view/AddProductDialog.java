@@ -13,21 +13,21 @@ import org.slf4j.LoggerFactory;
 import com.demo.application.data.Availability;
 import com.demo.application.data.Category;
 import com.demo.application.data.Product;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.ComboBox;
-import com.vaadin.ui.FormLayout;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Notification;
-import com.vaadin.ui.TextField;
-import com.vaadin.ui.TwinColSelect;
-import com.vaadin.ui.Window;
+import com.vaadin.featurepack.ui.Vaadin8ComboBox;
+import com.vaadin.featurepack.ui.FormLayout;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.featurepack.util.V8Utils;
+import com.vaadin.featurepack.ui.HorizontalLayout;
+import com.vaadin.flow.component.dialog.Dialog;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.component.notification.Notification;
 
 /**
  * Dialog window for adding a new or editing an existing {@link Product}.
  * Provides fields for product name, price, availability, stock count, and
  * categories with input validation.
  */
-public class AddProductDialog extends Window {
+public class AddProductDialog extends Dialog {
 
     private static final Logger LOGGER = LoggerFactory
             .getLogger(AddProductDialog.class);
@@ -37,7 +37,7 @@ public class AddProductDialog extends Window {
 
     private final TextField productNameField;
     private final TextField priceField;
-    private final ComboBox<Availability> availabilityCombo;
+    private final Vaadin8ComboBox<Availability> availabilityCombo;
     private final TextField stockCountField;
     private final TwinColSelect<Category> categorySelect;
 
@@ -93,7 +93,7 @@ public class AddProductDialog extends Window {
         setModal(true);
         setResizable(false);
         setWidth("500px");
-        center();
+        V8Utils.center(this);
 
         FormLayout form = new FormLayout();
         form.setMargin(true);
@@ -107,9 +107,9 @@ public class AddProductDialog extends Window {
         priceField.setWidth("100%");
         priceField.setRequiredIndicatorVisible(true);
 
-        availabilityCombo = new ComboBox<>("Availability");
+        availabilityCombo = new Vaadin8ComboBox<>("Availability");
         availabilityCombo.setItems(Arrays.asList(Availability.values()));
-        availabilityCombo.setEmptySelectionAllowed(false);
+        availabilityCombo.setClearButtonVisible(false);
         availabilityCombo.setValue(Availability.COMING);
         availabilityCombo.setWidth("100%");
         availabilityCombo.setRequiredIndicatorVisible(true);
@@ -124,7 +124,7 @@ public class AddProductDialog extends Window {
         categorySelect.setItemCaptionGenerator(Category::getName);
         categorySelect.setWidth("100%");
 
-        form.addComponents(productNameField, priceField, availabilityCombo,
+        form.add(productNameField, priceField, availabilityCombo,
                 stockCountField, categorySelect);
 
         // Pre-fill fields when editing an existing product
@@ -169,7 +169,7 @@ public class AddProductDialog extends Window {
         HorizontalLayout buttons = new HorizontalLayout(saveButton,
                 cancelButton);
 
-        form.addComponent(buttons);
+        form.add(buttons);
         setContent(form);
     }
 
