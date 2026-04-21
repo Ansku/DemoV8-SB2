@@ -23,6 +23,10 @@ You can change the port within the properties file in
 
 The project can be imported into the IDE of your choice as a Maven project.
 
+# Running the MTK analyzer
+
+Run `mvn mtk:analyze` with Java 17+ and Maven 3.9.3+. Note that the project itself uses Java 8.
+
 # License
 
 The code in this repository is distributed under Apache 2 license, but
