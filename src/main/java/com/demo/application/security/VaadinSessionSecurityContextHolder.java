@@ -4,8 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-
-import com.vaadin.server.VaadinSession;
+import com.vaadin.flow.server.VaadinSession;
 
 /**
  * Bridges Spring Security's thread-local {@link SecurityContextHolder} with

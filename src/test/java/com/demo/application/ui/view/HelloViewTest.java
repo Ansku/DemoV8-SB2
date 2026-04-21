@@ -9,17 +9,14 @@ import java.time.LocalDate;
 
 import org.junit.Before;
 import org.junit.Test;
-
-import com.vaadin.server.ServiceException;
-import com.vaadin.testbench.uiunittest.UIUnitTest;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.DateField;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Image;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.ProgressBar;
-import com.vaadin.ui.TextField;
-import com.vaadin.ui.UI;
+import com.vaadin.flow.component.datetimepicker.DateTimePicker;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.html.Image;
+import com.vaadin.featurepack.util.V8Utils;
+import com.vaadin.flow.component.UI;
+import com.vaadin.featurepack.ui.HorizontalLayout;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.featurepack.ui.Label;
 
 /**
  * UI unit tests for {@link HelloView} after moving login UI to
@@ -37,7 +34,7 @@ public class HelloViewTest extends UIUnitTest {
     @Test
     public void helloView_renders() {
         HelloView view = new HelloView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         // Basic smoke: the intro label exists.
         assertNotNull($(Label.class).first());
@@ -46,7 +43,7 @@ public class HelloViewTest extends UIUnitTest {
     @Test
     public void helloView_containsIntroLabel() {
         HelloView view = new HelloView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         Label introLabel = $(Label.class).first();
         assertNotNull("Intro label should be present", introLabel);
@@ -57,7 +54,7 @@ public class HelloViewTest extends UIUnitTest {
     @Test
     public void helloView_containsResponsiveLayout() {
         HelloView view = new HelloView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         HorizontalLayout responsiveRow = $(HorizontalLayout.class)
                 .styleName("hello-content").single();
@@ -68,24 +65,24 @@ public class HelloViewTest extends UIUnitTest {
     @Test
     public void helloView_containsImage() {
         HelloView view = new HelloView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         Image image = $(Image.class).first();
         assertNotNull("Image should be present", image);
         assertTrue("Image should have hello-image style",
-                image.getStyleName().contains("hello-image"));
+                image.getClassName().contains("hello-image"));
     }
 
     @Test
     public void helloView_containsNameAndDateInputFields() {
         HelloView view = new HelloView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         TextField nameInput = $(TextField.class).caption("Type your name here:")
                 .single();
         assertNotNull("Name input field should be present", nameInput);
 
-        DateField dateInput = $(DateField.class).caption("Select a date:")
+        DateTimePicker dateInput = $(DateTimePicker.class).caption("Select a date:")
                 .single();
         assertNotNull("Date input field should be present", dateInput);
         assertEquals("Date field should default to today", LocalDate.now(),
@@ -95,7 +92,7 @@ public class HelloViewTest extends UIUnitTest {
     @Test
     public void helloView_containsButton() {
         HelloView view = new HelloView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         Button button = $(Button.class).caption("Add a line of text below")
                 .single();
@@ -105,11 +102,11 @@ public class HelloViewTest extends UIUnitTest {
     @Test
     public void buttonClick_withName_addsLabelWithName() {
         HelloView view = new HelloView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         TextField nameInput = $(TextField.class).caption("Type your name here:")
                 .single();
-        DateField dateInput = $(DateField.class).caption("Select a date:")
+        DateTimePicker dateInput = $(DateTimePicker.class).caption("Select a date:")
                 .single();
         Button button = $(Button.class).caption("Add a line of text below")
                 .single();
@@ -136,7 +133,7 @@ public class HelloViewTest extends UIUnitTest {
     @Test
     public void buttonClick_withEmptyName_usesStranger() {
         HelloView view = new HelloView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         TextField nameInput = $(TextField.class).caption("Type your name here:")
                 .single();
@@ -161,7 +158,7 @@ public class HelloViewTest extends UIUnitTest {
     @Test
     public void buttonClick_multipleClicks_addsMultipleLabels() {
         HelloView view = new HelloView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         TextField nameInput = $(TextField.class).caption("Type your name here:")
                 .single();
@@ -185,7 +182,7 @@ public class HelloViewTest extends UIUnitTest {
     @Test
     public void requiredFields_arePresent() {
         HelloView view = new HelloView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         TextField styledRequired = $(TextField.class)
                 .caption("Styled required field").single();
@@ -205,7 +202,7 @@ public class HelloViewTest extends UIUnitTest {
     @Test
     public void progressBar_initiallyZero() {
         HelloView view = new HelloView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         ProgressBar progressBar = $(ProgressBar.class).first();
         assertNotNull("Progress bar should be present", progressBar);
@@ -216,7 +213,7 @@ public class HelloViewTest extends UIUnitTest {
     @Test
     public void progressBar_halfWhenOneRequiredFieldFilled() {
         HelloView view = new HelloView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         TextField styledRequired = $(TextField.class)
                 .caption("Styled required field").single();
@@ -231,7 +228,7 @@ public class HelloViewTest extends UIUnitTest {
     @Test
     public void progressBar_halfWhenOtherRequiredFieldFilled() {
         HelloView view = new HelloView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         TextField normalRequired = $(TextField.class)
                 .caption("Normal required field").single();
@@ -246,7 +243,7 @@ public class HelloViewTest extends UIUnitTest {
     @Test
     public void progressBar_fullWhenBothRequiredFieldsFilled() {
         HelloView view = new HelloView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         TextField styledRequired = $(TextField.class)
                 .caption("Styled required field").single();
@@ -264,7 +261,7 @@ public class HelloViewTest extends UIUnitTest {
     @Test
     public void progressBar_resetsWhenFieldCleared() {
         HelloView view = new HelloView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         TextField styledRequired = $(TextField.class)
                 .caption("Styled required field").single();
@@ -295,7 +292,7 @@ public class HelloViewTest extends UIUnitTest {
     @Test
     public void requiredFieldValidation_triggeredOnButtonClick() {
         HelloView view = new HelloView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         Button button = $(Button.class).caption("Add a line of text below")
                 .single();
@@ -319,9 +316,9 @@ public class HelloViewTest extends UIUnitTest {
     @Test
     public void dateField_hasCorrectFormat() {
         HelloView view = new HelloView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
-        DateField dateInput = $(DateField.class).caption("Select a date:")
+        DateTimePicker dateInput = $(DateTimePicker.class).caption("Select a date:")
                 .single();
         assertEquals("Date format should be yyyy-MM-dd", "yyyy-MM-dd",
                 dateInput.getDateFormat());
@@ -330,20 +327,20 @@ public class HelloViewTest extends UIUnitTest {
     @Test
     public void styledRequiredField_hasBorderlessStyle() {
         HelloView view = new HelloView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         TextField styledRequired = $(TextField.class)
                 .caption("Styled required field").single();
         assertTrue("Styled required field should have borderless style",
-                styledRequired.getStyleName().contains("borderless"));
+                styledRequired.getClassName().contains("borderless"));
         assertTrue("Styled required field should have custom-bg style",
-                styledRequired.getStyleName().contains("custom-bg"));
+                styledRequired.getClassName().contains("custom-bg"));
     }
 
     @Test
     public void normalRequiredField_hasPlaceholder() {
         HelloView view = new HelloView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         TextField normalRequired = $(TextField.class)
                 .caption("Normal required field").single();
@@ -354,7 +351,7 @@ public class HelloViewTest extends UIUnitTest {
     @Test
     public void helloView_hasNoMargin() {
         HelloView view = new HelloView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         assertFalse("HelloView should have no margin since mainView "
                 + "already has margin", view.getMargin().hasAll());

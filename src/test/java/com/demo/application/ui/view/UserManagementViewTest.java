@@ -21,14 +21,14 @@ import org.junit.Test;
 import com.demo.application.data.User;
 import com.demo.application.service.AppDataCache;
 import com.demo.application.service.UserService;
-import com.vaadin.data.ValueProvider;
-import com.vaadin.server.ServiceException;
-import com.vaadin.testbench.uiunittest.UIUnitTest;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.ComboBox;
-import com.vaadin.ui.Grid;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.UI;
+import com.vaadin.featurepack.ui.Vaadin8ComboBox;
+import com.vaadin.flow.component.grid.Grid.Column;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.featurepack.util.V8Utils;
+import com.vaadin.flow.function.ValueProvider;
+import com.vaadin.flow.component.UI;
+import com.vaadin.featurepack.ui.Label;
 
 /**
  * UI unit tests for {@link UserManagementView}.
@@ -63,7 +63,7 @@ public class UserManagementViewTest extends UIUnitTest {
         view.setAdmin(true);
         view.setLoggedIn(true);
         view.setCurrentUsername("admin");
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
     }
 
     @Test
@@ -105,9 +105,9 @@ public class UserManagementViewTest extends UIUnitTest {
         @SuppressWarnings("unchecked")
         Grid<User> grid = $(Grid.class).id("users-grid");
         assertNotNull("Username column should exist",
-                grid.getColumn("username-column"));
+                grid.getColumnByKey("username-column"));
         assertNotNull("Role column should exist",
-                grid.getColumn("role-column"));
+                grid.getColumnByKey("role-column"));
     }
 
     @Test
@@ -115,7 +115,7 @@ public class UserManagementViewTest extends UIUnitTest {
         @SuppressWarnings("unchecked")
         Grid<User> grid = $(Grid.class).id("users-grid");
         assertNotNull("Change Role column should exist",
-                grid.getColumn("change-role-column"));
+                grid.getColumnByKey("change-role-column"));
     }
 
     @Test
@@ -123,7 +123,7 @@ public class UserManagementViewTest extends UIUnitTest {
         @SuppressWarnings("unchecked")
         Grid<User> grid = $(Grid.class).id("users-grid");
         assertNotNull("Actions column should exist",
-                grid.getColumn("actions-column"));
+                grid.getColumnByKey("actions-column"));
     }
 
     @Test
@@ -134,7 +134,7 @@ public class UserManagementViewTest extends UIUnitTest {
         nonAdminView.setAdmin(false);
         nonAdminView.setLoggedIn(true);
         nonAdminView.setCurrentUsername("johndoe");
-        ui.setContent(nonAdminView);
+        V8Utils.setContent(ui, nonAdminView);
 
         Label accessDenied = $(Label.class).id("access-denied-label");
         assertNotNull("Access denied label should be present", accessDenied);
@@ -154,7 +154,7 @@ public class UserManagementViewTest extends UIUnitTest {
         guestView.setAdmin(false);
         guestView.setLoggedIn(false);
         guestView.setCurrentUsername("Guest");
-        ui.setContent(guestView);
+        V8Utils.setContent(ui, guestView);
 
         Label accessDenied = $(Label.class).id("access-denied-label");
         assertNotNull("Access denied label should be present for guest",
@@ -210,7 +210,7 @@ public class UserManagementViewTest extends UIUnitTest {
         emptyView.setAdmin(true);
         emptyView.setLoggedIn(true);
         emptyView.setCurrentUsername("admin");
-        ui.setContent(emptyView);
+        V8Utils.setContent(ui, emptyView);
 
         @SuppressWarnings("unchecked")
         Grid<User> grid = $(Grid.class).id("users-grid");
@@ -227,14 +227,14 @@ public class UserManagementViewTest extends UIUnitTest {
     @Test
     public void changeUserRole_callsUpdateUser() {
         Grid<User> grid = (Grid<User>) $(Grid.class).id("users-grid");
-        Grid.Column<User, ?> changeRoleColumn = grid
-                .getColumn("change-role-column");
+        Column<User> changeRoleColumn = grid
+                .getColumnByKey("change-role-column");
         assertNotNull("Change role column should exist", changeRoleColumn);
 
         // Obtain the ComboBox for regularUser via the column's ValueProvider
         ValueProvider<User, ?> valueProvider = changeRoleColumn
                 .getValueProvider();
-        ComboBox<User.Role> roleCombo = (ComboBox<User.Role>) valueProvider
+        Vaadin8ComboBox<User.Role> roleCombo = (Vaadin8ComboBox<User.Role>) valueProvider
                 .apply(regularUser);
         assertNotNull("ComboBox should be created for regular user", roleCombo);
         assertTrue("ComboBox should be enabled for non-current user",
@@ -258,7 +258,7 @@ public class UserManagementViewTest extends UIUnitTest {
     @Test
     public void deleteUser_callsRemoveUser_onService() {
         Grid<User> grid = (Grid<User>) $(Grid.class).id("users-grid");
-        Grid.Column<User, ?> actionsColumn = grid.getColumn("actions-column");
+        Column<User> actionsColumn = grid.getColumnByKey("actions-column");
         assertNotNull("Actions column should exist", actionsColumn);
 
         // Obtain the Delete button for regularUser via the column's
@@ -288,16 +288,16 @@ public class UserManagementViewTest extends UIUnitTest {
         Grid<User> grid = (Grid<User>) $(Grid.class).id("users-grid");
 
         // Obtain the ComboBox for adminUser (the current user)
-        Grid.Column<User, ?> changeRoleColumn = grid
-                .getColumn("change-role-column");
-        ComboBox<User.Role> adminRoleCombo = (ComboBox<User.Role>) changeRoleColumn
+        Column<User> changeRoleColumn = grid
+                .getColumnByKey("change-role-column");
+        Vaadin8ComboBox<User.Role> adminRoleCombo = (Vaadin8ComboBox<User.Role>) changeRoleColumn
                 .getValueProvider().apply(adminUser);
         assertNotNull("ComboBox should be created for admin", adminRoleCombo);
         assertFalse("ComboBox should be disabled for the current user",
                 adminRoleCombo.isEnabled());
 
         // Obtain the Delete button for adminUser (the current user)
-        Grid.Column<User, ?> actionsColumn = grid.getColumn("actions-column");
+        Column<User> actionsColumn = grid.getColumnByKey("actions-column");
         Button adminDeleteButton = (Button) actionsColumn.getValueProvider()
                 .apply(adminUser);
         assertNotNull("Delete button should be created for admin",
@@ -322,8 +322,8 @@ public class UserManagementViewTest extends UIUnitTest {
                 User.Role.USER);
 
         Grid<User> grid = (Grid<User>) $(Grid.class).id("users-grid");
-        Grid.Column<User, ?> usernameColumn = grid
-                .getColumn("username-column");
+        Column<User> usernameColumn = grid
+                .getColumnByKey("username-column");
         assertNotNull("Username column should exist", usernameColumn);
 
         // Invoke the ValueProvider directly — it should return sanitized text
@@ -347,7 +347,7 @@ public class UserManagementViewTest extends UIUnitTest {
         guestView.setAdmin(false);
         guestView.setLoggedIn(false);
         guestView.setCurrentUsername("Guest");
-        ui.setContent(guestView);
+        V8Utils.setContent(ui, guestView);
 
         Label accessDenied = $(Label.class).id("access-denied-label");
         assertNotNull("Access denied label should be shown for guest",

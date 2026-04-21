@@ -12,15 +12,11 @@ import com.demo.application.security.SecurityLog;
 import com.demo.application.security.UserIdentity;
 import com.demo.application.security.VaadinSessionSecurityContextHolder;
 import com.demo.application.ui.view.DataSet;
-import com.vaadin.annotations.Push;
-import com.vaadin.annotations.Theme;
-import com.vaadin.annotations.Title;
-import com.vaadin.server.RequestHandler;
-import com.vaadin.server.VaadinRequest;
-import com.vaadin.server.VaadinResponse;
-import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringUI;
-import com.vaadin.ui.UI;
+import com.vaadin.flow.server.VaadinSession;
+import com.vaadin.featurepack.util.V8Utils;
+import com.vaadin.flow.server.VaadinRequest;
+import com.vaadin.flow.component.UI;
 
 @Title("###V8-SB2###")
 @Theme("v8sb2")
@@ -71,7 +67,7 @@ public class AppUI extends UI {
         LOGGER.info("ui_init: datasourceConfigured={}, currentUser={}",
                 datasourceConfigured, getCurrentUsername());
 
-        setContent(mainView);
+        V8Utils.setContent(this, mainView);
     }
 
     /**
