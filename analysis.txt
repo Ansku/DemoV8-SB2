@@ -1,0 +1,396 @@
+Vaadin MTK Analyzer version 2.1.1
+Run 2026-04-21
+Location: C:\dev\demo-1\git\DemoV8-SB2
+Found: 3469 Vaadin 8 references
+.. in: 12673 lines of Java
+.. in: 63 Java files
+.. in: 1 Java projects
+Searched patterns: com.vaadin, org.slf4j, org.springframework.boot
+Version file content:
+2.1.1
+v7-rules-2.0.24-20250812120600
+v8-rules-2.0.24-20250812120600
+swing-rules-1.4.12-20240717101100
+v7-estimates-2.0.24-20250812123800
+v8-estimates-2.0.24-20250812123800
+swing-estimates-1.4.12-20240717101100
+
+Breakdown of references by syntactic construct:
+Syntactic construct                         Total #
+---------------------------------------------------
+Method invocation                              2323
+Constructor invocation                          139
+Direct Type Dependencies                       1007
+===================================================
+
+Top methods:
+Declaring class;Method;Total #
+com.vaadin.testbench.uiunittest.AbstractUIUnitTest;public QueryResult<T> $(Class<T>);308
+com.vaadin.testbench.uiunittest.AbstractUIUnitTest;public com.vaadin.testbench.uiunittest.testers.ButtonTester test(com.vaadin.ui.Button);82
+com.vaadin.testbench.uiunittest.AbstractUIUnitTest;public GridTester<T> test(Grid<T>);69
+com.vaadin.testbench.uiunittest.AbstractUIUnitTest;public AbstractFieldTester<T> test(AbstractField<T>);15
+com.vaadin.testbench.uiunittest.AbstractUIUnitTest;public com.vaadin.testbench.uiunittest.testers.TabSheetTester test(com.vaadin.ui.TabSheet);8
+com.vaadin.testbench.uiunittest.AbstractUIUnitTest;public ComboBoxTester<T> test(ComboBox<T>);5
+com.vaadin.testbench.uiunittest.AbstractUIUnitTest;public AbstractDateFieldTester<T,R> test(AbstractDateField<T,R>);1
+com.vaadin.testbench.uiunittest.AbstractUIUnitTest.QueryResult;public T id(java.lang.String);152
+com.vaadin.testbench.uiunittest.AbstractUIUnitTest.QueryResult;public QueryResult<T> caption(java.lang.String);85
+com.vaadin.testbench.uiunittest.AbstractUIUnitTest.QueryResult;public T first();80
+com.vaadin.testbench.uiunittest.AbstractUIUnitTest.QueryResult;public T single();67
+com.vaadin.testbench.uiunittest.AbstractUIUnitTest.QueryResult;public QueryResult<T> styleName(java.lang.String);1
+com.vaadin.ui.AbstractComponent;public boolean isVisible();67
+com.vaadin.ui.AbstractComponent;public void setId(java.lang.String);48
+com.vaadin.ui.AbstractComponent;public void setVisible(boolean);44
+com.vaadin.ui.AbstractComponent;public void setWidth(java.lang.String);23
+com.vaadin.ui.AbstractComponent;public java.lang.String getCaption();15
+com.vaadin.ui.AbstractComponent;public void addStyleName(java.lang.String);12
+com.vaadin.ui.AbstractComponent;public void setEnabled(boolean);9
+com.vaadin.ui.AbstractComponent;public void setCaption(java.lang.String);9
+com.vaadin.ui.AbstractComponent;public void attach();6
+com.vaadin.ui.AbstractComponent;public void detach();5
+com.vaadin.ui.AbstractComponent;public boolean isEnabled();4
+com.vaadin.ui.AbstractComponent;public void setWidthFull();3
+com.vaadin.ui.AbstractComponent;public void setStyleName(java.lang.String);3
+com.vaadin.ui.AbstractComponent;public void setSizeFull();3
+com.vaadin.ui.AbstractComponent;public void setDescription(java.lang.String);3
+com.vaadin.ui.AbstractComponent;public java.lang.String getStyleName();3
+com.vaadin.ui.AbstractComponent;public void setWidthUndefined();1
+com.vaadin.ui.AbstractComponent;public void setIcon(com.vaadin.server.Resource);1
+com.vaadin.ui.AbstractComponent;public void setHeight(java.lang.String);1
+org.slf4j.Logger;public abstract void info(java.lang.String, java.lang.Object);34
+org.slf4j.Logger;public abstract void info(java.lang.String);18
+org.slf4j.Logger;public abstract void info(java.lang.String, java.lang.Object, java.lang.Object);17
+org.slf4j.Logger;public abstract void error(java.lang.String, java.lang.Throwable);9
+org.slf4j.Logger;public abstract void warn(java.lang.String, java.lang.Object);8
+org.slf4j.Logger;public abstract void error(java.lang.String, java.lang.Object, java.lang.Object);8
+org.slf4j.Logger;public abstract void debug(java.lang.String);8
+org.slf4j.Logger;public abstract void debug(java.lang.String, java.lang.Object);6
+org.slf4j.Logger;public transient abstract void info(java.lang.String, java.lang.Object[]);4
+org.slf4j.Logger;public abstract void warn(java.lang.String, java.lang.Object, java.lang.Object);3
+org.slf4j.Logger;public transient abstract void debug(java.lang.String, java.lang.Object[]);2
+org.slf4j.Logger;public abstract void warn(java.lang.String);2
+org.slf4j.Logger;public abstract void warn(java.lang.String, java.lang.Throwable);1
+org.slf4j.Logger;public abstract void error(java.lang.String, java.lang.Object);1
+com.vaadin.ui.AbstractTextField;public void setValue(java.lang.String);65
+com.vaadin.ui.AbstractTextField;public java.lang.String getValue();26
+com.vaadin.ui.AbstractTextField;public void setPlaceholder(java.lang.String);7
+com.vaadin.ui.AbstractTextField;public void setMaxLength(int);4
+com.vaadin.ui.AbstractTextField;public java.lang.String getPlaceholder();1
+com.vaadin.ui.AbstractTextField;public int getMaxLength();1
+com.vaadin.ui.AbstractTextField;public com.vaadin.shared.Registration addBlurListener(com.vaadin.event.FieldEvents.BlurListener);1
+com.vaadin.ui.AbstractOrderedLayout;public void addComponent(com.vaadin.ui.Component);23
+com.vaadin.ui.AbstractOrderedLayout;public void setMargin(boolean);18
+com.vaadin.ui.AbstractOrderedLayout;public void setComponentAlignment(com.vaadin.ui.Component, com.vaadin.ui.Alignment);14
+com.vaadin.ui.AbstractOrderedLayout;public com.vaadin.ui.Component getComponent(int) throws java.lang.IndexOutOfBoundsException;13
+com.vaadin.ui.AbstractOrderedLayout;public int getComponentCount();10
+com.vaadin.ui.AbstractOrderedLayout;public void setMargin(com.vaadin.shared.ui.MarginInfo);5
+com.vaadin.ui.AbstractOrderedLayout;public com.vaadin.shared.ui.MarginInfo getMargin();5
+com.vaadin.ui.AbstractOrderedLayout;public void setSpacing(boolean);4
+com.vaadin.ui.AbstractOrderedLayout;public void setExpandRatio(com.vaadin.ui.Component, float);3
+com.vaadin.ui.AbstractOrderedLayout;public com.vaadin.ui.Alignment getComponentAlignment(com.vaadin.ui.Component);1
+com.vaadin.ui.UI;public void setContent(com.vaadin.ui.Component);64
+com.vaadin.ui.UI;public void addWindow(com.vaadin.ui.Window) throws java.lang.IllegalArgumentException, java.lang.NullPointerException;6
+com.vaadin.ui.UI;public static com.vaadin.ui.UI getCurrent();6
+com.vaadin.ui.UI;public Future<java.lang.Void> access(java.lang.Runnable);4
+com.vaadin.ui.UI;public com.vaadin.server.VaadinSession getSession();1
+com.vaadin.ui.UI;public Collection<com.vaadin.ui.Window> getWindows();1
+com.vaadin.testbench.uiunittest.testers.ButtonTester;public void click();81
+com.vaadin.testbench.uiunittest.testers.GridTester;public int size();49
+com.vaadin.testbench.uiunittest.testers.GridTester;public T item(int);14
+com.vaadin.testbench.uiunittest.testers.GridTester;public void click(int, int);6
+com.vaadin.ui.TabSheet;public com.vaadin.ui.TabSheet.Tab getTab(int);19
+com.vaadin.ui.TabSheet;public int getComponentCount();14
+com.vaadin.ui.TabSheet;public com.vaadin.ui.Component getSelectedTab();13
+com.vaadin.ui.TabSheet;public com.vaadin.ui.TabSheet.Tab getTab(com.vaadin.ui.Component);10
+com.vaadin.ui.TabSheet;public com.vaadin.ui.TabSheet.Tab addTab(com.vaadin.ui.Component, java.lang.String);4
+com.vaadin.ui.TabSheet;public void setSelectedTab(int);1
+com.vaadin.ui.TabSheet;public com.vaadin.shared.Registration addSelectedTabChangeListener(com.vaadin.ui.TabSheet.SelectedTabChangeListener);1
+com.vaadin.ui.Grid;public GridSingleSelect<T> asSingleSelect();12
+com.vaadin.ui.Grid;public Column<T,?> getColumn(java.lang.String);9
+com.vaadin.ui.Grid;public boolean isDetailsVisible(T);8
+com.vaadin.ui.Grid;public Column<T,V> addColumn(ValueProvider<T,V>);7
+com.vaadin.ui.Grid;public DataProvider<T,?> getDataProvider();4
+com.vaadin.ui.Grid;public List<Column<T,?>> getColumns();3
+com.vaadin.ui.Grid;public void setDetailsVisible(T, boolean);2
+com.vaadin.ui.Grid;public Column<T,V> addColumn(ValueProvider<T,V>, AbstractRenderer<? super T,? super V>);2
+com.vaadin.ui.Grid;public void setDetailsGenerator(DetailsGenerator<T>);1
+com.vaadin.ui.Grid;public com.vaadin.ui.components.grid.HeaderRow appendHeaderRow();1
+com.vaadin.ui.Grid;public com.vaadin.shared.Registration addItemClickListener(ItemClickListener<? super T>);1
+com.vaadin.ui.Grid.Column;public Column<T,V> setId(java.lang.String);9
+com.vaadin.ui.Grid.Column;public Column<T,V> setCaption(java.lang.String);9
+com.vaadin.ui.Grid.Column;public Column<T,V> setResizable(boolean);7
+com.vaadin.ui.Grid.Column;public ValueProvider<T,V> getValueProvider();5
+com.vaadin.ui.Grid.Column;public java.lang.String getCaption();2
+com.vaadin.ui.Grid.Column;public Column<T,V> setWidth(double) throws java.lang.IllegalStateException, java.lang.IllegalArgumentException;2
+com.vaadin.ui.Grid.Column;public Column<T,V> setStyleGenerator(StyleGenerator<T>);2
+com.vaadin.ui.Grid.Column;public boolean isResizable();1
+com.vaadin.ui.Label;public java.lang.String getValue();24
+com.vaadin.ui.Label;public void setValue(java.lang.String);8
+com.vaadin.ui.Label;public void setContentMode(com.vaadin.shared.ui.ContentMode);2
+com.vaadin.ui.Label;public com.vaadin.shared.ui.ContentMode getContentMode();2
+com.vaadin.ui.AbstractSingleSelect;public void setValue(T);26
+com.vaadin.ui.AbstractSingleSelect;public T getValue();9
+com.vaadin.ui.AbstractSingleSelect;public void setRequiredIndicatorVisible(boolean);1
+org.slf4j.MDC;public static java.lang.String get(java.lang.String) throws java.lang.IllegalArgumentException;20
+org.slf4j.MDC;public static void remove(java.lang.String) throws java.lang.IllegalArgumentException;4
+org.slf4j.MDC;public static void put(java.lang.String, java.lang.String) throws java.lang.IllegalArgumentException;4
+org.slf4j.MDC;public static void clear();2
+com.vaadin.ui.TabSheet.Tab;public abstract java.lang.String getCaption();26
+com.vaadin.ui.TabSheet.Tab;public abstract com.vaadin.ui.Component getComponent();3
+com.vaadin.ui.AbstractComponentContainer;public transient void addComponents(com.vaadin.ui.Component[]);18
+com.vaadin.ui.AbstractComponentContainer;public void removeAllComponents();6
+org.slf4j.LoggerFactory;public static org.slf4j.Logger getLogger(Class<?>);22
+com.vaadin.ui.ComboBox;public void setItems(Collection<T>);6
+com.vaadin.ui.ComboBox;public void setEmptySelectionAllowed(boolean);5
+com.vaadin.ui.ComboBox;public com.vaadin.shared.Registration addValueChangeListener(ValueChangeListener<T>);4
+com.vaadin.ui.ComboBox;public void setPlaceholder(java.lang.String);3
+com.vaadin.ui.ComboBox;public void setItemCaptionGenerator(ItemCaptionGenerator<T>);1
+com.vaadin.ui.ComboBox;public transient void setItems(T[]);1
+com.vaadin.ui.ComboBox;public DataProvider<T,?> getDataProvider();1
+com.vaadin.server.AbstractClientConnector;public com.vaadin.ui.UI getUI();21
+com.vaadin.ui.Notification;public static com.vaadin.ui.Notification show(java.lang.String, com.vaadin.ui.Notification.Type);21
+com.vaadin.ui.AbstractField;public com.vaadin.shared.Registration addValueChangeListener(ValueChangeListener<T>);8
+com.vaadin.ui.AbstractField;public void setRequiredIndicatorVisible(boolean);6
+com.vaadin.ui.AbstractField;public boolean isRequiredIndicatorVisible();2
+com.vaadin.ui.AbstractField;public void focus();1
+com.vaadin.ui.Window;public void close();6
+com.vaadin.ui.Window;public void setResizable(boolean);3
+com.vaadin.ui.Window;public void setModal(boolean);3
+com.vaadin.ui.Window;public void center();3
+com.vaadin.ui.Window;public void setClosable(boolean);1
+com.vaadin.testbench.uiunittest.testers.AbstractFieldTester;public void setValue(T);16
+com.vaadin.ui.Button;public com.vaadin.shared.Registration addClickListener(com.vaadin.ui.Button.ClickListener);16
+com.vaadin.data.HasValue.ValueChangeEvent;public V getValue();12
+com.vaadin.data.HasValue.ValueChangeEvent;public boolean isUserOriginated();1
+com.vaadin.ui.components.grid.GridSingleSelect;public void setValue(T);8
+com.vaadin.ui.components.grid.GridSingleSelect;public T getValue();2
+com.vaadin.ui.components.grid.GridSingleSelect;public com.vaadin.shared.Registration addValueChangeListener(ValueChangeListener<T>);1
+com.vaadin.ui.ProgressBar;public float getValue();7
+com.vaadin.ui.ProgressBar;public void setValue(float);3
+com.vaadin.testbench.uiunittest.UIUnitTest;public com.vaadin.ui.UI mockVaadin() throws com.vaadin.server.ServiceException;7
+com.vaadin.testbench.uiunittest.UIUnitTest;public void tearDown();3
+com.vaadin.data.HasDataProvider;public default void setItems(Collection<T>);9
+com.vaadin.data.HasValue;public default void clear();9
+com.vaadin.ui.PopupView;public void setPopupVisible(boolean);7
+com.vaadin.ui.PopupView;public void setHideOnMouseOut(boolean);2
+com.vaadin.ui.AbstractSplitPanel;public com.vaadin.ui.Component getFirstComponent();3
+com.vaadin.ui.AbstractSplitPanel;public void setSplitPosition(float, com.vaadin.server.Sizeable.Unit);1
+com.vaadin.ui.AbstractSplitPanel;public void setSecondComponent(com.vaadin.ui.Component);1
+com.vaadin.ui.AbstractSplitPanel;public void setFirstComponent(com.vaadin.ui.Component);1
+com.vaadin.ui.AbstractSplitPanel;public float getSplitPosition();1
+com.vaadin.ui.AbstractSplitPanel;public com.vaadin.ui.Component getSecondComponent();1
+com.vaadin.testbench.uiunittest.testers.TabSheetTester;public void click(int);8
+com.vaadin.addon.charts.model.Configuration;public List<com.vaadin.addon.charts.model.Series> getSeries();4
+com.vaadin.addon.charts.model.Configuration;public void setTitle(java.lang.String);1
+com.vaadin.addon.charts.model.Configuration;public transient void setSeries(com.vaadin.addon.charts.model.Series[]);1
+com.vaadin.addon.charts.model.Configuration;public transient void setPlotOptions(com.vaadin.addon.charts.model.AbstractPlotOptions[]);1
+com.vaadin.addon.charts.model.Configuration;public com.vaadin.addon.charts.model.Title getTitle();1
+com.vaadin.addon.charts.Chart;public com.vaadin.addon.charts.model.Configuration getConfiguration();6
+com.vaadin.addon.charts.Chart;public void drawChart();1
+com.vaadin.server.VaadinSession;public static com.vaadin.server.VaadinSession getCurrent();3
+com.vaadin.server.VaadinSession;public java.lang.Object getAttribute(java.lang.String);2
+com.vaadin.server.VaadinSession;public void setAttribute(java.lang.String, java.lang.Object);1
+com.vaadin.server.VaadinSession;public void addRequestHandler(com.vaadin.server.RequestHandler);1
+com.vaadin.testbench.uiunittest.testers.AbstractSingleSelectTester;public void clickItem(T);5
+com.vaadin.data.ValueProvider;public abstract TARGET apply(SOURCE);5
+com.vaadin.shared.ui.MarginInfo;public boolean hasAll();5
+com.vaadin.ui.AbstractDateField;public T getValue();2
+com.vaadin.ui.AbstractDateField;public void setValue(T);1
+com.vaadin.ui.AbstractDateField;public void setDateFormat(java.lang.String);1
+com.vaadin.ui.AbstractDateField;public java.lang.String getDateFormat();1
+com.vaadin.ui.components.grid.HeaderCell;public abstract void setComponent(com.vaadin.ui.Component);5
+com.vaadin.ui.components.grid.HeaderRow;public abstract com.vaadin.ui.components.grid.HeaderCell getCell(java.lang.String);5
+com.vaadin.ui.AbstractMultiSelect;public Set<T> getValue();2
+com.vaadin.ui.AbstractMultiSelect;public void setValue(Set<T>);1
+com.vaadin.ui.AbstractMultiSelect;public void setItemCaptionGenerator(ItemCaptionGenerator<T>);1
+com.vaadin.addon.charts.model.DataSeries;public List<com.vaadin.addon.charts.model.DataSeriesItem> getData();3
+com.vaadin.addon.charts.model.DataSeries;public void add(com.vaadin.addon.charts.model.DataSeriesItem);1
+com.vaadin.data.Binder;public BinderValidationStatus<BEAN> validate();2
+com.vaadin.data.Binder;public BindingBuilder<BEAN,FIELDVALUE> forField(HasValue<FIELDVALUE>);1
+com.vaadin.data.provider.ListDataProvider;public Collection<T> getItems();2
+com.vaadin.data.provider.ListDataProvider;public void setFilter(SerializablePredicate<T>);1
+com.vaadin.ui.AbstractSingleComponentContainer;public void setContent(com.vaadin.ui.Component);3
+com.vaadin.ui.Component;public transient default void addStyleNames(java.lang.String[]);1
+com.vaadin.ui.Component;public abstract void addStyleName(java.lang.String);1
+com.vaadin.ui.Component;public abstract boolean isVisible();1
+com.vaadin.ui.ComponentContainer;public abstract void removeAllComponents();1
+com.vaadin.ui.ComponentContainer;public abstract void addComponent(com.vaadin.ui.Component);1
+com.vaadin.ui.CssLayout;public int getComponentCount();1
+com.vaadin.ui.CssLayout;public com.vaadin.ui.Component getComponent(int) throws java.lang.IndexOutOfBoundsException;1
+com.vaadin.addon.charts.model.PlotOptionsPie;public void setCursor(com.vaadin.addon.charts.model.Cursor);1
+com.vaadin.addon.charts.model.PlotOptionsPie;public void setAllowPointSelect(java.lang.Boolean);1
+com.vaadin.data.Binder.BindingBuilder;public default BindingBuilder<BEAN,TARGET> asRequired(java.lang.String);1
+com.vaadin.data.Binder.BindingBuilder;public abstract Binding<BEAN,TARGET> bind(ValueProvider<BEAN,TARGET>, Setter<BEAN,TARGET>);1
+org.springframework.boot.web.servlet.FilterRegistrationBean;public void setFilter(T);1
+org.springframework.boot.web.servlet.RegistrationBean;public void setOrder(int);1
+org.springframework.boot.SpringApplication;public static transient org.springframework.context.ConfigurableApplicationContext run(Class<?>, java.lang.String[]);1
+com.vaadin.ui.CheckBox;public java.lang.Boolean getValue();1
+com.vaadin.icons.VaadinIcons;public java.lang.String getHtml();1
+com.vaadin.testbench.uiunittest.testers.Tester;public void focus();1
+com.vaadin.ui.TextArea;public void setRows(int);1
+org.springframework.boot.builder.SpringApplicationBuilder;public transient org.springframework.boot.builder.SpringApplicationBuilder sources(Class<?>[]);1
+com.vaadin.ui.Grid.ItemClick;public T getItem();1
+com.vaadin.ui.MultiSelect;public transient default void select(T[]);1
+org.springframework.boot.web.servlet.AbstractFilterRegistrationBean;public transient void addUrlPatterns(java.lang.String[]);1
+com.vaadin.addon.charts.model.AbstractSeries;public void setName(java.lang.String);1
+org.springframework.boot.web.servlet.DynamicRegistrationBean;public void setName(java.lang.String);1
+com.vaadin.addon.charts.model.Title;public java.lang.String getText();1
+com.vaadin.data.HasValue.ValueChangeListener;public abstract void valueChange(ValueChangeEvent<V>);1
+
+Constructor Invocation Signature Coverage
+com.vaadin.ui.Button;public void <init>(java.lang.String);15
+com.vaadin.ui.Button;public void <init>(java.lang.String, com.vaadin.ui.Button.ClickListener);11
+com.vaadin.ui.Button;public void <init>();2
+com.vaadin.ui.Label;public void <init>(java.lang.String);16
+com.vaadin.ui.Label;public void <init>(java.lang.String, com.vaadin.shared.ui.ContentMode);6
+com.vaadin.ui.Label;public void <init>();2
+com.vaadin.ui.VerticalLayout;public void <init>();18
+com.vaadin.ui.VerticalLayout;public transient void <init>(com.vaadin.ui.Component[]);1
+com.vaadin.ui.HorizontalLayout;public transient void <init>(com.vaadin.ui.Component[]);9
+com.vaadin.ui.HorizontalLayout;public void <init>();6
+com.vaadin.ui.TextField;public void <init>(java.lang.String);8
+com.vaadin.ui.TextField;public void <init>();4
+com.vaadin.ui.ComboBox;public void <init>();5
+com.vaadin.ui.ComboBox;public void <init>(java.lang.String);1
+com.vaadin.shared.ui.MarginInfo;public void <init>(boolean, boolean, boolean, boolean);5
+com.vaadin.ui.Window;public void <init>(java.lang.String);3
+com.vaadin.ui.PopupView;public void <init>(java.lang.String, com.vaadin.ui.Component);2
+com.vaadin.ui.renderers.ComponentRenderer;public void <init>();2
+com.vaadin.ui.FormLayout;public void <init>();2
+com.vaadin.ui.Grid;public void <init>(java.lang.String);2
+org.springframework.boot.web.servlet.FilterRegistrationBean;public void <init>();1
+com.vaadin.server.RequestHandler;public void <init>();1
+com.vaadin.ui.UI;public void <init>();1
+com.vaadin.ui.CheckBox;public void <init>(java.lang.String);1
+com.vaadin.ui.ProgressBar;public void <init>();1
+com.vaadin.ui.TextArea;public void <init>();1
+com.vaadin.ui.DateField;public void <init>(java.lang.String);1
+com.vaadin.addon.charts.model.DataSeriesItem;public void <init>(java.lang.String, java.lang.Number);1
+com.vaadin.ui.HorizontalSplitPanel;public void <init>();1
+com.vaadin.data.Binder;public void <init>();1
+com.vaadin.server.ExternalResource;public void <init>(java.lang.String);1
+com.vaadin.ui.TwinColSelect;public void <init>(java.lang.String);1
+com.vaadin.ui.TabSheet;public void <init>();1
+com.vaadin.ui.CssLayout;public void <init>();1
+com.vaadin.addon.charts.model.PlotOptionsPie;public void <init>();1
+com.vaadin.ui.Image;public void <init>(java.lang.String, com.vaadin.server.Resource);1
+com.vaadin.ui.Accordion;public void <init>();1
+com.vaadin.addon.charts.Chart;public void <init>(com.vaadin.addon.charts.model.ChartType);1
+com.vaadin.addon.charts.model.DataSeries;public void <init>();1
+
+Direct Type Dependencies Coverage
+com.vaadin.ui.Button;;253
+com.vaadin.ui.TextField;;96
+com.vaadin.ui.Grid;;78
+com.vaadin.ui.Label;;67
+com.vaadin.ui.Accordion;;37
+com.vaadin.ui.VerticalLayout;;36
+com.vaadin.ui.ComboBox;;34
+com.vaadin.ui.HorizontalLayout;;31
+org.slf4j.MDC;;30
+org.slf4j.LoggerFactory;;22
+com.vaadin.ui.Notification;;21
+com.vaadin.ui.UI;;20
+com.vaadin.ui.TextArea;;17
+com.vaadin.ui.Component;;17
+com.vaadin.ui.Window;;16
+com.vaadin.ui.TabSheet;;15
+com.vaadin.addon.charts.Chart;;15
+com.vaadin.ui.HorizontalSplitPanel;;14
+com.vaadin.ui.ProgressBar;;12
+com.vaadin.ui.CheckBox;;12
+com.vaadin.ui.Notification.Type.WARNING_MESSAGE;;11
+com.vaadin.server.ServiceException;;11
+com.vaadin.shared.ui.ContentMode.HTML;;10
+com.vaadin.ui.DateField;;8
+com.vaadin.ui.Notification.Type.ERROR_MESSAGE;;7
+com.vaadin.testbench.uiunittest.UIUnitTest;;7
+com.vaadin.server.VaadinSession;;7
+com.vaadin.addon.charts.model.DataSeries;;7
+com.vaadin.ui.CssLayout;;6
+com.vaadin.data.provider.ListDataProvider;;6
+com.vaadin.data.Binder;;6
+com.vaadin.ui.Grid.Column;;5
+com.vaadin.ui.themes.ValoTheme.TEXTFIELD_SMALL;;4
+com.vaadin.ui.Layout;;4
+com.vaadin.ui.Alignment.MIDDLE_LEFT;;4
+com.vaadin.ui.Alignment.MIDDLE_CENTER;;4
+com.vaadin.ui.TwinColSelect;;3
+com.vaadin.ui.Notification.Type.TRAY_NOTIFICATION;;3
+com.vaadin.ui.Image;;3
+com.vaadin.ui.Alignment.BOTTOM_LEFT;;3
+org.springframework.boot.web.servlet.FilterRegistrationBean;;2
+org.springframework.boot.builder.SpringApplicationBuilder;;2
+com.vaadin.ui.themes.ValoTheme.COMBOBOX_SMALL;;2
+com.vaadin.ui.PopupView;;2
+com.vaadin.ui.FormLayout;;2
+com.vaadin.ui.Alignment.BOTTOM_CENTER;;2
+com.vaadin.server.VaadinRequest;;2
+com.vaadin.data.ValueProvider;;2
+org.springframework.boot.web.servlet.support.SpringBootServletInitializer;;1
+org.springframework.boot.test.context.SpringBootTest;;1
+org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;;1
+org.springframework.boot.autoconfigure.domain.EntityScan;;1
+org.springframework.boot.autoconfigure.SpringBootApplication;;1
+org.springframework.boot.autoconfigure.EnableAutoConfiguration;;1
+org.springframework.boot.SpringBootConfiguration;;1
+org.springframework.boot.SpringApplication;;1
+com.vaadin.ui.themes.ValoTheme.TEXTFIELD_BORDERLESS;;1
+com.vaadin.ui.themes.ValoTheme.BUTTON_SMALL;;1
+com.vaadin.ui.themes.ValoTheme.BUTTON_BORDERLESS;;1
+com.vaadin.ui.components.grid.HeaderRow;;1
+com.vaadin.ui.Alignment.TOP_RIGHT;;1
+com.vaadin.ui.Alignment.MIDDLE_RIGHT;;1
+com.vaadin.spring.annotation.UIScope;;1
+com.vaadin.spring.annotation.SpringUI;;1
+com.vaadin.spring.annotation.SpringComponent;;1
+com.vaadin.server.VaadinResponse;;1
+com.vaadin.server.Sizeable.Unit.PERCENTAGE;;1
+com.vaadin.icons.VaadinIcons.INFO_CIRCLE;;1
+com.vaadin.icons.VaadinIcons.EDIT;;1
+com.vaadin.data.HasValue.ValueChangeListener;;1
+com.vaadin.annotations.Title;;1
+com.vaadin.annotations.Theme;;1
+com.vaadin.annotations.Push;;1
+com.vaadin.addon.charts.model.PlotOptionsPie;;1
+com.vaadin.addon.charts.model.Cursor.POINTER;;1
+com.vaadin.addon.charts.model.Configuration;;1
+com.vaadin.addon.charts.model.ChartType.PIE;;1
+
+Vaadin MTK Analyzer version 2.1.1
+Run 2026-04-21
+Location: C:\dev\demo-1\git\DemoV8-SB2
+Found: 3469 Vaadin 8 references
+.. in: 12673 lines of Java
+.. in: 63 Java files
+.. in: 1 Java projects
+Searched patterns: com.vaadin, org.slf4j, org.springframework.boot
+Breakdown of references by syntactic construct:
+Syntactic construct                         Total #
+---------------------------------------------------
+Method invocation                              2323
+Constructor invocation                          139
+Direct Type Dependencies                       1007
+===================================================
+
+Top transformable classes by references     Automation %             LOC
+------------------------------------------------------------------------
+MainView                                              77             621
+
+Top used 100% convertible APIs             Occurrences #                
+------------------------------------------------------------------------
+AbstractComponent:isVisible                           67                
+AbstractTextField:setValue                            65                
+UI:setContent                                         64                
+AbstractComponent:setId                               48                
+AbstractComponent:setVisible                          44                
+TabSheet:getTab                                       29                
+AbstractSingleSelect:setValue                         26                
+AbstractTextField:getValue                            26                
+Tab:getCaption                                        26                
+Label:getValue                                        24                
+
+Number of lines of code that likely will not require any conversion when moving to Vaadin Flow
+10726 (84%)
+
+Number of references that can be automatically transformed to Vaadin Flow today or are easy to implement 
+1812 (52%)
