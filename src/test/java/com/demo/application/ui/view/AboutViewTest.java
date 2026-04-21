@@ -19,19 +19,18 @@ import com.demo.application.data.Message;
 import com.demo.application.data.User;
 import com.demo.application.service.AppDataCache;
 import com.demo.application.service.MessageService;
-import com.vaadin.server.ServiceException;
-import com.vaadin.shared.ui.ContentMode;
-import com.vaadin.testbench.uiunittest.UIUnitTest;
-import com.vaadin.ui.Alignment;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.CheckBox;
-import com.vaadin.ui.Component;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.TabSheet;
-import com.vaadin.ui.TextArea;
-import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.featurepack.shared.ui.ContentMode;
+import com.vaadin.featurepack.ui.Alignment;
+import com.vaadin.featurepack.util.V8Utils;
+import com.vaadin.flow.component.Component;
+import com.vaadin.featurepack.ui.VerticalLayout;
+import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.featurepack.ui.FTabSheet;
+import com.vaadin.flow.component.UI;
+import com.vaadin.featurepack.ui.HorizontalLayout;
+import com.vaadin.featurepack.ui.Label;
 
 /**
  * UI unit tests for {@link AboutView}.
@@ -56,7 +55,7 @@ public class AboutViewTest extends UIUnitTest {
      */
     private AboutView createView() {
         AboutView aboutView = new MockAboutView(appDataCache);
-        ui.setContent(aboutView);
+        V8Utils.setContent(ui, aboutView);
         return aboutView;
     }
 
@@ -78,7 +77,7 @@ public class AboutViewTest extends UIUnitTest {
     private void blurTextArea() {
         Button dummy = new Button("dummy");
         dummy.setId("blur-helper");
-        view.addComponent(dummy);
+        view.add(dummy);
         test(dummy).focus();
     }
 
@@ -378,7 +377,7 @@ public class AboutViewTest extends UIUnitTest {
     @Test
     public void aboutView_containsAboutLabel() {
         AboutView view = createView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         boolean found = false;
         for (Label label : $(Label.class)) {
@@ -393,7 +392,7 @@ public class AboutViewTest extends UIUnitTest {
     @Test
     public void aboutView_containsTopRowWithLabelAndCheckbox() {
         AboutView view = createView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         HorizontalLayout topRow = $(HorizontalLayout.class).first();
         assertNotNull("Top row layout should be present", topRow);
@@ -406,7 +405,7 @@ public class AboutViewTest extends UIUnitTest {
             if (comp instanceof Label) {
                 hasLabel = true;
             }
-            if (comp instanceof CheckBox) {
+            if (comp instanceof Checkbox) {
                 hasCheckBox = true;
             }
         }
@@ -417,10 +416,10 @@ public class AboutViewTest extends UIUnitTest {
     @Test
     public void aboutView_checkboxAlignment() {
         AboutView view = createView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         HorizontalLayout topRow = $(HorizontalLayout.class).first();
-        CheckBox checkbox = $(CheckBox.class).caption("Show details").single();
+        Checkbox checkbox = $(Checkbox.class).caption("Show details").single();
         assertEquals("Checkbox should be aligned MIDDLE_LEFT",
                 Alignment.BOTTOM_CENTER,
                 topRow.getComponentAlignment(checkbox));
@@ -429,9 +428,9 @@ public class AboutViewTest extends UIUnitTest {
     @Test
     public void aboutView_containsCheckbox() {
         AboutView view = createView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
-        CheckBox checkbox = $(CheckBox.class).caption("Show details").single();
+        Checkbox checkbox = $(Checkbox.class).caption("Show details").single();
         assertNotNull("Show details checkbox should be present", checkbox);
         assertFalse("Checkbox should be unchecked by default",
                 checkbox.getValue());
@@ -440,44 +439,46 @@ public class AboutViewTest extends UIUnitTest {
     @Test
     public void aboutView_containsTabSheetWithThreeTabs() {
         AboutView view = createView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
-        TabSheet tabSheet = $(TabSheet.class).single();
+        FTabSheet tabSheet = $(FTabSheet.class).single();
         assertNotNull("TabSheet should be present", tabSheet);
         assertEquals("TabSheet should have 3 tabs", 3,
-                tabSheet.getComponentCount());
+                tabSheet.getChildren().mapToInt(e -> {
+                    return 1;
+                }).sum());
     }
 
     @Test
     public void tabSheet_tabCaptionsAreCorrect() {
         AboutView view = createView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
-        TabSheet tabSheet = $(TabSheet.class).single();
-        assertEquals("Tab 1", tabSheet.getTab(0).getCaption());
-        assertEquals("Tab 2", tabSheet.getTab(1).getCaption());
-        assertEquals("Tab 3", tabSheet.getTab(2).getCaption());
+        FTabSheet tabSheet = $(FTabSheet.class).single();
+        assertEquals("Tab 1", tabSheet.getTabAt(0).getLabel());
+        assertEquals("Tab 2", tabSheet.getTabAt(1).getLabel());
+        assertEquals("Tab 3", tabSheet.getTabAt(2).getLabel());
     }
 
     @Test
     public void tabSheet_firstTabSelectedByDefault() {
         AboutView view = createView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
-        TabSheet tabSheet = $(TabSheet.class).single();
+        FTabSheet tabSheet = $(FTabSheet.class).single();
         Component selectedTab = tabSheet.getSelectedTab();
         assertNotNull("A tab should be selected", selectedTab);
-        assertEquals("Tab 1", tabSheet.getTab(selectedTab).getCaption());
+        assertEquals("Tab 1", tabSheet.getTab(selectedTab).getLabel());
     }
 
     @Test
     public void tabSheet_eachTabContainsDummyContent() {
         AboutView view = createView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
-        TabSheet tabSheet = $(TabSheet.class).single();
+        FTabSheet tabSheet = $(FTabSheet.class).single();/* Auto-migration: TODO: The 1-1 mapping between a Tab and a Component no longer exist. Either use the tab directly or call getChildren() and work with the components returned from there. */
         for (int tabIndex = 0; tabIndex < 3; tabIndex++) {
-            Component tabContent = tabSheet.getTab(tabIndex).getComponent();
+            Component tabContent = tabSheet.getTabAt(tabIndex).getComponent();
             assertTrue("Tab content should be a VerticalLayout",
                     tabContent instanceof VerticalLayout);
             VerticalLayout layout = (VerticalLayout) tabContent;
@@ -491,7 +492,7 @@ public class AboutViewTest extends UIUnitTest {
     @Test
     public void detailsLabels_hiddenByDefault() {
         AboutView view = createView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         // Details labels are the ones containing "Dummy details for tab"
         for (Label label : $(Label.class)) {
@@ -507,9 +508,9 @@ public class AboutViewTest extends UIUnitTest {
     @Test
     public void checkbox_checked_showsDetailsInAllTabs() {
         AboutView view = createView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
-        CheckBox checkbox = $(CheckBox.class).caption("Show details").single();
+        Checkbox checkbox = $(Checkbox.class).caption("Show details").single();
         test(checkbox).setValue(true);
 
         // All detail labels should now be visible
@@ -530,9 +531,9 @@ public class AboutViewTest extends UIUnitTest {
     @Test
     public void checkbox_unchecked_hidesDetailsAgain() {
         AboutView view = createView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
-        CheckBox checkbox = $(CheckBox.class).caption("Show details").single();
+        Checkbox checkbox = $(Checkbox.class).caption("Show details").single();
 
         // Check then uncheck
         test(checkbox).setValue(true);
@@ -552,36 +553,36 @@ public class AboutViewTest extends UIUnitTest {
     @Test
     public void tabSheet_clickingTab2_switchesContent() {
         AboutView view = createView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
-        TabSheet tabSheet = $(TabSheet.class).single();
+        FTabSheet tabSheet = $(FTabSheet.class).single();
         test(tabSheet).click(1);
 
         Component selectedTab = tabSheet.getSelectedTab();
         assertEquals("Tab 2 should be selected", "Tab 2",
-                tabSheet.getTab(selectedTab).getCaption());
+                tabSheet.getTab(selectedTab).getLabel());
     }
 
     @Test
     public void tabSheet_clickingTab3_switchesContent() {
         AboutView view = createView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
-        TabSheet tabSheet = $(TabSheet.class).single();
+        FTabSheet tabSheet = $(FTabSheet.class).single();
         test(tabSheet).click(2);
 
         Component selectedTab = tabSheet.getSelectedTab();
         assertEquals("Tab 3 should be selected", "Tab 3",
-                tabSheet.getTab(selectedTab).getCaption());
+                tabSheet.getTab(selectedTab).getLabel());
     }
 
     @Test
     public void checkbox_affectsAllTabsSimultaneously() {
         AboutView view = createView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
-        CheckBox checkbox = $(CheckBox.class).caption("Show details").single();
-        TabSheet tabSheet = $(TabSheet.class).single();
+        Checkbox checkbox = $(Checkbox.class).caption("Show details").single();
+        FTabSheet tabSheet = $(FTabSheet.class).single();
 
         // Check the checkbox
         test(checkbox).setValue(true);
@@ -601,7 +602,7 @@ public class AboutViewTest extends UIUnitTest {
     @Test
     public void contentLabels_alwaysVisible() {
         AboutView view = createView();
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
 
         // Content labels (non-details) should always be visible
         for (Label label : $(Label.class)) {

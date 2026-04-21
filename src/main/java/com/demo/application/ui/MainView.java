@@ -26,18 +26,19 @@ import com.demo.application.ui.view.ProductView;
 import com.demo.application.ui.view.UserManagementView;
 import com.vaadin.spring.annotation.SpringComponent;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.ComboBox;
-import com.vaadin.ui.Component;
-import com.vaadin.ui.CssLayout;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.Layout;
-import com.vaadin.ui.Notification;
-import com.vaadin.ui.PopupView;
-import com.vaadin.ui.TextField;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.featurepack.ui.Vaadin8ComboBox;
+import com.vaadin.featurepack.ui.Alignment;
+import com.vaadin.featurepack.ui.VerticalLayout;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.spring.annotation.UIScope;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.featurepack.ui.Layout;
+import com.vaadin.flow.spring.annotation.SpringComponent;
+import com.vaadin.featurepack.ui.HorizontalLayout;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.featurepack.ui.Label;
+import com.vaadin.flow.component.notification.Notification;
 
 @SpringComponent
 @UIScope
@@ -61,7 +62,7 @@ public class MainView extends VerticalLayout {
 
     private PopupView registerPopup;
 
-    private ComboBox<String> usernameSelect;
+    private Vaadin8ComboBox<String> usernameSelect;
 
     private Component currentView;
 
@@ -83,7 +84,7 @@ public class MainView extends VerticalLayout {
     @Override
     public void attach() {
         super.attach();
-        removeAllComponents();
+        removeAll();
         init();
         // Authentication is already initialized:
         // - Production: AppUI.init() calls ensureAuthenticationInitialized()
@@ -102,7 +103,7 @@ public class MainView extends VerticalLayout {
 
         // sub-view content container below the nav bar
         // single element content expected, no need for bells and whistles
-        final CssLayout subViewContent = new CssLayout();
+        final Div subViewContent = new Div();
         subViewContent.setId("subview-content");
         subViewContent.setWidthFull(); // every layer must be full width
 
@@ -133,13 +134,13 @@ public class MainView extends VerticalLayout {
         loginLayout.setId("nav-login-layout");
 
         // build the main view
-        navBar.addComponents(versionLabel, helloBtn, aboutBtn, categoryBtn,
+        navBar.add(versionLabel, helloBtn, aboutBtn, categoryBtn,
                 productBtn, usersBtn, loginLayout);
         navBar.setComponentAlignment(versionLabel, Alignment.MIDDLE_LEFT);
         navBar.setComponentAlignment(loginLayout, Alignment.MIDDLE_RIGHT);
         navBar.setExpandRatio(loginLayout, 1.0f);
 
-        addComponents(navBar, subViewContent);
+        add(navBar, subViewContent);
 
         // show initial sub-view
         showView(new HelloView(), subViewContent);
@@ -169,8 +170,8 @@ public class MainView extends VerticalLayout {
      * @return {@code true} if the current user is not a guest
      */
     private boolean isLoggedIn() {
-        if (getUI() instanceof AppUI) {
-            return ((AppUI) getUI()).isLoggedIn();
+        if (getUI().orElse(null) instanceof AppUI) {
+            return ((AppUI) getUI().orElse(null)).isLoggedIn();
         }
         // Fallback for unit tests where the UI is not an AppUI
         String username = getCurrentUsername();
@@ -230,9 +231,9 @@ public class MainView extends VerticalLayout {
         popupContent.setSpacing(true);
 
         // Popup content (persists across open/close)
-        usernameSelect = new ComboBox<>();
+        usernameSelect = new Vaadin8ComboBox<>();
         usernameSelect.setId("nav-login-username");
-        usernameSelect.setEmptySelectionAllowed(true);
+        usernameSelect.setClearButtonVisible(true);
         usernameSelect.setPlaceholder("Select user");
         usernameSelect.setWidth("160px");
         usernameSelect.setItems(loadAllUsernames());
@@ -246,7 +247,7 @@ public class MainView extends VerticalLayout {
         HorizontalLayout popupButtons = new HorizontalLayout(popupLoginButton,
                 popupCancelButton);
 
-        popupContent.addComponents(usernameSelect, popupButtons);
+        popupContent.add(usernameSelect, popupButtons);
 
         // Login button logic
         popupLoginButton.addClickListener(click -> {
@@ -330,7 +331,7 @@ public class MainView extends VerticalLayout {
         Label validationLabel = new Label();
         validationLabel.setId("nav-register-validation");
         validationLabel.setVisible(false);
-        validationLabel.addStyleName("v-label-failure");
+        validationLabel.addClassName("v-label-failure");
 
         Button saveButton = new Button("Save");
         saveButton.setId("nav-register-save");
@@ -342,7 +343,7 @@ public class MainView extends VerticalLayout {
         HorizontalLayout popupButtons = new HorizontalLayout(saveButton,
                 cancelButton);
 
-        popupContent.addComponents(newUsernameField, validationLabel,
+        popupContent.add(newUsernameField, validationLabel,
                 popupButtons);
 
         // Live validation on value change
@@ -509,8 +510,8 @@ public class MainView extends VerticalLayout {
      * @return the current username, or {@link UserIdentity#GUEST_USER_ID}
      */
     private String getCurrentUsername() {
-        if (getUI() instanceof AppUI) {
-            String username = ((AppUI) getUI()).getCurrentUsername();
+        if (getUI().orElse(null) instanceof AppUI) {
+            String username = ((AppUI) getUI().orElse(null)).getCurrentUsername();
             return username != null ? username : UserIdentity.GUEST_USER_ID;
         }
         // Fallback for unit tests where the UI is not an AppUI

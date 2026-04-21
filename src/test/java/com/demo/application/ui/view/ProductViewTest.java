@@ -30,19 +30,17 @@ import com.demo.application.data.User;
 import com.demo.application.service.AppDataCache;
 import com.demo.application.service.ProductDataService;
 import com.demo.application.service.UserService;
-import com.vaadin.addon.charts.Chart;
-import com.vaadin.server.ServiceException;
-import com.vaadin.testbench.uiunittest.UIUnitTest;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.ComboBox;
-import com.vaadin.ui.Grid;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.HorizontalSplitPanel;
-import com.vaadin.ui.TextField;
-import com.vaadin.ui.TwinColSelect;
-import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Window;
+import com.vaadin.featurepack.ui.Vaadin8ComboBox;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.charts.Chart;
+import com.vaadin.featurepack.util.V8Utils;
+import com.vaadin.flow.component.splitlayout.SplitLayout;
+import com.vaadin.featurepack.ui.VerticalLayout;
+import com.vaadin.flow.component.UI;
+import com.vaadin.featurepack.ui.HorizontalLayout;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.component.dialog.Dialog;
 
 /**
  * UI unit tests for {@link ProductView}.
@@ -71,13 +69,13 @@ public class ProductViewTest extends UIUnitTest {
         when(appDataCache.getProducts()).thenReturn(createTestProducts());
 
         view = new MockProductView(appDataCache);
-        ui.setContent(view);
+        V8Utils.setContent(ui, view);
     }
 
     @Test
     public void productView_renders() {
         assertNotNull("ProductView should render",
-                $(HorizontalSplitPanel.class).first());
+                $(SplitLayout.class).first());
     }
 
     @Test
@@ -88,7 +86,7 @@ public class ProductViewTest extends UIUnitTest {
 
     @Test
     public void productView_containsSplitPanel() {
-        HorizontalSplitPanel splitPanel = $(HorizontalSplitPanel.class)
+        SplitLayout splitPanel = $(SplitLayout.class)
                 .single();
         assertNotNull("Split panel should be present", splitPanel);
     }
@@ -119,7 +117,7 @@ public class ProductViewTest extends UIUnitTest {
         @SuppressWarnings("unchecked")
         Grid<Product> grid = $(Grid.class).id("products-grid");
         List<String> captions = new ArrayList<>();
-        grid.getColumns().forEach(col -> captions.add(col.getCaption()));
+        grid.getColumns().forEach(col -> captions.add(col.getHeaderText()));
 
         assertTrue("Should have Product Name column",
                 captions.contains("Product Name"));
@@ -145,7 +143,7 @@ public class ProductViewTest extends UIUnitTest {
         Grid<Product> grid = $(Grid.class).id("products-grid");
         grid.getColumns()
                 .forEach(col -> assertTrue(
-                        "Column '" + col.getCaption() + "' should be resizable",
+                        "Column '" + col.getHeaderText() + "' should be resizable",
                         col.isResizable()));
     }
 
@@ -187,7 +185,7 @@ public class ProductViewTest extends UIUnitTest {
 
     @Test
     public void splitPanel_hasCorrectSplitPosition() {
-        HorizontalSplitPanel splitPanel = $(HorizontalSplitPanel.class)
+        SplitLayout splitPanel = $(SplitLayout.class)
                 .single();
         assertEquals("Split position should be 80%", 80.0f,
                 splitPanel.getSplitPosition(), 0.001f);
@@ -195,7 +193,7 @@ public class ProductViewTest extends UIUnitTest {
 
     @Test
     public void splitPanel_leftSideContainsGridAndButtonBar() {
-        HorizontalSplitPanel splitPanel = $(HorizontalSplitPanel.class)
+        SplitLayout splitPanel = $(SplitLayout.class)
                 .single();
         VerticalLayout leftSide = (VerticalLayout) splitPanel
                 .getFirstComponent();
@@ -217,7 +215,7 @@ public class ProductViewTest extends UIUnitTest {
 
     @Test
     public void splitPanel_rightSideContainsChart() {
-        HorizontalSplitPanel splitPanel = $(HorizontalSplitPanel.class)
+        SplitLayout splitPanel = $(SplitLayout.class)
                 .single();
         VerticalLayout rightSide = (VerticalLayout) splitPanel
                 .getSecondComponent();
@@ -375,7 +373,7 @@ public class ProductViewTest extends UIUnitTest {
 
     @Test
     public void buttonBar_containsSwitchDataAndAddProductButtons() {
-        HorizontalSplitPanel splitPanel = $(HorizontalSplitPanel.class)
+        SplitLayout splitPanel = $(SplitLayout.class)
                 .single();
         VerticalLayout leftSide = (VerticalLayout) splitPanel
                 .getFirstComponent();
@@ -427,7 +425,7 @@ public class ProductViewTest extends UIUnitTest {
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         ProductView localView = new MockProductView(appDataCache);
-        ui.setContent(localView);
+        V8Utils.setContent(ui, localView);
 
         // Switch to DATABASE dataset
         Button switchButton = $(Button.class).caption("Switch data set")
@@ -491,7 +489,7 @@ public class ProductViewTest extends UIUnitTest {
         // Click Add Product to open the dialog
         test(addButton).click();
 
-        assertNotNull($(Window.class).first());
+        assertNotNull($(Dialog.class).first());
 
         // Fill minimal fields
         TextField nameField = $(TextField.class).caption("Product Name")
@@ -530,7 +528,7 @@ public class ProductViewTest extends UIUnitTest {
         when(appDataCache.getCategories()).thenReturn(dbCategories);
 
         ProductView localView = new MockProductView(appDataCache);
-        ui.setContent(localView);
+        V8Utils.setContent(ui, localView);
 
         // Switch to DATABASE dataset
         Button switchButton = $(Button.class).caption("Switch data set")
@@ -589,7 +587,7 @@ public class ProductViewTest extends UIUnitTest {
         // Create a second view that starts with the remembered state
         MockProductView secondView = new MockProductView(appDataCache);
         secondView.setRememberedDataSet(remembered);
-        ui.setContent(secondView);
+        V8Utils.setContent(ui, secondView);
 
         // The grid should contain database data (from appDataCache.getProducts)
         @SuppressWarnings("unchecked")
@@ -726,7 +724,7 @@ public class ProductViewTest extends UIUnitTest {
         test(editButton).click();
 
         // Verify dialog opens with "Edit Product" title
-        Window dialog = $(Window.class).first();
+        Dialog dialog = $(Dialog.class).first();
         assertNotNull("Edit dialog should open", dialog);
         assertEquals("Edit Product", dialog.getCaption());
     }
@@ -755,7 +753,7 @@ public class ProductViewTest extends UIUnitTest {
         assertEquals("12.99", priceField.getValue());
 
         @SuppressWarnings("unchecked")
-        ComboBox<Availability> availCombo = $(ComboBox.class)
+        Vaadin8ComboBox<Availability> availCombo = $(Vaadin8ComboBox.class)
                 .caption("Availability").first();
         assertEquals(Availability.AVAILABLE, availCombo.getValue());
 
@@ -801,7 +799,7 @@ public class ProductViewTest extends UIUnitTest {
 
     @Test
     public void buttonBar_containsEditProductButton() {
-        HorizontalSplitPanel splitPanel = $(HorizontalSplitPanel.class)
+        SplitLayout splitPanel = $(SplitLayout.class)
                 .single();
         VerticalLayout leftSide = (VerticalLayout) splitPanel
                 .getFirstComponent();
@@ -839,7 +837,7 @@ public class ProductViewTest extends UIUnitTest {
         when(appDataCache.getCategories()).thenReturn(new ArrayList<>());
 
         ProductView localView = new MockProductView(appDataCache);
-        ui.setContent(localView);
+        V8Utils.setContent(ui, localView);
 
         // Switch to DATABASE
         Button switchButton = $(Button.class).caption("Switch data set")
@@ -879,7 +877,7 @@ public class ProductViewTest extends UIUnitTest {
                 .thenReturn(new HashSet<>());
 
         ProductView localView = new MockProductView(appDataCache);
-        ui.setContent(localView);
+        V8Utils.setContent(ui, localView);
 
         // Switch to DATABASE
         Button switchButton = $(Button.class).caption("Switch data set")
@@ -915,7 +913,7 @@ public class ProductViewTest extends UIUnitTest {
         when(appDataCache.getCategories()).thenReturn(new ArrayList<>());
 
         ProductView localView = new MockProductView(appDataCache);
-        ui.setContent(localView);
+        V8Utils.setContent(ui, localView);
 
         // Switch to DATABASE
         Button switchButton = $(Button.class).caption("Switch data set")
@@ -957,7 +955,7 @@ public class ProductViewTest extends UIUnitTest {
         when(appDataCache.getCategories()).thenReturn(new ArrayList<>());
 
         ProductView localView = new MockProductView(appDataCache);
-        ui.setContent(localView);
+        V8Utils.setContent(ui, localView);
 
         // Switch to DATABASE
         Button switchButton = $(Button.class).caption("Switch data set")
@@ -969,7 +967,7 @@ public class ProductViewTest extends UIUnitTest {
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
 
         // Verify the draft restore dialog is shown
-        Window dialog = $(Window.class).id("draft-restore-dialog");
+        Dialog dialog = $(Dialog.class).id("draft-restore-dialog");
         assertNotNull("Draft restore dialog should be shown", dialog);
         assertEquals("Draft Found", dialog.getCaption());
     }
@@ -987,7 +985,7 @@ public class ProductViewTest extends UIUnitTest {
         when(appDataCache.getCategories()).thenReturn(new ArrayList<>());
 
         ProductView localView = new MockProductView(appDataCache);
-        ui.setContent(localView);
+        V8Utils.setContent(ui, localView);
 
         // Switch to DATABASE and login as admin
         Button switchButton = $(Button.class).caption("Switch data set")
@@ -1020,7 +1018,7 @@ public class ProductViewTest extends UIUnitTest {
         when(appDataCache.getCategories()).thenReturn(new ArrayList<>());
 
         ProductView localView = new MockProductView(appDataCache);
-        ui.setContent(localView);
+        V8Utils.setContent(ui, localView);
 
         // Switch to DATABASE and login as admin
         Button switchButton = $(Button.class).caption("Switch data set")
@@ -1057,7 +1055,7 @@ public class ProductViewTest extends UIUnitTest {
         when(appDataCache.getCategories()).thenReturn(new ArrayList<>());
 
         ProductView localView = new MockProductView(appDataCache);
-        ui.setContent(localView);
+        V8Utils.setContent(ui, localView);
 
         // Switch to DATABASE and login as admin
         Button switchButton = $(Button.class).caption("Switch data set")
@@ -1067,7 +1065,7 @@ public class ProductViewTest extends UIUnitTest {
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
 
         // No dialog should appear
-        assertTrue("No windows should be open", ui.getWindows().isEmpty());
+        assertTrue("No windows should be open", ui.getWindows().isEmpty());/* Auto-migration: TODO Windows are not available anymore. Refactor to use Dialogs instead. */
     }
 
     @Test
