@@ -1,11 +1,12 @@
 package com.demo.application.service;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -24,7 +25,7 @@ public class UserServiceTest {
     private PasswordEncoder passwordEncoder;
     private UserRepository userRepository;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         passwordEncoder = new BCryptPasswordEncoder();
         userRepository = mock(UserRepository.class);
@@ -37,8 +38,8 @@ public class UserServiceTest {
         String hash = userService.encodePassword(raw);
         User user = new User(1L, "Admin", hash, Role.ADMIN);
 
-        assertTrue("Password should match the hash",
-                userService.verifyPassword(raw, user));
+        assertTrue(userService.verifyPassword(raw, user),
+                "Password should match the hash");
     }
 
     @Test
@@ -46,35 +47,37 @@ public class UserServiceTest {
         String hash = userService.encodePassword("admin");
         User user = new User(1L, "Admin", hash, Role.ADMIN);
 
-        assertFalse("Wrong password should not match",
-                userService.verifyPassword("wrong", user));
+        assertFalse(userService.verifyPassword("wrong", user),
+                "Wrong password should not match");
     }
 
     @Test
     public void verifyPassword_rejectsEmptyStoredHash() {
         User user = new User(1L, "Admin", "", Role.ADMIN);
 
-        assertFalse("Empty stored hash should not match",
-                userService.verifyPassword("admin", user));
+        assertFalse(userService.verifyPassword("admin", user),
+                "Empty stored hash should not match");
     }
 
     @Test
     public void verifyPassword_rejectsNullStoredHash() {
         User user = new User(1L, "Admin", null, Role.ADMIN);
 
-        assertFalse("Null stored hash should not match",
-                userService.verifyPassword("admin", user));
+        assertFalse(userService.verifyPassword("admin", user),
+                "Null stored hash should not match");
     }
 
-    @Test(expected = NullPointerException.class)
+    @Test
     public void verifyPassword_rejectsNullRawPassword() {
         User user = new User(1L, "Admin", "hash", Role.ADMIN);
-        userService.verifyPassword(null, user);
+        assertThrows(NullPointerException.class,
+                () -> userService.verifyPassword(null, user));
     }
 
-    @Test(expected = NullPointerException.class)
+    @Test
     public void verifyPassword_rejectsNullUser() {
-        userService.verifyPassword("admin", null);
+        assertThrows(NullPointerException.class,
+                () -> userService.verifyPassword("admin", null));
     }
 
     @Test
@@ -82,8 +85,8 @@ public class UserServiceTest {
         String raw = "user0";
         String hash = userService.encodePassword(raw);
 
-        assertTrue("Encoded password should be verifiable with matches()",
-                passwordEncoder.matches(raw, hash));
+        assertTrue(passwordEncoder.matches(raw, hash),
+                "Encoded password should be verifiable with matches()");
     }
 
     @Test
@@ -93,10 +96,10 @@ public class UserServiceTest {
         String hash2 = userService.encodePassword(raw);
 
         // BCrypt uses random salt, so two encodes of the same input differ
-        assertFalse("Two BCrypt hashes of the same input should differ",
-                hash1.equals(hash2));
-        assertTrue("Both hashes should still verify against the raw password",
-                passwordEncoder.matches(raw, hash1)
-                        && passwordEncoder.matches(raw, hash2));
+        assertFalse(hash1.equals(hash2),
+                "Two BCrypt hashes of the same input should differ");
+        assertTrue(passwordEncoder.matches(raw, hash1)
+                && passwordEncoder.matches(raw, hash2),
+                "Both hashes should still verify against the raw password");
     }
 }

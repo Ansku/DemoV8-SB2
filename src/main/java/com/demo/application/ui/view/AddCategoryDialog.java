@@ -7,12 +7,14 @@ import org.slf4j.LoggerFactory;
 
 import com.demo.application.data.Category;
 import com.vaadin.featurepack.ui.FormLayout;
-import com.vaadin.flow.component.button.Button;
-import com.vaadin.featurepack.util.V8Utils;
 import com.vaadin.featurepack.ui.HorizontalLayout;
+import com.vaadin.featurepack.util.V8Utils;
+import com.vaadin.flow.component.ModalityMode;
+import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
-import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
+import com.vaadin.flow.component.textfield.TextField;
 
 /**
  * Dialog window for adding a new or editing an existing {@link Category}.
@@ -32,7 +34,9 @@ public class AddCategoryDialog extends Dialog {
 
     private final TextField categoryNameField;
 
-    /** The category being edited, or {@code null} when creating a new category. */
+    /**
+     * The category being edited, or {@code null} when creating a new category.
+     */
     private final Category editingCategory;
 
     /**
@@ -60,8 +64,8 @@ public class AddCategoryDialog extends Dialog {
     public AddCategoryDialog(Consumer<Category> onSave,
             Category existingCategory) {
         super(existingCategory != null ? "Edit Category" : "Add Category");
-        this.editingCategory = existingCategory;
-        setModal(true);
+        editingCategory = existingCategory;
+        setModality(ModalityMode.STRICT);
         setResizable(false);
         setWidth("400px");
         V8Utils.center(this);
@@ -105,7 +109,7 @@ public class AddCategoryDialog extends Dialog {
                 cancelButton);
 
         form.add(buttons);
-        setContent(form);
+        add(form);
     }
 
     /**
@@ -117,18 +121,18 @@ public class AddCategoryDialog extends Dialog {
     private Category validateAndBuild() {
         String name = categoryNameField.getValue();
         if (name == null || name.trim().isEmpty()) {
-            Notification.show("Category name is required.",
-                    Notification.Type.WARNING_MESSAGE);
+            Notification.show("Category name is required.")
+                    .addThemeVariants(NotificationVariant.LUMO_WARNING);
             return null;
         }
         name = name.trim();
         if (name.length() < CATEGORY_NAME_MIN_LENGTH
                 || name.length() > CATEGORY_NAME_MAX_LENGTH) {
-            Notification.show(
-                    "Category name must be between " + CATEGORY_NAME_MIN_LENGTH
-                            + " and " + CATEGORY_NAME_MAX_LENGTH
-                            + " characters.",
-                    Notification.Type.WARNING_MESSAGE);
+            Notification
+                    .show("Category name must be between "
+                            + CATEGORY_NAME_MIN_LENGTH + " and "
+                            + CATEGORY_NAME_MAX_LENGTH + " characters.")
+                    .addThemeVariants(NotificationVariant.LUMO_WARNING);
             return null;
         }
 

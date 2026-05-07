@@ -1,10 +1,9 @@
-# Vaadin 8 Demo project using Spring Boot 2.7.18
+# Vaadin 25 Demo project using Spring Boot 4.0.5
 
-Vaadin 8 Extended Maintenance provides possibility to use Spring Boot 3 with
-Vaadin 8, but this project uses Java 8 so Spring Boot 2 is required.
+Migrated from Vaadin 8 and Spring Boot 2 with the help of Dragonfly and GitHub Copilot.
 
-GitHub Copilot has been used to modify parts of this project at various stages.
-Agents: GPT-4.1, GPT-5.2, GPT-5.3-Codex, Claude Sonnet 4.6, Claude Opus 4.6.
+GitHub Copilot has been used to modify parts of this project at various stages (also pre-migration).
+Agents: GPT-4.1, GPT-5.2, GPT-5.3-Codex, Claude Sonnet 4.6, Claude Opus 4.6, Claude Opus 4.7.
 
 # Running the project
 
@@ -23,17 +22,10 @@ You can change the port within the properties file in
 
 The project can be imported into the IDE of your choice as a Maven project.
 
-# Running the MTK analyzer
-
-Run `mvn mtk:analyze` with Java 17+ and Maven 3.9.3+. Note that the project itself uses Java 8.
-
 # License
 
 The code in this repository is distributed under Apache 2 license, but
-Vaadin Commercial License and Service Terms apply for several dependencies.
-
-The last free Vaadin 8 version was 8.14.3. Newer versions require a paid
-Vaadin 8 Extended Maintenance subscription.
+Vaadin Commercial License and Service Terms apply for some dependencies.
 
 Vaadin Pro subscription is required for using Charts and TestBench products.
 
