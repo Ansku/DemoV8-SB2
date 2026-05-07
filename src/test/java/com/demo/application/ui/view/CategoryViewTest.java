@@ -1,9 +1,9 @@
 package com.demo.application.ui.view;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -13,195 +13,222 @@ import static org.mockito.Mockito.when;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import com.demo.application.data.Category;
 import com.demo.application.data.User;
 import com.demo.application.service.AppDataCache;
 import com.demo.application.service.ProductDataService;
+import com.demo.application.service.UIDataCache;
+import com.vaadin.browserless.BrowserlessTest;
+import com.vaadin.featurepack.ui.Label;
 import com.vaadin.featurepack.ui.Vaadin8ComboBox;
-import com.vaadin.flow.component.button.Button;
+import com.vaadin.featurepack.ui.VerticalLayout;
 import com.vaadin.featurepack.util.V8Utils;
 import com.vaadin.flow.component.Component;
-import com.vaadin.featurepack.ui.VerticalLayout;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.accordion.Accordion;
+import com.vaadin.flow.component.accordion.AccordionPanel;
+import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.textfield.TextField;
-import com.vaadin.featurepack.ui.Label;
 
 /**
  * UI unit tests for {@link CategoryView}.
  */
-public class CategoryViewTest extends UIUnitTest {
+public class CategoryViewTest extends BrowserlessTest {
 
     private UI ui;
     private ProductDataService productDataService;
+    private UIDataCache uiDataCache;
     private AppDataCache appDataCache;
     private CategoryView view;
 
-    @Before
-    public void setUp() throws ServiceException {
-        ui = mockVaadin();
+    @BeforeEach
+    public void setUp() {
+        ui = UI.getCurrent();
         productDataService = mock(ProductDataService.class);
+        uiDataCache = mock(UIDataCache.class);
         appDataCache = mock(AppDataCache.class);
+
+        when(uiDataCache.getAppDataCache()).thenReturn(appDataCache);
         when(appDataCache.getProductDataService())
                 .thenReturn(productDataService);
         when(appDataCache.getCategories()).thenReturn(Collections.emptyList());
-        view = new MockCategoryView(appDataCache);
+        view = new MockCategoryView(uiDataCache);
         V8Utils.setContent(ui, view);
     }
 
     @Test
     public void categoryView_renders() {
-        assertNotNull("CategoryView should render", $(Label.class).first());
+        assertNotNull($(Label.class).first(), "CategoryView should render");
     }
 
     @Test
     public void categoryView_containsWelcomeLabel() {
         Label welcomeLabel = $(Label.class).first();
-        assertNotNull("Welcome label should be present", welcomeLabel);
-        assertTrue("Welcome label should contain expected text", welcomeLabel
-                .getValue().contains("Welcome to the Categories view!"));
+        assertNotNull(welcomeLabel, "Welcome label should be present");
+        assertTrue(
+                welcomeLabel.getValue()
+                        .contains("Welcome to the Categories view!"),
+                "Welcome label should contain expected text");
     }
 
     @Test
     public void categoryView_hasNoMargin() {
-        assertFalse("CategoryView should have no margin",
-                view.getMargin().hasAll());
+        assertFalse(view.getMargin().hasAll(),
+                "CategoryView should have no margin");
     }
 
     @Test
     public void categoryView_containsAccordionWithThreeCategories() {
         Accordion accordion = $(Accordion.class).single();
-        assertNotNull("Accordion should be present", accordion);
-        assertEquals("Accordion should have 3 tabs", 3,
-                accordion.getChildren().mapToInt(e -> {
-                    return 1;
-                }).sum());
+        assertNotNull(accordion, "Accordion should be present");
+        assertEquals(3, accordion.getChildren().mapToInt(e -> {
+            return 1;
+        }).sum(), "Accordion should have 3 tabs");
     }
 
     @Test
     public void accordion_firstCategorySelectedByDefault() {
         Accordion accordion = $(Accordion.class).single();
-        Component selectedTab = accordion.getSelectedTab();
-        assertNotNull("A category should be selected by default", selectedTab);
-        assertEquals("First category should be selected", "Books",
-                accordion.getTab(selectedTab).getLabel());
+        AccordionPanel selectedTab = accordion.getOpenedPanel().get();
+        assertNotNull(selectedTab,
+                "A category should be selected by default");
+        assertEquals("Books", selectedTab.getSummaryText(),
+                "First category should be selected");
     }
 
     @Test
     public void accordion_categoryContainsDummyContent() {
         Accordion accordion = $(Accordion.class).single();
 
-        // Verify each category tab has content/* Auto-migration: TODO: The 1-1 mapping between a Tab and a Component no longer exist. Either use the tab directly or call getChildren() and work with the components returned from there. */
-        for (int tabIndex = 0; tabIndex < 3; tabIndex++) {
-            Component tabContent = accordion.getTabAt(tabIndex).getComponent();
-            assertTrue("Tab content should be a VerticalLayout",
-                    tabContent instanceof VerticalLayout);
-            VerticalLayout layout = (VerticalLayout) tabContent;
-            assertTrue("Category tab should have at least one component",
-                    layout.getComponentCount() > 0);
+        // Verify each category tab has content
+        int count = 0;
+        for (Component tab : accordion.getChildren()
+                .collect(Collectors.toList())) {
+            if (tab instanceof AccordionPanel) {
+                AccordionPanel panel = (AccordionPanel) tab;
+                Component content = panel.getSummary();
+                assertNotNull(content, "Tab content should not be null");
+                assertTrue(content instanceof VerticalLayout,
+                        "Tab content should be a VerticalLayout");
+                VerticalLayout layout = (VerticalLayout) content;
+                assertTrue(layout.getComponentCount() > 0,
+                        "Category tab should have at least one component");
+                count++;
+            }
         }
+        assertEquals(3, count, "Should have checked 3 category tabs");
     }
 
     @Test
     public void accordion_tabCaptionsAreCorrect() {
         Accordion accordion = $(Accordion.class).single();
-        assertEquals("Books", accordion.getTabAt(0).getLabel());
-        assertEquals("Electronics", accordion.getTabAt(1).getLabel());
-        assertEquals("Garden", accordion.getTabAt(2).getLabel());
+        List<Component> tabs = accordion.getChildren()
+                .collect(Collectors.toList());
+        assertEquals("Books", ((AccordionPanel) tabs.get(0)).getSummary());
+        assertEquals("Electronics",
+                ((AccordionPanel) tabs.get(1)).getSummary());
+        assertEquals("Garden", ((AccordionPanel) tabs.get(2)).getSummary());
     }
 
     @SuppressWarnings("unchecked")
     @Test
     public void categoryView_containsComboBox() {
-        Vaadin8ComboBox<String> comboBox = $(Vaadin8ComboBox.class).caption("Open section")
-                .single();
-        assertNotNull("ComboBox should be present", comboBox);
-        assertEquals("ComboBox should default to Books", "Books",
-                comboBox.getValue());
+        Vaadin8ComboBox<String> comboBox = $(Vaadin8ComboBox.class)
+                .withCaption("Open section").single();
+        assertNotNull(comboBox, "ComboBox should be present");
+        assertEquals("Books", comboBox.getValue(),
+                "ComboBox should default to Books");
     }
 
     @Test
     public void comboBox_selectingElectronics_updatesAccordion() {
         @SuppressWarnings("unchecked")
-        Vaadin8ComboBox<String> comboBox = $(Vaadin8ComboBox.class).caption("Open section")
-                .single();
+        Vaadin8ComboBox<String> comboBox = $(Vaadin8ComboBox.class)
+                .withCaption("Open section").single();
         Accordion accordion = $(Accordion.class).single();
 
-        test(comboBox).clickItem("Electronics");
+        test(comboBox).selectItem("Electronics");
 
-        Component selectedTab = accordion.getSelectedTab();
-        assertEquals("Accordion should show Electronics", "Electronics",
-                accordion.getTab(selectedTab).getLabel());
+        AccordionPanel selectedTab = accordion.getOpenedPanel().get();
+        assertEquals("Electronics", selectedTab.getSummaryText(),
+                "Accordion should show Electronics");
     }
 
     @Test
     public void comboBox_selectingGarden_updatesAccordion() {
         @SuppressWarnings("unchecked")
-        Vaadin8ComboBox<String> comboBox = $(Vaadin8ComboBox.class).caption("Open section")
-                .single();
+        Vaadin8ComboBox<String> comboBox = $(Vaadin8ComboBox.class)
+                .withCaption("Open section").single();
         Accordion accordion = $(Accordion.class).single();
 
-        test(comboBox).clickItem("Garden");
+        test(comboBox).selectItem("Garden");
 
-        Component selectedTab = accordion.getSelectedTab();
-        assertEquals("Accordion should show Garden", "Garden",
-                accordion.getTab(selectedTab).getLabel());
+        AccordionPanel selectedTab = accordion.getOpenedPanel().get();
+        assertEquals("Garden", selectedTab.getSummaryText(),
+                "Accordion should show Garden");
     }
 
     @Test
     public void accordion_clickingCategory_updatesComboBox() {
         @SuppressWarnings("unchecked")
-        Vaadin8ComboBox<String> comboBox = $(Vaadin8ComboBox.class).caption("Open section")
-                .single();
+        Vaadin8ComboBox<String> comboBox = $(Vaadin8ComboBox.class)
+                .withCaption("Open section").single();
         Accordion accordion = $(Accordion.class).single();
 
         // Click on Electronics via the TabSheet tester
-        test(accordion).click(1);
+        Component component = accordion.getChildren()
+                .collect(Collectors.toList()).get(1);
+        test(component).click();
 
-        assertEquals("ComboBox should update to Electronics", "Electronics",
-                comboBox.getValue());
+        assertEquals("Electronics", comboBox.getValue(),
+                "ComboBox should update to Electronics");
     }
 
     @Test
     public void accordion_clickingGarden_updatesComboBox() {
         @SuppressWarnings("unchecked")
-        Vaadin8ComboBox<String> comboBox = $(Vaadin8ComboBox.class).caption("Open section")
-                .single();
+        Vaadin8ComboBox<String> comboBox = $(Vaadin8ComboBox.class)
+                .withCaption("Open section").single();
         Accordion accordion = $(Accordion.class).single();
 
-        test(accordion).click(2);
+        Component component = accordion.getChildren()
+                .collect(Collectors.toList()).get(2);
+        test(component).click();
 
-        assertEquals("ComboBox should update to Garden", "Garden",
-                comboBox.getValue());
+        assertEquals("Garden", comboBox.getValue(),
+                "ComboBox should update to Garden");
     }
 
     @Test
     public void comboBox_roundTrip_electronicsThenBackToBooks() {
         @SuppressWarnings("unchecked")
-        Vaadin8ComboBox<String> comboBox = $(Vaadin8ComboBox.class).caption("Open section")
-                .single();
+        Vaadin8ComboBox<String> comboBox = $(Vaadin8ComboBox.class)
+                .withCaption("Open section").single();
         Accordion accordion = $(Accordion.class).single();
 
         // Switch to Electronics
-        test(comboBox).clickItem("Electronics");
-        Component selectedTab = accordion.getSelectedTab();
-        assertEquals("Electronics", accordion.getTab(selectedTab).getLabel());
+        test(comboBox).selectItem("Electronics");
+        AccordionPanel selectedTab = accordion.getOpenedPanel().get();
+        assertEquals("Electronics", selectedTab.getSummaryText());
 
         // Switch back to Books
-        test(comboBox).clickItem("Books");
-        selectedTab = accordion.getSelectedTab();
-        assertEquals("Books", accordion.getTab(selectedTab).getLabel());
+        test(comboBox).selectItem("Books");
+        selectedTab = accordion.getOpenedPanel().get();
+        assertEquals("Books", selectedTab.getSummaryText());
     }
 
     @Test
     public void categoryView_containsSwitchDataButton() {
-        Button switchButton = $(Button.class).caption("Switch data set")
+        Button switchButton = $(Button.class).withCaption("Switch data set")
                 .first();
-        assertNotNull("Switch data set button should be present", switchButton);
+        assertNotNull(switchButton,
+                "Switch data set button should be present");
     }
 
     @Test
@@ -216,28 +243,30 @@ public class CategoryViewTest extends UIUnitTest {
 
         when(appDataCache.getCategories()).thenReturn(dbCategories);
 
-        CategoryView localView = new MockCategoryView(appDataCache);
+        CategoryView localView = new MockCategoryView(uiDataCache);
         V8Utils.setContent(ui, localView);
 
         // Initially mock data: 3 tabs
         Accordion accordion = $(Accordion.class).single();
-        assertEquals("Should start with 3 mock tabs", 3,
-                accordion.getChildren().mapToInt(e -> {
-                    return 1;
-                }).sum());
+        assertEquals(3, accordion.getChildren().mapToInt(e -> {
+            return 1;
+        }).sum(), "Should start with 3 mock tabs");
 
         // Switch to database data
-        Button switchButton = $(Button.class).caption("Switch data set")
+        Button switchButton = $(Button.class).withCaption("Switch data set")
                 .first();
         test(switchButton).click();
 
+        List<Component> children = accordion.getChildren()
+                .filter(c -> c instanceof AccordionPanel)
+                .collect(Collectors.toList());
+
         // Now should have 2 database tabs
-        assertEquals("Should have 2 database tabs", 2,
-                accordion.getChildren().mapToInt(e -> {
-                    return 1;
-                }).sum());
-        assertEquals("Furniture", accordion.getTabAt(0).getLabel());
-        assertEquals("Clothing", accordion.getTabAt(1).getLabel());
+        assertEquals(2, children.size(), "Should have 2 database tabs");
+        assertEquals("Furniture",
+                ((AccordionPanel) children.get(0)).getSummaryText());
+        assertEquals("Clothing",
+                ((AccordionPanel) children.get(1)).getSummaryText());
     }
 
     @Test
@@ -249,65 +278,70 @@ public class CategoryViewTest extends UIUnitTest {
 
         when(appDataCache.getCategories()).thenReturn(dbCategories);
 
-        CategoryView localView = new MockCategoryView(appDataCache);
+        CategoryView localView = new MockCategoryView(uiDataCache);
         V8Utils.setContent(ui, localView);
 
-        Button switchButton = $(Button.class).caption("Switch data set")
+        Button switchButton = $(Button.class).withCaption("Switch data set")
                 .first();
 
         // Switch to database
         test(switchButton).click();
         Accordion accordion = $(Accordion.class).single();
-        assertEquals("Should have 1 database tab", 1,
-                accordion.getChildren().mapToInt(e -> {
-                    return 1;
-                }).sum());
+        assertEquals(1, accordion.getChildren().mapToInt(e -> {
+            return 1;
+        }).sum(), "Should have 1 database tab");
 
         // Switch back to mock
         test(switchButton).click();
-        assertEquals("Should have 3 mock tabs again", 3,
-                accordion.getChildren().mapToInt(e -> {
-                    return 1;
-                }).sum());
-        assertEquals("Books", accordion.getTabAt(0).getLabel());
-        assertEquals("Electronics", accordion.getTabAt(1).getLabel());
-        assertEquals("Garden", accordion.getTabAt(2).getLabel());
+
+        List<Component> children = accordion.getChildren()
+                .filter(c -> c instanceof AccordionPanel)
+                .collect(Collectors.toList());
+
+        // Now should have 2 database tabs
+        assertEquals(3, children.size(), "Should have 3 mock tabs again");
+        assertEquals("Books",
+                ((AccordionPanel) children.get(0)).getSummaryText());
+        assertEquals("Electronics",
+                ((AccordionPanel) children.get(1)).getSummaryText());
+        assertEquals("Garden",
+                ((AccordionPanel) children.get(2)).getSummaryText());
     }
 
     @Test
     public void categoryView_implementsLoginChangeListener() {
-        assertTrue("CategoryView should implement LoginChangeListener",
-                view instanceof LoginChangeListener);
+        assertTrue(view instanceof LoginChangeListener,
+                "CategoryView should implement LoginChangeListener");
     }
 
     @Test
     public void addCategoryButton_existsWithCorrectId() {
         Button addButton = $(Button.class).id("add-category-btn");
-        assertNotNull("Add Category button should exist", addButton);
-        assertEquals("Add Category", addButton.getCaption());
+        assertNotNull(addButton, "Add Category button should exist");
+        assertEquals("Add Category", addButton.getText());
     }
 
     @Test
     public void addCategoryButton_initiallyHiddenWhenNotLoggedIn() {
         Button addButton = $(Button.class).id("add-category-btn");
-        assertNotNull("Add Category button should exist", addButton);
-        assertFalse("Add Category button should be hidden for guest users",
-                addButton.isVisible());
+        assertNotNull(addButton, "Add Category button should exist");
+        assertFalse(addButton.isVisible(),
+                "Add Category button should be hidden for guest users");
     }
 
     @Test
     public void onLoginChange_showsAddCategoryButton_whenLoggedIn() {
         // Initially hidden
         Button addButton = $(Button.class).id("add-category-btn");
-        assertFalse("Add Category button should start hidden",
-                addButton.isVisible());
+        assertFalse(addButton.isVisible(),
+                "Add Category button should start hidden");
 
         // Simulate login
         view.onLoginChange(
                 new LoginChangeEvent(true, "testuser", User.Role.USER));
 
-        assertTrue("Add Category button should be visible after login",
-                addButton.isVisible());
+        assertTrue(addButton.isVisible(),
+                "Add Category button should be visible after login");
     }
 
     @Test
@@ -316,35 +350,35 @@ public class CategoryViewTest extends UIUnitTest {
         view.onLoginChange(
                 new LoginChangeEvent(true, "testuser", User.Role.USER));
         Button addButton = $(Button.class).id("add-category-btn");
-        assertTrue("Add Category button should be visible after login",
-                addButton.isVisible());
+        assertTrue(addButton.isVisible(),
+                "Add Category button should be visible after login");
 
         // Simulate logout
         view.onLoginChange(
                 new LoginChangeEvent(false, "Guest", User.Role.GUEST));
 
-        assertFalse("Add Category button should be hidden after logout",
-                addButton.isVisible());
+        assertFalse(addButton.isVisible(),
+                "Add Category button should be hidden after logout");
     }
 
     @Test
     public void onLoginChange_togglesVisibilityOnRepeatedChanges() {
         Button addButton = $(Button.class).id("add-category-btn");
-        assertFalse("Should start hidden", addButton.isVisible());
+        assertFalse(addButton.isVisible(), "Should start hidden");
 
         // Login
         view.onLoginChange(new LoginChangeEvent(true, "user1", User.Role.USER));
-        assertTrue("Should be visible after login", addButton.isVisible());
+        assertTrue(addButton.isVisible(), "Should be visible after login");
 
         // Logout
         view.onLoginChange(
                 new LoginChangeEvent(false, "Guest", User.Role.GUEST));
-        assertFalse("Should be hidden after logout", addButton.isVisible());
+        assertFalse(addButton.isVisible(), "Should be hidden after logout");
 
         // Login again
         view.onLoginChange(new LoginChangeEvent(true, "user2", User.Role.USER));
-        assertTrue("Should be visible after second login",
-                addButton.isVisible());
+        assertTrue(addButton.isVisible(),
+                "Should be visible after second login");
     }
 
     @Test
@@ -354,15 +388,15 @@ public class CategoryViewTest extends UIUnitTest {
                 new LoginChangeEvent(true, "testuser", User.Role.USER));
 
         Button addButton = $(Button.class).id("add-category-btn");
-        assertTrue("Add Category button should be visible",
-                addButton.isVisible());
+        assertTrue(addButton.isVisible(),
+                "Add Category button should be visible");
 
         // Click Add Category to open the dialog
         test(addButton).click();
 
         Dialog dialog = $(Dialog.class).first();
-        assertNotNull("Dialog should be open", dialog);
-        assertEquals("Add Category", dialog.getCaption());
+        assertNotNull(dialog, "Dialog should be open");
+        assertEquals("Add Category", dialog.getHeaderTitle());
     }
 
     @Test
@@ -372,8 +406,8 @@ public class CategoryViewTest extends UIUnitTest {
                 new LoginChangeEvent(true, "testuser", User.Role.USER));
 
         Button addButton = $(Button.class).id("add-category-btn");
-        assertTrue("Add Category button should be visible",
-                addButton.isVisible());
+        assertTrue(addButton.isVisible(),
+                "Add Category button should be visible");
 
         // Click Add Category to open the dialog
         test(addButton).click();
@@ -381,9 +415,9 @@ public class CategoryViewTest extends UIUnitTest {
         assertNotNull($(Dialog.class).first());
 
         // Fill in the category name (min 5 chars per entity constraint)
-        TextField nameField = $(TextField.class).caption("Category Name")
+        TextField nameField = $(TextField.class).withCaption("Category Name")
                 .first();
-        assertNotNull("Category Name field should be present", nameField);
+        assertNotNull(nameField, "Category Name field should be present");
         nameField.setValue("Toys and Games");
 
         // Click Save
@@ -395,11 +429,14 @@ public class CategoryViewTest extends UIUnitTest {
 
         // Verify the accordion now has 4 tabs (3 mock + 1 new)
         Accordion accordion = $(Accordion.class).single();
-        assertEquals("Accordion should show 4 categories after adding one", 4,
-                accordion.getChildren().mapToInt(e -> {
-                    return 1;
-                }).sum());
-        assertEquals("Toys and Games", accordion.getTabAt(3).getLabel());
+
+        List<Component> children = accordion.getChildren()
+                .filter(c -> c instanceof AccordionPanel)
+                .collect(Collectors.toList());
+        assertEquals(4, children.size(),
+                "Accordion should show 4 categories after adding one");
+        assertEquals("Toys and Games",
+                ((AccordionPanel) children.get(3)).getSummaryText());
     }
 
     @Test
@@ -407,11 +444,11 @@ public class CategoryViewTest extends UIUnitTest {
         when(productDataService.updateCategory(any()))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        CategoryView localView = new MockCategoryView(appDataCache);
+        CategoryView localView = new MockCategoryView(uiDataCache);
         V8Utils.setContent(ui, localView);
 
         // Switch to DATABASE dataset
-        Button switchButton = $(Button.class).caption("Switch data set")
+        Button switchButton = $(Button.class).withCaption("Switch data set")
                 .first();
         test(switchButton).click();
 
@@ -420,16 +457,16 @@ public class CategoryViewTest extends UIUnitTest {
                 new LoginChangeEvent(true, "testuser", User.Role.USER));
 
         Button addButton = $(Button.class).id("add-category-btn");
-        assertTrue("Add Category button should be visible after login",
-                addButton.isVisible());
+        assertTrue(addButton.isVisible(),
+                "Add Category button should be visible after login");
 
         // Click Add Category to open the dialog
         test(addButton).click();
 
         // Fill in the category name
-        TextField nameField = $(TextField.class).caption("Category Name")
+        TextField nameField = $(TextField.class).withCaption("Category Name")
                 .first();
-        assertNotNull("Category Name field should be present", nameField);
+        assertNotNull(nameField, "Category Name field should be present");
         nameField.setValue("Sporting Goods");
 
         // Click Save
@@ -454,8 +491,8 @@ public class CategoryViewTest extends UIUnitTest {
         test(saveButton).click();
 
         // Dialog should still be open (validation failed)
-        assertNotNull("Dialog should still be open after validation failure",
-                $(Dialog.class).first());
+        assertNotNull($(Dialog.class).first(),
+                "Dialog should still be open after validation failure");
     }
 
     @Test
@@ -468,7 +505,7 @@ public class CategoryViewTest extends UIUnitTest {
         test(addButton).click();
 
         // Set name shorter than 5 chars
-        TextField nameField = $(TextField.class).caption("Category Name")
+        TextField nameField = $(TextField.class).withCaption("Category Name")
                 .first();
         nameField.setValue("Ab");
 
@@ -477,8 +514,8 @@ public class CategoryViewTest extends UIUnitTest {
         test(saveButton).click();
 
         // Dialog should still be open (validation failed)
-        assertNotNull("Dialog should still be open for too-short name",
-                $(Dialog.class).first());
+        assertNotNull($(Dialog.class).first(),
+                "Dialog should still be open for too-short name");
     }
 
     @Test
@@ -490,7 +527,7 @@ public class CategoryViewTest extends UIUnitTest {
         Button addButton = $(Button.class).id("add-category-btn");
         test(addButton).click();
 
-        assertNotNull("Dialog should be open", $(Dialog.class).first());
+        assertNotNull($(Dialog.class).first(), "Dialog should be open");
 
         // Click Cancel
         Button cancelButton = $(Button.class).id("add-category-cancel");
@@ -498,36 +535,35 @@ public class CategoryViewTest extends UIUnitTest {
 
         // Accordion should still have only 3 mock tabs
         Accordion accordion = $(Accordion.class).single();
-        assertEquals("Accordion should still have 3 tabs", 3,
-                accordion.getChildren().mapToInt(e -> {
-                    return 1;
-                }).sum());
+        assertEquals(3, accordion.getChildren().mapToInt(e -> {
+            return 1;
+        }).sum(), "Accordion should still have 3 tabs");
     }
 
     @Test
     public void switchDataSet_remembersDatabase() {
         // Switch to DATABASE
-        Button switchButton = $(Button.class).caption("Switch data set")
+        Button switchButton = $(Button.class).withCaption("Switch data set")
                 .first();
         test(switchButton).click();
 
         // The mock view stores it locally â€“ verify it was remembered
         MockCategoryView mockView = (MockCategoryView) view;
-        assertEquals("DataSet should be DATABASE after switch",
-                DataSet.DATABASE, mockView.getRememberedDataSet());
+        assertEquals(DataSet.DATABASE, mockView.getRememberedDataSet(),
+                "DataSet should be DATABASE after switch");
     }
 
     @Test
     public void switchDataSet_remembersMockAfterToggleBack() {
-        Button switchButton = $(Button.class).caption("Switch data set")
+        Button switchButton = $(Button.class).withCaption("Switch data set")
                 .first();
         // Switch to DATABASE then back to MOCK
         test(switchButton).click();
         test(switchButton).click();
 
         MockCategoryView mockView = (MockCategoryView) view;
-        assertEquals("DataSet should be MOCK after toggling back", DataSet.MOCK,
-                mockView.getRememberedDataSet());
+        assertEquals(DataSet.MOCK, mockView.getRememberedDataSet(),
+                "DataSet should be MOCK after toggling back");
     }
 
     @Test
@@ -539,10 +575,10 @@ public class CategoryViewTest extends UIUnitTest {
         when(appDataCache.getCategories()).thenReturn(dbCategories);
 
         // Switch to DATABASE on the first view
-        CategoryView firstView = new MockCategoryView(appDataCache);
+        CategoryView firstView = new MockCategoryView(uiDataCache);
         V8Utils.setContent(ui, firstView);
 
-        Button switchButton = $(Button.class).caption("Switch data set")
+        Button switchButton = $(Button.class).withCaption("Switch data set")
                 .first();
         test(switchButton).click();
 
@@ -552,17 +588,19 @@ public class CategoryViewTest extends UIUnitTest {
         assertEquals(DataSet.DATABASE, remembered);
 
         // Create a second view that starts with the remembered state
-        MockCategoryView secondView = new MockCategoryView(appDataCache);
+        MockCategoryView secondView = new MockCategoryView(uiDataCache);
         secondView.setRememberedDataSet(remembered);
         V8Utils.setContent(ui, secondView);
 
         // The accordion should contain database data
         Accordion accordion = $(Accordion.class).single();
-        assertEquals("New view should show database categories", 1,
-                accordion.getChildren().mapToInt(e -> {
-                    return 1;
-                }).sum());
-        assertEquals("Furniture", accordion.getTabAt(0).getLabel());
+        List<Component> children = accordion.getChildren()
+                .filter(c -> c instanceof AccordionPanel)
+                .collect(Collectors.toList());
+        assertEquals(1, children.size(),
+                "New view should show database categories");
+        assertEquals("Furniture",
+                ((AccordionPanel) children.get(0)).getSummaryText());
     }
 
     // --- Edit category tests ---
@@ -570,15 +608,15 @@ public class CategoryViewTest extends UIUnitTest {
     @Test
     public void editCategoryButton_existsWithCorrectId() {
         Button editButton = $(Button.class).id("edit-category-btn");
-        assertNotNull("Edit Category button should exist", editButton);
-        assertEquals("Edit Category", editButton.getCaption());
+        assertNotNull(editButton, "Edit Category button should exist");
+        assertEquals("Edit Category", editButton.getText());
     }
 
     @Test
     public void editCategoryButton_initiallyHidden() {
         Button editButton = $(Button.class).id("edit-category-btn");
-        assertFalse("Edit Category button should be hidden initially",
-                editButton.isVisible());
+        assertFalse(editButton.isVisible(),
+                "Edit Category button should be hidden initially");
     }
 
     @Test
@@ -588,8 +626,8 @@ public class CategoryViewTest extends UIUnitTest {
                 new LoginChangeEvent(true, "testuser", User.Role.USER));
 
         Button editButton = $(Button.class).id("edit-category-btn");
-        assertFalse("Edit Category button should be hidden for non-admin users",
-                editButton.isVisible());
+        assertFalse(editButton.isVisible(),
+                "Edit Category button should be hidden for non-admin users");
     }
 
     @Test
@@ -599,9 +637,8 @@ public class CategoryViewTest extends UIUnitTest {
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
 
         Button editButton = $(Button.class).id("edit-category-btn");
-        assertTrue(
-                "Edit Category button should be visible for admin with selection",
-                editButton.isVisible());
+        assertTrue(editButton.isVisible(),
+                "Edit Category button should be visible for admin with selection");
     }
 
     @Test
@@ -611,13 +648,13 @@ public class CategoryViewTest extends UIUnitTest {
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
 
         Button editButton = $(Button.class).id("edit-category-btn");
-        assertTrue("Should be visible for admin", editButton.isVisible());
+        assertTrue(editButton.isVisible(), "Should be visible for admin");
 
         // Logout
         view.onLoginChange(
                 new LoginChangeEvent(false, "Guest", User.Role.GUEST));
 
-        assertFalse("Should be hidden after logout", editButton.isVisible());
+        assertFalse(editButton.isVisible(), "Should be hidden after logout");
     }
 
     @Test
@@ -632,8 +669,8 @@ public class CategoryViewTest extends UIUnitTest {
 
         // Verify dialog opens with "Edit Category" title
         Dialog dialog = $(Dialog.class).first();
-        assertNotNull("Edit dialog should open", dialog);
-        assertEquals("Edit Category", dialog.getCaption());
+        assertNotNull(dialog, "Edit dialog should open");
+        assertEquals("Edit Category", dialog.getHeaderTitle());
     }
 
     @Test
@@ -647,7 +684,7 @@ public class CategoryViewTest extends UIUnitTest {
         test(editButton).click();
 
         // Verify field is pre-filled with "Books"
-        TextField nameField = $(TextField.class).caption("Category Name")
+        TextField nameField = $(TextField.class).withCaption("Category Name")
                 .first();
         assertEquals("Books", nameField.getValue());
     }
@@ -668,7 +705,7 @@ public class CategoryViewTest extends UIUnitTest {
         test(editButton).click();
 
         // Change the category name
-        TextField nameField = $(TextField.class).caption("Category Name")
+        TextField nameField = $(TextField.class).withCaption("Category Name")
                 .first();
         nameField.setValue("Updated Books");
 
@@ -676,25 +713,28 @@ public class CategoryViewTest extends UIUnitTest {
         Button saveButton = $(Button.class).id("add-category-save");
         test(saveButton).click();
 
+        List<Component> children = accordion.getChildren()
+                .filter(c -> c instanceof AccordionPanel)
+                .collect(Collectors.toList());
+
         // Accordion should still have the same number of tabs (update, not add)
-        assertEquals("Accordion size should not change after edit",
-                originalCount, accordion.getChildren().mapToInt(e -> {
-                    return 1;
-                }).sum());
+        assertEquals(originalCount, children.size(),
+                "Accordion size should not change after edit");
 
         // The updated name should appear in the accordion
-        assertEquals("Category name should be updated in the accordion",
-                "Updated Books", accordion.getTabAt(0).getLabel());
+        assertEquals("Updated Books",
+                ((AccordionPanel) children.get(0)).getSummaryText(),
+                "Category name should be updated in the accordion");
 
         // The edited category should remain selected
         @SuppressWarnings("unchecked")
-        Vaadin8ComboBox<String> comboBox = $(Vaadin8ComboBox.class).caption("Open section")
-                .single();
-        assertEquals("Edited category should stay selected in ComboBox",
-                "Updated Books", comboBox.getValue());
-        assertEquals("Edited category should stay selected in Accordion",
-                "Updated Books",
-                accordion.getTab(accordion.getSelectedTab()).getLabel());
+        Vaadin8ComboBox<String> comboBox = $(Vaadin8ComboBox.class)
+                .withCaption("Open section").single();
+        assertEquals("Updated Books", comboBox.getValue(),
+                "Edited category should stay selected in ComboBox");
+        assertEquals("Updated Books",
+                accordion.getOpenedPanel().get().getSummaryText(),
+                "Edited category should stay selected in Accordion");
     }
 
     @Test
@@ -711,11 +751,11 @@ public class CategoryViewTest extends UIUnitTest {
         List<Category> dbCategories = Arrays.asList(dbCat1, dbCat2);
         when(appDataCache.getCategories()).thenReturn(dbCategories);
 
-        CategoryView localView = new MockCategoryView(appDataCache);
+        CategoryView localView = new MockCategoryView(uiDataCache);
         V8Utils.setContent(ui, localView);
 
         // Switch to DATABASE dataset
-        Button switchButton = $(Button.class).caption("Switch data set")
+        Button switchButton = $(Button.class).withCaption("Switch data set")
                 .first();
         test(switchButton).click();
 
@@ -725,11 +765,11 @@ public class CategoryViewTest extends UIUnitTest {
 
         // Click edit (default selection is "Furniture")
         Button editButton = $(Button.class).id("edit-category-btn");
-        assertTrue("Edit button should be visible", editButton.isVisible());
+        assertTrue(editButton.isVisible(), "Edit button should be visible");
         test(editButton).click();
 
         // Change the category name
-        TextField nameField = $(TextField.class).caption("Category Name")
+        TextField nameField = $(TextField.class).withCaption("Category Name")
                 .first();
         assertEquals("Furniture", nameField.getValue());
         nameField.setValue("Furniture Updated");
@@ -749,15 +789,17 @@ public class CategoryViewTest extends UIUnitTest {
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
 
         Button editButton = $(Button.class).id("edit-category-btn");
-        assertTrue("Edit button should be visible with default selection",
-                editButton.isVisible());
+        assertTrue(editButton.isVisible(),
+                "Edit button should be visible with default selection");
 
         // Switch to another tab — edit button should remain visible
         Accordion accordion = $(Accordion.class).single();
-        test(accordion).click(1);
+        Component component = accordion.getChildren()
+                .collect(Collectors.toList()).get(1);
+        test(component).click();
 
-        assertTrue("Edit button should still be visible after switching tabs",
-                editButton.isVisible());
+        assertTrue(editButton.isVisible(),
+                "Edit button should still be visible after switching tabs");
     }
 
     @Test
@@ -768,14 +810,16 @@ public class CategoryViewTest extends UIUnitTest {
 
         // Switch to "Electronics" tab
         Accordion accordion = $(Accordion.class).single();
-        test(accordion).click(1);
+        Component component = accordion.getChildren()
+                .collect(Collectors.toList()).get(1);
+        test(component).click();
 
         // Click edit
         Button editButton = $(Button.class).id("edit-category-btn");
         test(editButton).click();
 
         // Verify field is pre-filled with "Electronics"
-        TextField nameField = $(TextField.class).caption("Category Name")
+        TextField nameField = $(TextField.class).withCaption("Category Name")
                 .first();
         assertEquals("Electronics", nameField.getValue());
     }
@@ -788,14 +832,16 @@ public class CategoryViewTest extends UIUnitTest {
 
         // Switch to "Electronics" tab (index 1)
         Accordion accordion = $(Accordion.class).single();
-        test(accordion).click(1);
+        Component component = accordion.getChildren()
+                .collect(Collectors.toList()).get(1);
+        test(component).click();
 
         // Click edit
         Button editButton = $(Button.class).id("edit-category-btn");
         test(editButton).click();
 
         // Change the category name
-        TextField nameField = $(TextField.class).caption("Category Name")
+        TextField nameField = $(TextField.class).withCaption("Category Name")
                 .first();
         assertEquals("Electronics", nameField.getValue());
         nameField.setValue("Updated Electronics");
@@ -806,12 +852,12 @@ public class CategoryViewTest extends UIUnitTest {
 
         // The edited category should remain selected (not jump to first tab)
         @SuppressWarnings("unchecked")
-        Vaadin8ComboBox<String> comboBox = $(Vaadin8ComboBox.class).caption("Open section")
-                .single();
-        assertEquals("Edited category should stay selected in ComboBox",
-                "Updated Electronics", comboBox.getValue());
-        assertEquals("Edited category should stay selected in Accordion",
-                "Updated Electronics",
-                accordion.getTab(accordion.getSelectedTab()).getLabel());
+        Vaadin8ComboBox<String> comboBox = $(Vaadin8ComboBox.class)
+                .withCaption("Open section").single();
+        assertEquals("Updated Electronics", comboBox.getValue(),
+                "Edited category should stay selected in ComboBox");
+        assertEquals("Updated Electronics",
+                accordion.getOpenedPanel().get().getSummaryText(),
+                "Edited category should stay selected in Accordion");
     }
 }

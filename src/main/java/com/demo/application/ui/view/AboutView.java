@@ -9,26 +9,26 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.demo.application.data.Message;
-import com.demo.application.service.AppDataCache;
 import com.demo.application.service.MessageService;
+import com.demo.application.service.UIDataCache;
 import com.demo.application.ui.AppDataBroadcaster;
 import com.demo.application.ui.AppDataBroadcaster.DataChangeListener;
 import com.demo.application.ui.AppDataBroadcaster.EntityType;
-import com.demo.application.ui.AppUI;
 import com.demo.application.util.SanitizationUtil;
 import com.vaadin.featurepack.shared.ui.ContentMode;
 import com.vaadin.featurepack.ui.Alignment;
-import com.vaadin.featurepack.ui.ValoTheme;
-import com.vaadin.featurepack.ui.VerticalLayout;
-import com.vaadin.flow.component.textfield.TextArea;
-import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.featurepack.ui.MarginInfo;
-import com.vaadin.flow.component.checkbox.Checkbox;
-import com.vaadin.flow.component.button.Button;
 import com.vaadin.featurepack.ui.FTabSheet;
 import com.vaadin.featurepack.ui.HorizontalLayout;
-import com.vaadin.flow.component.UI;
 import com.vaadin.featurepack.ui.Label;
+import com.vaadin.featurepack.ui.MarginInfo;
+import com.vaadin.featurepack.ui.VerticalLayout;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.flow.theme.lumo.LumoUtility;
 
 /**
  * About view that displays an admin-editable note (message of the day).
@@ -49,7 +49,8 @@ public class AboutView extends VerticalLayout implements LoginChangeListener {
 
     private static final String NO_MESSAGE_TEXT = "No admin note has been set.";
 
-    private final MessageService messageService;
+    private transient final MessageService messageService;
+    private transient final UIDataCache uiDataCache;
 
     private Label adminsNote;
     private TextArea adminsNoteField;
@@ -77,19 +78,19 @@ public class AboutView extends VerticalLayout implements LoginChangeListener {
     /**
      * Creates a new AboutView.
      *
-     * @param appDataCache
-     *            the shared application data cache providing access to
+     * @param uiDataCache
+     *            the shared UI data cache that also provides access to
      *            {@link MessageService}
      */
-    public AboutView(AppDataCache appDataCache) {
+    public AboutView(UIDataCache uiDataCache) {
         super();
         setMargin(false);
-        messageService = appDataCache.getMessageService();
+        this.uiDataCache = uiDataCache;
+        messageService = uiDataCache.getAppDataCache().getMessageService();
     }
 
     @Override
     public void attach() {
-        super.attach();
         init();
         AppDataBroadcaster.register(broadcastListener);
     }
@@ -97,7 +98,6 @@ public class AboutView extends VerticalLayout implements LoginChangeListener {
     @Override
     public void detach() {
         AppDataBroadcaster.unregister(broadcastListener);
-        super.detach();
     }
 
     private void init() {
@@ -140,9 +140,9 @@ public class AboutView extends VerticalLayout implements LoginChangeListener {
         tab3Details.setVisible(false);
         tab3Layout.add(tab3Label, tab3Details);
 
-        tabSheet.add("Tab 1", tab1Layout);
-        tabSheet.add("Tab 2", tab2Layout);
-        tabSheet.add("Tab 3", tab3Layout);
+        tabSheet.addTab(tab1Layout, "Tab 1");
+        tabSheet.addTab(tab2Layout, "Tab 2");
+        tabSheet.addTab(tab3Layout, "Tab 3");
 
         // Build the view
         aboutRow.add(aboutLabel, aboutCheckbox);
@@ -159,7 +159,8 @@ public class AboutView extends VerticalLayout implements LoginChangeListener {
 
         // Info label
         Label infoLabel = new Label(
-                VaadinIcon.INFO_CIRCLE.getHtml() + " About this application");
+                VaadinIcon.INFO_CIRCLE.create().getElement().getOuterHTML()
+                        + " About this application");
         infoLabel.setContentMode(ContentMode.HTML);
         infoLabel.setId("info-label");
 
@@ -175,7 +176,8 @@ public class AboutView extends VerticalLayout implements LoginChangeListener {
         adminsNoteField.setId("admins-text-area");
         adminsNoteField.setMaxLength(MAX_MESSAGE_LENGTH);
         adminsNoteField.setWidth("500px");
-        adminsNoteField.setRows(4);
+        adminsNoteField.setMaxRows(4);
+        adminsNoteField.setMinRows(4);
         adminsNoteField.setPlaceholder(
                 "Enter admin note (max " + MAX_MESSAGE_LENGTH + " chars)");
         adminsNoteField.setVisible(false);
@@ -183,10 +185,10 @@ public class AboutView extends VerticalLayout implements LoginChangeListener {
         // Edit button (admin-only, hidden by default)
         editButton = new Button();
         editButton.setId("admin-edit");
-        editButton.setIcon(VaadinIcon.EDIT);
-        editButton.addClassNames(ValoTheme.BUTTON_BORDERLESS,
-                ValoTheme.BUTTON_SMALL);
-        editButton.setDescription("Edit admin note");
+        editButton.setIcon(new Icon(VaadinIcon.EDIT));
+        editButton.addClassNames(LumoUtility.Border.NONE,
+                LumoUtility.FontSize.SMALL);
+        editButton.setTooltipText("Edit admin note");
         editButton.setVisible(false);
 
         editButton.addClickListener(click -> {
@@ -327,10 +329,9 @@ public class AboutView extends VerticalLayout implements LoginChangeListener {
      *
      * @return {@code true} if the current user is authenticated
      */
-    boolean isLoggedIn() {
-        UI ui = getUI().orElse(null);
-        if (ui instanceof AppUI) {
-            return ((AppUI) ui).isLoggedIn();
+    protected boolean isLoggedIn() {
+        if (uiDataCache != null) {
+            return uiDataCache.isLoggedIn();
         }
         return false;
     }
@@ -340,10 +341,9 @@ public class AboutView extends VerticalLayout implements LoginChangeListener {
      *
      * @return {@code true} if the current user is an admin
      */
-    public boolean isAdmin() {
-        UI ui = getUI().orElse(null);
-        if (ui instanceof AppUI) {
-            return ((AppUI) ui).isAdmin();
+    protected boolean isAdmin() {
+        if (uiDataCache != null) {
+            return uiDataCache.isAdmin();
         }
         return false;
     }

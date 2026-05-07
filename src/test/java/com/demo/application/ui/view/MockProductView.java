@@ -1,13 +1,12 @@
 package com.demo.application.ui.view;
 
-import com.demo.application.service.AppDataCache;
+import com.demo.application.service.UIDataCache;
 
 /**
  * Mock implementation of ProductView for testing purposes. Fakes login handling
  * to depend only on LoginChangeEvents to allow testing of login-dependent
  * features without requiring actual authentication. Also provides a local
- * {@link DataSet} store so that {@link com.demo.application.ui.AppUI AppUI} is
- * not needed.
+ * {@link DataSet} store so that {@link UIDataCache} is not needed.
  */
 public class MockProductView extends ProductView {
     private boolean loggedIn = false;
@@ -15,8 +14,8 @@ public class MockProductView extends ProductView {
     private String currentUsername;
     private DataSet rememberedDataSet = DataSet.MOCK;
 
-    public MockProductView(AppDataCache appDataCache) {
-        super(appDataCache);
+    public MockProductView(UIDataCache uiDataCache) {
+        super(uiDataCache);
     }
 
     @Override
