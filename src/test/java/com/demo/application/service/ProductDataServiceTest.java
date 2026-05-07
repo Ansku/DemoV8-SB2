@@ -1,12 +1,13 @@
 package com.demo.application.service;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNotSame;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -25,9 +26,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import com.demo.application.data.AbstractEntity;
 import com.demo.application.data.Availability;
@@ -55,7 +56,7 @@ public class ProductDataServiceTest {
     private DraftRepository draftRepository;
     private UserRepository userRepository;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         productRepository = mock(ProductRepository.class);
         categoryRepository = mock(CategoryRepository.class);
@@ -75,7 +76,7 @@ public class ProductDataServiceTest {
                 .thenAnswer(i -> i.getArguments()[0]);
     }
 
-    @After
+    @AfterEach
     public void after() {
         // make sure that there were no unexpected repository interactions
         verifyNoMoreInteractions(productRepository);
@@ -160,16 +161,18 @@ public class ProductDataServiceTest {
     // updateProduct
     // ---------------------------------------------------------------
 
-    @Test(expected = NullPointerException.class)
+    @Test
     public void updateProduct_rejectsNullProduct() {
-        service.updateProduct(null);
+        assertThrows(NullPointerException.class,
+                () -> service.updateProduct(null));
     }
 
-    @Test(expected = NullPointerException.class)
+    @Test
     public void updateProduct_rejectsNullProductName() {
         Product product = new Product();
         product.setProductName(null);
-        service.updateProduct(product);
+        assertThrows(NullPointerException.class,
+                () -> service.updateProduct(product));
     }
 
     @Test
@@ -215,9 +218,10 @@ public class ProductDataServiceTest {
     // getProductById
     // ---------------------------------------------------------------
 
-    @Test(expected = NullPointerException.class)
+    @Test
     public void getProductById_rejectsNullId() {
-        service.getProductById(null);
+        assertThrows(NullPointerException.class,
+                () -> service.getProductById(null));
     }
 
     @Test
@@ -248,26 +252,22 @@ public class ProductDataServiceTest {
     // deleteProduct
     // ---------------------------------------------------------------
 
-    @Test(expected = NullPointerException.class)
+    @Test
     public void deleteProduct_rejectsNullId() {
-        try {
-            service.deleteProduct(null);
-        } finally {
-            verify(productRepository, never()).findById(any(Long.class));
-            verify(productRepository, never()).delete(any(Product.class));
-        }
+        assertThrows(NullPointerException.class,
+                () -> service.deleteProduct(null));
+        verify(productRepository, never()).findById(any(Long.class));
+        verify(productRepository, never()).delete(any(Product.class));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void deleteProduct_throwsWhenNotFound() {
         when(productRepository.findById(99L)).thenReturn(Optional.empty());
 
-        try {
-            service.deleteProduct(99L);
-        } finally {
-            verify(productRepository).findById(99L);
-            verify(productRepository, never()).delete(any(Product.class));
-        }
+        assertThrows(IllegalArgumentException.class,
+                () -> service.deleteProduct(99L));
+        verify(productRepository).findById(99L);
+        verify(productRepository, never()).delete(any(Product.class));
     }
 
     @Test
@@ -285,26 +285,22 @@ public class ProductDataServiceTest {
     // updateCategory
     // ---------------------------------------------------------------
 
-    @Test(expected = NullPointerException.class)
+    @Test
     public void updateCategory_rejectsNullCategory() {
-        try {
-            service.updateCategory(null);
-        } finally {
-            // confirm that save was NOT called
-            verify(categoryRepository, never()).save(any(Category.class));
-        }
+        assertThrows(NullPointerException.class,
+                () -> service.updateCategory(null));
+        // confirm that save was NOT called
+        verify(categoryRepository, never()).save(any(Category.class));
     }
 
-    @Test(expected = NullPointerException.class)
+    @Test
     public void updateCategory_rejectsNullName() {
         Category category = new Category();
         category.setName(null);
-        try {
-            service.updateCategory(category);
-        } finally {
-            // confirm that save was NOT called
-            verify(categoryRepository, never()).save(any(Category.class));
-        }
+        assertThrows(NullPointerException.class,
+                () -> service.updateCategory(category));
+        // confirm that save was NOT called
+        verify(categoryRepository, never()).save(any(Category.class));
     }
 
     @Test
@@ -321,23 +317,21 @@ public class ProductDataServiceTest {
         verify(categoryRepository).findAll();
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void updateCategory_rejectsDuplicateNameForNewCategory() {
         Category existing = createCategory(1L, "Science");
         Category duplicate = createCategory(null, "Science");
         when(categoryRepository.findAll()).thenReturn(Arrays.asList(existing));
 
-        try {
-            service.updateCategory(duplicate);
-        } finally {
-            verify(categoryRepository).findAll();
+        assertThrows(IllegalArgumentException.class,
+                () -> service.updateCategory(duplicate));
+        verify(categoryRepository).findAll();
 
-            // confirm that save was NOT called
-            verify(categoryRepository, never()).save(any(Category.class));
-        }
+        // confirm that save was NOT called
+        verify(categoryRepository, never()).save(any(Category.class));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void updateCategory_rejectsDuplicateNameForExistingCategory() {
         // different identity but same name
         Category existing = createCategory(1L, "Science");
@@ -350,15 +344,13 @@ public class ProductDataServiceTest {
                 .thenReturn(Optional.of(differentExisting));
         // categoryRepository.save is already stubbed in setUp()
 
-        try {
-            service.updateCategory(differentExisting);
-        } finally {
-            verify(categoryRepository).findAll();
-            verify(categoryRepository, never()).findById(2L);
+        assertThrows(IllegalArgumentException.class,
+                () -> service.updateCategory(differentExisting));
+        verify(categoryRepository).findAll();
+        verify(categoryRepository, never()).findById(2L);
 
-            // confirm that save was NOT called
-            verify(categoryRepository, never()).save(any(Category.class));
-        }
+        // confirm that save was NOT called
+        verify(categoryRepository, never()).save(any(Category.class));
     }
 
     @Test
@@ -427,14 +419,12 @@ public class ProductDataServiceTest {
     // deleteCategory — cascading removal
     // ---------------------------------------------------------------
 
-    @Test(expected = NullPointerException.class)
+    @Test
     public void deleteCategory_rejectsNullId() {
-        try {
-            service.deleteCategory(null);
-        } finally {
-            // confirm that delete was NOT called
-            verify(categoryRepository, never()).delete(any(Category.class));
-        }
+        assertThrows(NullPointerException.class,
+                () -> service.deleteCategory(null));
+        // confirm that delete was NOT called
+        verify(categoryRepository, never()).delete(any(Category.class));
     }
 
     @Test
@@ -480,14 +470,14 @@ public class ProductDataServiceTest {
         verify(draftRepository).findAll();
 
         // Category should have been removed from the product
-        assertEquals("Product should only have the other category left", 1,
-                product.getCategories().size());
+        assertEquals(1, product.getCategories().size(),
+                "Product should only have the other category left");
         assertTrue(product.getCategories().contains(otherCat));
         verify(productRepository).save(product);
 
         // Category should have been removed from the draft
-        assertTrue("Draft categories should be empty",
-                draft.getCategories().isEmpty());
+        assertTrue(draft.getCategories().isEmpty(),
+                "Draft categories should be empty");
         verify(draftRepository).save(draft);
 
         // Finally, the category itself is deleted
@@ -522,14 +512,12 @@ public class ProductDataServiceTest {
     // findCategoriesByIds
     // ---------------------------------------------------------------
 
-    @Test(expected = NullPointerException.class)
+    @Test
     public void findCategoriesByIds_rejectsNullSet() {
-        try {
-            service.findCategoriesByIds(null);
-        } finally {
-            // confirm that findById was NOT called
-            verify(categoryRepository, never()).findById(any(Long.class));
-        }
+        assertThrows(NullPointerException.class,
+                () -> service.findCategoriesByIds(null));
+        // confirm that findById was NOT called
+        verify(categoryRepository, never()).findById(any(Long.class));
     }
 
     @Test
@@ -596,15 +584,13 @@ public class ProductDataServiceTest {
     // saveDraft
     // ---------------------------------------------------------------
 
-    @Test(expected = NullPointerException.class)
+    @Test
     public void saveDraft_rejectsNullUser() {
         Product product = createProduct(1L, "Book A");
-        try {
-            service.saveDraft(null, product);
-        } finally {
-            // confirm that save was NOT called
-            verify(draftRepository, never()).save(any(Draft.class));
-        }
+        assertThrows(NullPointerException.class,
+                () -> service.saveDraft(null, product));
+        // confirm that save was NOT called
+        verify(draftRepository, never()).save(any(Draft.class));
     }
 
     @Test
@@ -670,22 +656,20 @@ public class ProductDataServiceTest {
         Draft draft = service.saveDraft(user, product);
 
         verify(draftRepository).save(draft);
-        assertEquals("Product name should be truncated to 200 chars",
-                longName.substring(0, 200), draft.getProductName());
+        assertEquals(longName.substring(0, 200), draft.getProductName(),
+                "Product name should be truncated to 200 chars");
     }
 
     // ---------------------------------------------------------------
     // findDraft
     // ---------------------------------------------------------------
 
-    @Test(expected = NullPointerException.class)
+    @Test
     public void findDraft_rejectsNullUser() {
-        try {
-            service.findDraft(null);
-        } finally {
-            // confirm that findByUser was NOT called
-            verify(draftRepository, never()).findByUser(any(User.class));
-        }
+        assertThrows(NullPointerException.class,
+                () -> service.findDraft(null));
+        // confirm that findByUser was NOT called
+        verify(draftRepository, never()).findByUser(any(User.class));
     }
 
     @Test

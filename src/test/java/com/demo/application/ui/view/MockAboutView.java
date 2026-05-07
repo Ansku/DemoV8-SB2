@@ -1,7 +1,7 @@
 package com.demo.application.ui.view;
 
 import com.demo.application.data.User;
-import com.demo.application.service.AppDataCache;
+import com.demo.application.service.UIDataCache;
 
 /**
  * Mock implementation of AboutView for testing purposes. Fakes login handling
@@ -12,15 +12,14 @@ public class MockAboutView extends AboutView {
     private boolean loggedIn = false;
     private boolean admin = false;
 
-    public MockAboutView(AppDataCache appDataCache) {
-        super(appDataCache);
+    public MockAboutView(UIDataCache uiDataCache) {
+        super(uiDataCache);
     }
 
     @Override
     public void onLoginChange(LoginChangeEvent event) {
         loggedIn = event.isLoggedIn();
-        admin = event.isLoggedIn()
-                && event.getRole() == User.Role.ADMIN;
+        admin = event.isLoggedIn() && event.getRole() == User.Role.ADMIN;
         super.onLoginChange(event);
     }
 
