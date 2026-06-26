@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -49,6 +50,12 @@ public class AboutViewTest extends UIUnitTest {
         messageService = mock(MessageService.class);
         appDataCache = mock(AppDataCache.class);
         when(appDataCache.getMessageService()).thenReturn(messageService);
+    }
+
+    @After
+    @Override
+    public void tearDown() {
+        super.tearDown();
     }
 
     /**

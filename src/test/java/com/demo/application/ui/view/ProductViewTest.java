@@ -20,6 +20,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -72,6 +73,16 @@ public class ProductViewTest extends UIUnitTest {
 
         view = new MockProductView(appDataCache);
         ui.setContent(view);
+    }
+
+    @After
+    @Override
+    public void tearDown() {
+        // Some tests call tearDown() manually to simulate browser close, so
+        // guard against a double teardown when the @After hook fires again.
+        if (UI.getCurrent() != null) {
+            super.tearDown();
+        }
     }
 
     @Test

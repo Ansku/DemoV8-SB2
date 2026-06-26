@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -53,6 +54,12 @@ public class CategoryViewTest extends UIUnitTest {
         when(appDataCache.getCategories()).thenReturn(Collections.emptyList());
         view = new MockCategoryView(appDataCache);
         ui.setContent(view);
+    }
+
+    @After
+    @Override
+    public void tearDown() {
+        super.tearDown();
     }
 
     @Test
