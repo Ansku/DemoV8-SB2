@@ -185,6 +185,23 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test-classic</artifactId>
             <scope>test</scope>
+            <!--
+                spring-boot-starter-test-classic bundles every Boot test
+                module via spring-boot-test-classic-modules, including
+                spring-boot-grpc-test. That module registers an
+                ApplicationListener whose declared event type is
+                org.springframework.grpc.server.lifecycle.GrpcServerStartedEvent.
+                Since the gRPC modules are excluded (this app does not use
+                gRPC), resolving that listener fails with
+                TypeNotPresentException when events are published during
+                context refresh. Exclude the gRPC test module to match.
+            -->
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-grpc-test</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

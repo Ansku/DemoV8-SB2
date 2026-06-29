@@ -298,6 +298,12 @@ public class CategoryView extends VerticalLayout
     private void refreshView(List<Category> categories, String selectName) {
         populateAccordion(categories);
         populateComboBox(categories, selectName);
+        // Keep selectedCategory in sync with the combo box selection. The
+        // accordion's opened-change listener also maintains this, but it does
+        // not fire for the programmatic panel selection performed while
+        // repopulating (e.g. when switching data sets), which would otherwise
+        // leave selectedCategory null and hide the admin Edit button.
+        selectedCategory = findCategoryByName(select.getValue());
     }
 
     /**

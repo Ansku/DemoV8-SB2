@@ -269,6 +269,7 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
             Collection<Category> availableCategories = collectAvailableCategories();
             AddProductDialog dialog = new AddProductDialog(availableCategories,
                     product -> {
+
                         updateProductInCurrentDataSet(selected, product, grid,
                                 pieChart);
                     }, selected);
@@ -286,6 +287,7 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
         leftSide.add(gridTitle, grid, buttonBar);
         leftSide.setExpandRatio(grid, 1);
         rightSide.add(pieChart);
+
 
         splitPanel.addToPrimary(leftSide);
         splitPanel.addToSecondary(rightSide);
@@ -1173,4 +1175,19 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
         return null;
     }
 
+    /**
+     * For test only
+     * @return
+     */
+    protected Button getAddProductButton() {
+        return addProductButton;
+    }
+
+    /**
+     * For test only
+     * @return
+     */
+    protected Button getEditProductButton() {
+        return editProductButton;
+    }
 }

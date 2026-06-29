@@ -332,4 +332,12 @@ public class AddProductDialog extends Dialog {
 
         return product;
     }
+
+    /**
+     * For test only
+     * @return
+     */
+    public TwinColSelect<Category> getCategorySelect() {
+        return categorySelect;
+    }
 }

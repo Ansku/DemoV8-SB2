@@ -11,7 +11,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
-import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,6 +21,7 @@ import com.demo.application.service.AppDataCache;
 import com.demo.application.service.MessageService;
 import com.demo.application.service.UIDataCache;
 import com.vaadin.browserless.BrowserlessTest;
+import com.vaadin.browserless.internal.Routes;
 import com.vaadin.featurepack.shared.ui.ContentMode;
 import com.vaadin.featurepack.ui.Alignment;
 import com.vaadin.featurepack.ui.FTabSheet;
@@ -29,7 +29,9 @@ import com.vaadin.featurepack.ui.HorizontalLayout;
 import com.vaadin.featurepack.ui.Label;
 import com.vaadin.featurepack.ui.VerticalLayout;
 import com.vaadin.featurepack.util.V8Utils;
+import com.vaadin.flow.component.BlurNotifier;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
@@ -39,6 +41,18 @@ import com.vaadin.flow.component.textfield.TextArea;
  * UI unit tests for {@link AboutView}.
  */
 public class AboutViewTest extends BrowserlessTest {
+
+    /**
+     * Disable Flow {@code @Route} auto-discovery. Otherwise
+     * {@link BrowserlessTest} scans the classpath, finds {@code MainView} at
+     * the empty route, and {@code MockVaadin.setup(...)} fails to instantiate
+     * it (it has no public no-arg constructor). This test mounts the view
+     * directly via {@code V8Utils.setContent}, so no routes are needed.
+     */
+    @Override
+    protected Routes discoverRoutes() {
+        return new Routes();
+    }
 
     private UI ui;
     private UIDataCache uiDataCache;
@@ -76,15 +90,39 @@ public class AboutViewTest extends BrowserlessTest {
     }
 
     /**
-     * Simulates a blur on the text area by focusing a dummy button added to the
-     * UI. In the UIUnitTest framework, focusing a new component triggers blur
-     * on the previously focused one.
+     * Simulates a blur on the admin note text area by firing a server-side
+     * {@link BlurNotifier.BlurEvent}. The browserless framework does not
+     * propagate focus/blur across components when clicking, so the blur event
+     * is dispatched directly to trigger the view's blur listener.
      */
     private void blurTextArea() {
-        Button dummy = new Button("dummy");
-        dummy.setId("blur-helper");
-        view.add(dummy);
-        test(dummy).click();
+        TextArea textArea = byId(TextArea.class, "admins-text-area");
+        ComponentUtil.fireEvent(textArea,
+                new BlurNotifier.BlurEvent<>(textArea, true));
+    }
+
+    /**
+     * Finds a component by id within the mounted view, regardless of its
+     * visibility. The browserless {@code $(...)} locator only returns
+     * effectively-visible components, so it cannot be used to assert that a
+     * component is hidden; this walks the view's component tree instead.
+     */
+    @SuppressWarnings("unchecked")
+    private <T extends Component> T byId(Class<T> type, String id) {
+        Component found = findById(view, id);
+        if (found == null) {
+            throw new java.util.NoSuchElementException(
+                    "No component with id '" + id + "'");
+        }
+        return (T) found;
+    }
+
+    private static Component findById(Component root, String id) {
+        if (root.getId().map(id::equals).orElse(false)) {
+            return root;
+        }
+        return root.getChildren().map(child -> findById(child, id))
+                .filter(match -> match != null).findFirst().orElse(null);
     }
 
     // --- Basic rendering ---
@@ -114,7 +152,7 @@ public class AboutViewTest extends BrowserlessTest {
     @Test
     public void aboutView_containsAdminsNoteLabel() {
         view = createView();
-        Label adminsNote = $(Label.class).id("admins-note");
+        Label adminsNote = byId(Label.class, "admins-note");
         assertNotNull(adminsNote, "Admin's note label should be present");
         assertEquals(ContentMode.HTML, adminsNote.getContentMode(),
                 "Admin's note should use HTML content mode");
@@ -127,7 +165,7 @@ public class AboutViewTest extends BrowserlessTest {
         when(messageService.getLastMessage()).thenReturn(null);
         view = createView();
 
-        Label adminsNote = $(Label.class).id("admins-note");
+        Label adminsNote = byId(Label.class, "admins-note");
         assertEquals("No admin note has been set.", adminsNote.getValue());
     }
 
@@ -135,7 +173,7 @@ public class AboutViewTest extends BrowserlessTest {
     public void existingMessage_displaysMessageText() {
         view = createViewWithMessage("Hello from admin");
 
-        Label adminsNote = $(Label.class).id("admins-note");
+        Label adminsNote = byId(Label.class, "admins-note");
         assertEquals("Hello from admin", adminsNote.getValue());
     }
 
@@ -143,7 +181,7 @@ public class AboutViewTest extends BrowserlessTest {
     public void existingMessage_displaysTimestamp() {
         view = createViewWithMessage("Hello from admin");
 
-        Label adminsNote = $(Label.class).id("admins-note");
+        Label adminsNote = byId(Label.class, "admins-note");
         assertNotNull(adminsNote.getCaption(),
                 "Timestamp caption should be set");
         assertFalse(adminsNote.getCaption().isEmpty(),
@@ -156,7 +194,7 @@ public class AboutViewTest extends BrowserlessTest {
     public void editButton_hiddenForGuest() {
         view = createViewWithMessage("Test");
 
-        Button editButton = $(Button.class).id("admin-edit");
+        Button editButton = byId(Button.class, "admin-edit");
         assertFalse(editButton.isVisible(),
                 "Edit button should be hidden for guest");
     }
@@ -166,7 +204,7 @@ public class AboutViewTest extends BrowserlessTest {
         view = createViewWithMessage("Test");
         view.onLoginChange(new LoginChangeEvent(true, "user1", User.Role.USER));
 
-        Button editButton = $(Button.class).id("admin-edit");
+        Button editButton = byId(Button.class, "admin-edit");
         assertFalse(editButton.isVisible(),
                 "Edit button should be hidden for regular user");
     }
@@ -177,7 +215,7 @@ public class AboutViewTest extends BrowserlessTest {
         view.onLoginChange(
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
 
-        Button editButton = $(Button.class).id("admin-edit");
+        Button editButton = byId(Button.class, "admin-edit");
         assertTrue(editButton.isVisible(),
                 "Edit button should be visible for admin");
     }
@@ -187,12 +225,12 @@ public class AboutViewTest extends BrowserlessTest {
         view = createViewWithMessage("Test");
         view.onLoginChange(
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
-        assertTrue($(Button.class).id("admin-edit").isVisible(),
+        assertTrue(byId(Button.class, "admin-edit").isVisible(),
                 "Edit should be visible after admin login");
 
         view.onLoginChange(
                 new LoginChangeEvent(false, "Guest", User.Role.GUEST));
-        assertFalse($(Button.class).id("admin-edit").isVisible(),
+        assertFalse(byId(Button.class, "admin-edit").isVisible(),
                 "Edit should be hidden after logout");
     }
 
@@ -204,14 +242,14 @@ public class AboutViewTest extends BrowserlessTest {
         view.onLoginChange(
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
 
-        test($(Button.class).id("admin-edit")).click();
+        test(byId(Button.class, "admin-edit")).click();
 
-        TextArea textArea = $(TextArea.class).id("admins-text-area");
+        TextArea textArea = byId(TextArea.class, "admins-text-area");
         assertTrue(textArea.isVisible(),
                 "Text area should be visible after clicking edit");
-        assertFalse($(Label.class).id("admins-note").isVisible(),
+        assertFalse(byId(Label.class, "admins-note").isVisible(),
                 "Admin's note should be hidden while editing");
-        assertFalse($(Button.class).id("admin-edit").isVisible(),
+        assertFalse(byId(Button.class, "admin-edit").isVisible(),
                 "Edit button should be hidden while editing");
     }
 
@@ -221,9 +259,9 @@ public class AboutViewTest extends BrowserlessTest {
         view.onLoginChange(
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
 
-        test($(Button.class).id("admin-edit")).click();
+        test(byId(Button.class, "admin-edit")).click();
 
-        TextArea textArea = $(TextArea.class).id("admins-text-area");
+        TextArea textArea = byId(TextArea.class, "admins-text-area");
         assertEquals("Existing note", textArea.getValue(),
                 "Text area should be pre-filled with existing note");
     }
@@ -232,7 +270,7 @@ public class AboutViewTest extends BrowserlessTest {
     public void textArea_hiddenByDefault() {
         view = createViewWithMessage("Test");
 
-        TextArea textArea = $(TextArea.class).id("admins-text-area");
+        TextArea textArea = byId(TextArea.class, "admins-text-area");
         assertFalse(textArea.isVisible(),
                 "Text area should be hidden by default");
     }
@@ -241,7 +279,7 @@ public class AboutViewTest extends BrowserlessTest {
     public void textArea_maxLengthIsConfigured() {
         view = createView();
 
-        TextArea textArea = $(TextArea.class).id("admins-text-area");
+        TextArea textArea = byId(TextArea.class, "admins-text-area");
         assertEquals(AboutView.MAX_MESSAGE_LENGTH, textArea.getMaxLength(),
                 "Max length should match configured constant");
     }
@@ -260,8 +298,8 @@ public class AboutViewTest extends BrowserlessTest {
         when(messageService.updateMessage("New note")).thenReturn(savedMessage);
 
         // Open editor, change value, blur
-        test($(Button.class).id("admin-edit")).click();
-        TextArea textArea = $(TextArea.class).id("admins-text-area");
+        test(byId(Button.class, "admin-edit")).click();
+        TextArea textArea = byId(TextArea.class, "admins-text-area");
         textArea.setValue("New note");
         blurTextArea();
 
@@ -271,11 +309,11 @@ public class AboutViewTest extends BrowserlessTest {
         // Verify editor is closed
         assertFalse(textArea.isVisible(),
                 "Text area should be hidden after save");
-        assertTrue($(Label.class).id("admins-note").isVisible(),
+        assertTrue(byId(Label.class, "admins-note").isVisible(),
                 "Admin's note should be visible after save");
 
         // Verify the label is updated
-        assertEquals("New note", $(Label.class).id("admins-note").getValue());
+        assertEquals("New note", byId(Label.class, "admins-note").getValue());
     }
 
     @Test
@@ -292,8 +330,8 @@ public class AboutViewTest extends BrowserlessTest {
                 .thenReturn(savedMessage);
 
         // Open editor, enter XSS payload, blur
-        test($(Button.class).id("admin-edit")).click();
-        TextArea textArea = $(TextArea.class).id("admins-text-area");
+        test(byId(Button.class, "admin-edit")).click();
+        TextArea textArea = byId(TextArea.class, "admins-text-area");
         textArea.setValue("<script>alert('xss')</script>Clean text");
         blurTextArea();
 
@@ -313,8 +351,8 @@ public class AboutViewTest extends BrowserlessTest {
                 .thenReturn(savedMessage);
 
         // Open editor, enter whitespace-padded value, blur
-        test($(Button.class).id("admin-edit")).click();
-        TextArea textArea = $(TextArea.class).id("admins-text-area");
+        test(byId(Button.class, "admin-edit")).click();
+        TextArea textArea = byId(TextArea.class, "admins-text-area");
         textArea.setValue("  Trimmed note  ");
         blurTextArea();
 
@@ -328,7 +366,7 @@ public class AboutViewTest extends BrowserlessTest {
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
 
         // Text area is not visible (editor not opened), blur should be a no-op
-        TextArea textArea = $(TextArea.class).id("admins-text-area");
+        TextArea textArea = byId(TextArea.class, "admins-text-area");
         blurTextArea();
 
         verify(messageService, never()).updateMessage(anyString());
@@ -340,13 +378,13 @@ public class AboutViewTest extends BrowserlessTest {
     public void loginChange_adminLogin_showsEditButton() {
         view = createViewWithMessage("Test");
 
-        assertFalse($(Button.class).id("admin-edit").isVisible(),
+        assertFalse(byId(Button.class, "admin-edit").isVisible(),
                 "Edit should be hidden before login");
 
         view.onLoginChange(
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
 
-        assertTrue($(Button.class).id("admin-edit").isVisible(),
+        assertTrue(byId(Button.class, "admin-edit").isVisible(),
                 "Edit should be visible after admin login");
     }
 
@@ -355,11 +393,11 @@ public class AboutViewTest extends BrowserlessTest {
         view = createViewWithMessage("Test");
         view.onLoginChange(
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
-        assertTrue($(Button.class).id("admin-edit").isVisible(),
+        assertTrue(byId(Button.class, "admin-edit").isVisible(),
                 "Edit should be visible for admin");
 
         view.onLoginChange(new LoginChangeEvent(true, "user1", User.Role.USER));
-        assertFalse($(Button.class).id("admin-edit").isVisible(),
+        assertFalse(byId(Button.class, "admin-edit").isVisible(),
                 "Edit should be hidden for regular user");
     }
 
@@ -370,13 +408,13 @@ public class AboutViewTest extends BrowserlessTest {
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
 
         // Open editor
-        test($(Button.class).id("admin-edit")).click();
+        test(byId(Button.class, "admin-edit")).click();
 
         // Login change to another admin should not show edit button while
         // editing
         view.onLoginChange(
                 new LoginChangeEvent(true, "admin2", User.Role.ADMIN));
-        assertFalse($(Button.class).id("admin-edit").isVisible(),
+        assertFalse(byId(Button.class, "admin-edit").isVisible(),
                 "Edit button should stay hidden while text area is visible");
     }
 
@@ -451,9 +489,8 @@ public class AboutViewTest extends BrowserlessTest {
 
         FTabSheet tabSheet = $(FTabSheet.class).single();
         assertNotNull(tabSheet, "TabSheet should be present");
-        assertEquals(3, tabSheet.getChildren().mapToInt(e -> {
-            return 1;
-        }).sum(), "TabSheet should have 3 tabs");
+        assertEquals(3, tabSheet.getComponentCount(),
+                "TabSheet should have 3 tabs");
     }
 
     @Test
@@ -525,18 +562,31 @@ public class AboutViewTest extends BrowserlessTest {
                 .single();
         test(checkbox).click();
 
-        // All detail labels should now be visible
+        // The detail labels live in non-selected tab content, which is not
+        // effectively visible, so $(Label.class).all() cannot see them. Inspect
+        // each tab's content directly via the FTabSheet API instead.
+        FTabSheet tabSheet = $(FTabSheet.class).single();
         int visibleDetailsCount = 0;
-        for (Label label : $(Label.class).all()) {
-            if (label.getValue().contains("Dummy details for tab")) {
-                assertTrue(label.isVisible(),
-                        "Details label '" + label.getValue()
-                                + "' should be visible after checkbox checked");
-                visibleDetailsCount++;
-            }
+        for (int tabIndex = 0; tabIndex < tabSheet.getComponentCount();
+                tabIndex++) {
+            Label details = detailsLabelOfTab(tabSheet, tabIndex);
+            assertTrue(details.isVisible(),
+                    "Details label of tab " + (tabIndex + 1)
+                            + " should be visible after checkbox checked");
+            visibleDetailsCount++;
         }
         assertEquals(3, visibleDetailsCount,
                 "All 3 detail labels should be visible");
+    }
+
+    /**
+     * Returns the "details" label of the given tab (the second component in the
+     * tab's content layout).
+     */
+    private static Label detailsLabelOfTab(FTabSheet tabSheet, int tabIndex) {
+        VerticalLayout content = (VerticalLayout) tabSheet.getTab(tabIndex)
+                .getComponent();
+        return (Label) content.getComponent(1);
     }
 
     @Test
@@ -551,13 +601,15 @@ public class AboutViewTest extends BrowserlessTest {
         test(checkbox).click();
         test(checkbox).click();
 
-        // All detail labels should be hidden again
-        for (Label label : $(Label.class).all()) {
-            if (label.getValue().contains("Dummy details for tab")) {
-                assertFalse(label.isVisible(),
-                        "Details label '" + label.getValue()
-                                + "' should be hidden after checkbox unchecked");
-            }
+        // All detail labels should be hidden again. Inspect each tab's content
+        // directly since non-selected tab content is not effectively visible.
+        FTabSheet tabSheet = $(FTabSheet.class).single();
+        for (int tabIndex = 0; tabIndex < tabSheet.getComponentCount();
+                tabIndex++) {
+            Label details = detailsLabelOfTab(tabSheet, tabIndex);
+            assertFalse(details.isVisible(),
+                    "Details label of tab " + (tabIndex + 1)
+                            + " should be hidden after checkbox unchecked");
         }
     }
 
@@ -567,7 +619,7 @@ public class AboutViewTest extends BrowserlessTest {
         V8Utils.setContent(ui, view);
 
         FTabSheet tabSheet = $(FTabSheet.class).single();
-        test(tabSheet).click();
+        tabSheet.setSelectedTab(1);
 
         Component selectedTab = tabSheet.getSelectedTab();
         assertEquals("Tab 2", tabSheet.getTab(selectedTab).getCaption(),
@@ -580,9 +632,7 @@ public class AboutViewTest extends BrowserlessTest {
         V8Utils.setContent(ui, view);
 
         FTabSheet tabSheet = $(FTabSheet.class).single();
-        Component component = tabSheet.getChildren()
-                .collect(Collectors.toList()).get(2);
-        test(component).click();
+        tabSheet.setSelectedTab(2);
 
         Component selectedTab = tabSheet.getSelectedTab();
         assertEquals("Tab 3", tabSheet.getTab(selectedTab).getCaption(),
@@ -603,7 +653,7 @@ public class AboutViewTest extends BrowserlessTest {
 
         // Switch through all tabs and verify details are visible in each
         for (int tabIndex = 0; tabIndex < 3; tabIndex++) {
-            test(tabSheet).click(tabIndex, null);
+            tabSheet.setSelectedTab(tabIndex);
             VerticalLayout tabContent = (VerticalLayout) tabSheet
                     .getSelectedTab();
             // The second component in each tab layout is the details label
