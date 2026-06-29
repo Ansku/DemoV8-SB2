@@ -96,6 +96,13 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
     private Vaadin8ComboBox<Category> categoryComboBox;
 
     /**
+     * The currently open Add/Edit Product dialog, if any. Tracked so that the
+     * draft auto-save can be triggered when the view is detached (e.g. the
+     * browser is closed) while a dialog is still open with unsaved changes.
+     */
+    private AddProductDialog openDialog;
+
+    /**
      * Listener registered with the {@link AppDataBroadcaster} to receive
      * cross-UI data change notifications. Stored as a field so the same
      * instance can be unregistered on detach.
@@ -147,6 +154,12 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
     @Override
     public void detach() {
         AppDataBroadcaster.unregister(broadcastListener);
+        // If a dialog is still open with unsaved changes (e.g. the browser was
+        // closed), closing it triggers the draft auto-save callback.
+        if (openDialog != null) {
+            openDialog.close();
+            openDialog = null;
+        }
     }
 
     private void init() {
@@ -255,6 +268,12 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
                         addProductToCurrentDataSet(product, grid, pieChart);
                     });
             configureDraftSave(dialog);
+            openDialog = dialog;
+            dialog.addDetachListener(e -> {
+                if (openDialog == dialog) {
+                    openDialog = null;
+                }
+            });
             V8Utils.addWindow(UI.getCurrent(), dialog);
         });
 
@@ -274,6 +293,12 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
                                 pieChart);
                     }, selected);
             configureDraftSave(dialog);
+            openDialog = dialog;
+            dialog.addDetachListener(e -> {
+                if (openDialog == dialog) {
+                    openDialog = null;
+                }
+            });
             V8Utils.addWindow(UI.getCurrent(), dialog);
         });
 

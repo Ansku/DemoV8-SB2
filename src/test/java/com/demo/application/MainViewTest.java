@@ -154,7 +154,7 @@ public class MainViewTest extends BrowserlessTest {
 
     @Test
     public void usersButton_hiddenForGuest() {
-        Button usersBtn = $(Button.class).id("nav-users");
+        Button usersBtn = mainView.getUsersBtn();
         assertNotNull(usersBtn, "Users button should exist in nav bar");
         assertFalse(usersBtn.isVisible(),
                 "Users button should be hidden for Guest");
@@ -167,12 +167,15 @@ public class MainViewTest extends BrowserlessTest {
                 .setAuthentication(new UsernamePasswordAuthenticationToken(
                         "johndoe", "password",
                         AuthorityUtils.createAuthorityList("ROLE_USER")));
+        // The mocked UIDataCache must report the same user the security
+        // context holds (in production it reads from the security context).
+        when(uiDataCache.getCurrentUsername()).thenReturn("johndoe");
 
         // Re-create the MainView so it picks up the new security context
         mainView = createTestMainView();
         V8Utils.setContent(ui, mainView);
 
-        Button usersBtn = $(Button.class).id("nav-users");
+        Button usersBtn = mainView.getUsersBtn();
         assertNotNull(usersBtn, "Users button should exist in nav bar");
         assertFalse(usersBtn.isVisible(),
                 "Users button should be hidden for regular USER");
@@ -185,12 +188,15 @@ public class MainViewTest extends BrowserlessTest {
                 .setAuthentication(new UsernamePasswordAuthenticationToken(
                         "admin", "password",
                         AuthorityUtils.createAuthorityList("ROLE_ADMIN")));
+        // The mocked UIDataCache must report the same user the security
+        // context holds (in production it reads from the security context).
+        when(uiDataCache.getCurrentUsername()).thenReturn("admin");
 
         // Re-create the MainView so it picks up the new security context
         mainView = createTestMainView();
         V8Utils.setContent(ui, mainView);
 
-        Button usersBtn = $(Button.class).id("nav-users");
+        Button usersBtn = mainView.getUsersBtn();
         assertNotNull(usersBtn, "Users button should exist in nav bar");
         assertTrue(usersBtn.isVisible(),
                 "Users button should be visible for ADMIN");

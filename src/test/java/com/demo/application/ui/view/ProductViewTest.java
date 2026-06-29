@@ -138,8 +138,12 @@ public class ProductViewTest extends BrowserlessTest {
     public void grid_columnCaptionsAreCorrect() {
         @SuppressWarnings("unchecked")
         Grid<Product> grid = $(Grid.class).id("products-grid");
+        // The grid has a second (filter) header row added via appendHeaderRow().
+        // After that call the column header text is no longer reachable via
+        // Column.getHeaderText(); read it from the header row cells instead.
         List<String> captions = new ArrayList<>();
-        grid.getColumns().forEach(col -> captions.add(col.getHeaderText()));
+        grid.getHeaderRows().forEach(row -> grid.getColumns()
+                .forEach(col -> captions.add(row.getCell(col).getText())));
 
         assertTrue(captions.contains("Product Name"),
             "Should have Product Name column");
@@ -260,8 +264,7 @@ public class ProductViewTest extends BrowserlessTest {
             "Details should not be visible initially");
 
         // Simulate item click to open details
-        Component cell = test(grid).getCellComponent(0, 0);
-        test(cell).click();
+        test(grid).clickRow(0);
 
         assertTrue(grid.isDetailsVisible(firstItem),
             "Details should be visible after click");
@@ -274,13 +277,12 @@ public class ProductViewTest extends BrowserlessTest {
         Product firstItem = test(grid).getRow(0);
 
         // Open details
-        Component cell = test(grid).getCellComponent(0, 0);
-        test(cell).click();
+        test(grid).clickRow(0);
         assertTrue(grid.isDetailsVisible(firstItem),
             "Details should be visible after first click");
 
         // Close details
-        test(cell).click();
+        test(grid).clickRow(0);
         assertFalse(grid.isDetailsVisible(firstItem),
             "Details should be hidden after second click");
     }
@@ -292,15 +294,13 @@ public class ProductViewTest extends BrowserlessTest {
         Product firstItem = test(grid).getRow(0);
 
         // Open details for first item
-        Component cell = test(grid).getCellComponent(0, 0);
-        test(cell).click();
+        test(grid).clickRow(0);
         assertTrue(grid.isDetailsVisible(firstItem),
             "First item details should be visible");
 
         // Click on second item - at minimum the second item's click is handled
-        cell = test(grid).getCellComponent(0, 1);
         Product secondItem = test(grid).getRow(1);
-        test(cell).click();
+        test(grid).clickRow(1);
 
         // The view's logic should close the first item's details and open
         // the second item's. Verify the second item is now shown.
@@ -315,8 +315,7 @@ public class ProductViewTest extends BrowserlessTest {
         Product firstItem = test(grid).getRow(0);
 
         // Open details via click
-        Component cell = test(grid).getCellComponent(0, 0);
-        test(cell).click();
+        test(grid).clickRow(0);
         assertTrue(grid.isDetailsVisible(firstItem),
             "Details should be visible after click");
     }
@@ -481,9 +480,10 @@ public class ProductViewTest extends BrowserlessTest {
         assertNotNull(stockField, "Stock Count field should be present");
         stockField.setValue("10");
 
+        // TwinColSelect (a third-party add-on) does not implement HasLabel, so
+        // it cannot be located by caption; the dialog has only one, so take it.
         @SuppressWarnings("unchecked")
-        TwinColSelect<Category> categorySelect = $(TwinColSelect.class)
-            .withCaption("Categories").first();
+        TwinColSelect<Category> categorySelect = $(TwinColSelect.class).first();
         categorySelect.select(dbCat1); // Select "Books" category
 
         // Click Save in the dialog

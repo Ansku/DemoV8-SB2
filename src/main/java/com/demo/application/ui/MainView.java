@@ -630,4 +630,12 @@ public class MainView extends VerticalLayout {
         }
         return usernames;
     }
+
+    /**
+     * for test only
+     * @return
+     */
+    public Button getUsersBtn() {
+        return usersBtn;
+    }
 }
