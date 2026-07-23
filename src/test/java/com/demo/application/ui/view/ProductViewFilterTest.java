@@ -11,6 +11,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -66,6 +67,12 @@ public class ProductViewFilterTest extends UIUnitTest {
 
         view = new MockProductView(appDataCache);
         ui.setContent(view);
+    }
+
+    @After
+    @Override
+    public void tearDown() {
+        super.tearDown();
     }
 
     // ── Helper accessors ───────────────────────────────────────────────

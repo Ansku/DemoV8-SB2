@@ -14,6 +14,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import com.vaadin.util.CurrentInstance;
+
 /**
  * Unit tests for {@link VaadinSessionSecurityContextHolder}.
  * <p>
@@ -27,11 +29,17 @@ public class VaadinSessionSecurityContextHolderTest {
 
     @Before
     public void setUp() {
+        // These tests assume no current VaadinSession. Clear any Vaadin
+        // CurrentInstance that an earlier UI unit test in the same JVM may have
+        // left bound to this thread, so getAuthentication() truly falls back to
+        // the SecurityContextHolder.
+        CurrentInstance.clearAll();
         SecurityContextHolder.clearContext();
     }
 
     @After
     public void tearDown() {
+        CurrentInstance.clearAll();
         SecurityContextHolder.clearContext();
     }
 
