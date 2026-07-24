@@ -7,9 +7,12 @@ import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.ComponentScan.Filter;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 import com.demo.application.data.DemoDataInitializer;
+import com.demo.application.security.SecurityConfig;
 
 import jakarta.annotation.PostConstruct;
 
@@ -26,7 +29,14 @@ import jakarta.annotation.PostConstruct;
 @EnableJpaRepositories(basePackages = "com.demo.application.repository")
 @EntityScan(basePackages = "com.demo.application.data")
 @ComponentScan(basePackages = { "com.demo.application.repository",
-        "com.demo.application.data", "com.demo.application.security" })
+        "com.demo.application.data", "com.demo.application.security" },
+        // SecurityConfig is annotated with @EnableWebSecurity and builds a
+        // SecurityFilterChain, which fails with a NullPointerException in the
+        // non-web @DataJpaTest slice. It is excluded here; the only security
+        // bean the data initializer needs (PasswordEncoder) is provided by
+        // AbstractJpaTest.
+        excludeFilters = @Filter(type = FilterType.ASSIGNABLE_TYPE,
+                classes = SecurityConfig.class))
 public class MockApplication {
 
     private static final Logger LOGGER = LoggerFactory

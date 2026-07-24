@@ -3,7 +3,6 @@ package com.demo.application.ui.view;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
@@ -23,6 +22,7 @@ import com.demo.application.service.AppDataCache;
 import com.demo.application.service.UIDataCache;
 import com.demo.application.service.UserService;
 import com.vaadin.browserless.BrowserlessTest;
+import com.vaadin.browserless.internal.Routes;
 import com.vaadin.featurepack.ui.Label;
 import com.vaadin.featurepack.util.V8Utils;
 import com.vaadin.flow.component.UI;
@@ -30,13 +30,24 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.Grid.Column;
-import com.vaadin.flow.data.provider.ListDataProvider;
 import com.vaadin.flow.server.ServiceException;
 
 /**
  * UI unit tests for {@link UserManagementView}.
  */
 public class UserManagementViewTest extends BrowserlessTest {
+
+    /**
+     * Disable Flow {@code @Route} auto-discovery. Otherwise
+     * {@link BrowserlessTest} scans the classpath, finds {@code MainView} at
+     * the empty route, and {@code MockVaadin.setup(...)} fails to instantiate
+     * it (it has no public no-arg constructor). This test mounts the view
+     * directly, so no routes are needed.
+     */
+    @Override
+    protected Routes discoverRoutes() {
+        return new Routes();
+    }
 
     private UI ui;
     private UIDataCache uiDataCache;
@@ -148,9 +159,8 @@ public class UserManagementViewTest extends BrowserlessTest {
                 "Access denied message should mention administrator");
 
         // Grid should not be present
-        @SuppressWarnings("unchecked")
-        Grid<User> grid = $(Grid.class).first();
-        assertNull(grid, "Grid should not be present for non-admin");
+        assertFalse($(Grid.class).exists(),
+                "Grid should not be present for non-admin");
     }
 
     @Test
@@ -238,7 +248,7 @@ public class UserManagementViewTest extends BrowserlessTest {
 
         int rowIndex = -1;
         for (int i = 0; i < test(grid).size(); i++) {
-            User row = test(grid).getRow(0);
+            User row = test(grid).getRow(i);
             if (row.equals(regularUser)) {
                 rowIndex = i;
                 break;
@@ -278,7 +288,7 @@ public class UserManagementViewTest extends BrowserlessTest {
 
         int rowIndex = -1;
         for (int i = 0; i < test(grid).size(); i++) {
-            User row = test(grid).getRow(0);
+            User row = test(grid).getRow(i);
             if (row.equals(regularUser)) {
                 rowIndex = i;
                 break;
@@ -312,7 +322,7 @@ public class UserManagementViewTest extends BrowserlessTest {
 
         int rowIndex = -1;
         for (int i = 0; i < test(grid).size(); i++) {
-            User row = test(grid).getRow(0);
+            User row = test(grid).getRow(i);
             if (row.equals(adminUser)) {
                 rowIndex = i;
                 break;
@@ -350,16 +360,25 @@ public class UserManagementViewTest extends BrowserlessTest {
         User xssUser = new User(4L, "<script>alert('xss')</script>", "passwd",
                 User.Role.USER);
 
-        Grid<User> grid = $(Grid.class).id("users-grid");
-        ((ListDataProvider<User>) grid.getDataProvider()).getItems()
-                .add(xssUser);
+        // The username column is a value-provider (text) column, not a
+        // ComponentRenderer, so the user must be present in the data set used
+        // to build the grid. Rebuild the view with the XSS user included.
+        when(userService.getAllUsers()).thenReturn(new java.util.ArrayList<>(
+                Arrays.asList(adminUser, regularUser, guestUser, xssUser)));
+        MockUserManagementView xssView = new MockUserManagementView(uiDataCache);
+        xssView.setAdmin(true);
+        xssView.setLoggedIn(true);
+        xssView.setCurrentUsername("admin");
+        V8Utils.setContent(ui, xssView);
 
+        Grid<User> grid = $(Grid.class).id("users-grid");
         Column<User> usernameColumn = grid.getColumnByKey("username-column");
         assertNotNull(usernameColumn, "Username column should exist");
+        int usernameColumnIndex = grid.getColumns().indexOf(usernameColumn);
 
         int rowIndex = -1;
         for (int i = 0; i < test(grid).size(); i++) {
-            User row = test(grid).getRow(0);
+            User row = test(grid).getRow(i);
             if (row.equals(xssUser)) {
                 rowIndex = i;
                 break;
@@ -367,9 +386,8 @@ public class UserManagementViewTest extends BrowserlessTest {
         }
         assertTrue(rowIndex >= 0, "New user should be found in grid");
 
-        String rendered = test(grid)
-                .getCellComponent(rowIndex, "username-column").getElement()
-                .getText();
+        // The username column renders the sanitized value provider output.
+        String rendered = test(grid).getCellText(rowIndex, usernameColumnIndex);
 
         assertFalse(rendered.contains("<script>"),
                 "Rendered username should not contain <script> tag");
@@ -395,12 +413,11 @@ public class UserManagementViewTest extends BrowserlessTest {
                 "Access denied label should be shown for guest");
 
         // No grid should be present at all
-        @SuppressWarnings("unchecked")
-        Grid<User> grid = $(Grid.class).first();
-        assertNull(grid, "Grid should not be present for guest");
+        assertFalse($(Grid.class).exists(),
+                "Grid should not be present for guest");
 
         // No buttons should be present
-        Button anyButton = $(Button.class).first();
-        assertNull(anyButton, "No buttons should be present for guest");
+        assertFalse($(Button.class).exists(),
+                "No buttons should be present for guest");
     }
 }

@@ -22,13 +22,16 @@ import com.demo.application.service.ProductDataService;
 import com.demo.application.service.UIDataCache;
 import com.demo.application.service.UserService;
 import com.vaadin.browserless.BrowserlessTest;
+import com.vaadin.browserless.internal.Routes;
 import com.vaadin.featurepack.ui.Vaadin8ComboBox;
 import com.vaadin.featurepack.util.V8Utils;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.charts.Chart;
 import com.vaadin.flow.component.charts.model.DataSeries;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.grid.HeaderRow;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.provider.ListDataProvider;
 
@@ -44,6 +47,18 @@ import com.vaadin.flow.data.provider.ListDataProvider;
  * </ul>
  */
 public class ProductViewFilterTest extends BrowserlessTest {
+
+    /**
+     * Disable Flow {@code @Route} auto-discovery. Otherwise
+     * {@link BrowserlessTest} scans the classpath, finds {@code MainView} at
+     * the empty route, and {@code MockVaadin.setup(...)} fails to instantiate
+     * it (it has no public no-arg constructor). This test mounts the view
+     * directly, so no routes are needed.
+     */
+    @Override
+    protected Routes discoverRoutes() {
+        return new Routes();
+    }
 
     private UI ui;
     private ProductDataService productDataService;
@@ -80,30 +95,65 @@ public class ProductViewFilterTest extends BrowserlessTest {
         return $(Grid.class).id("products-grid");
     }
 
+    /**
+     * Locates a filter component by id within the grid's header cells.
+     * <p>
+     * The filter fields are placed in the grid's header row via
+     * {@code HeaderCell.setComponent(...)}. The browserless locator does not
+     * walk Grid header/footer components, so {@code $(...).id(...)} cannot find
+     * them; they are resolved here directly through the {@link HeaderRow} API.
+     */
+    @SuppressWarnings("unchecked")
+    private <T extends Component> T headerComponentById(String id) {
+        for (HeaderRow row : grid().getHeaderRows()) {
+            for (HeaderRow.HeaderCell cell : row.getCells()) {
+                Component cellComponent = cell.getComponent();
+                if (cellComponent == null) {
+                    continue;
+                }
+                Component match = findById(cellComponent, id);
+                if (match != null) {
+                    return (T) match;
+                }
+            }
+        }
+        throw new java.util.NoSuchElementException(
+                "No header component with id '" + id + "'");
+    }
+
+    private static Component findById(Component component, String id) {
+        if (component.getId().map(id::equals).orElse(false)) {
+            return component;
+        }
+        return component.getChildren()
+                .map(child -> findById(child, id))
+                .filter(found -> found != null)
+                .findFirst()
+                .orElse(null);
+    }
+
     private TextField nameFilter() {
-        return $(TextField.class).id("filter-name");
+        return headerComponentById("filter-name");
     }
 
     private TextField priceMinFilter() {
-        return $(TextField.class).id("filter-price-min");
+        return headerComponentById("filter-price-min");
     }
 
     private TextField priceMaxFilter() {
-        return $(TextField.class).id("filter-price-max");
+        return headerComponentById("filter-price-max");
     }
 
-    @SuppressWarnings("unchecked")
     private Vaadin8ComboBox<Availability> availabilityFilter() {
-        return $(Vaadin8ComboBox.class).id("filter-availability");
+        return headerComponentById("filter-availability");
     }
 
     private TextField stockMinFilter() {
-        return $(TextField.class).id("filter-stock-min");
+        return headerComponentById("filter-stock-min");
     }
 
-    @SuppressWarnings("unchecked")
     private Vaadin8ComboBox<Category> categoryFilter() {
-        return $(Vaadin8ComboBox.class).id("filter-category");
+        return headerComponentById("filter-category");
     }
 
     private Button clearFiltersButton() {

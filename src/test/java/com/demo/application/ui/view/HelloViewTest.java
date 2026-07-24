@@ -13,22 +13,35 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.vaadin.browserless.BrowserlessTest;
+import com.vaadin.browserless.internal.Routes;
 import com.vaadin.featurepack.ui.HorizontalLayout;
 import com.vaadin.featurepack.ui.Label;
 import com.vaadin.featurepack.util.V8Utils;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.datepicker.DatePicker;
-import com.vaadin.flow.component.datetimepicker.DateTimePicker;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.theme.lumo.LumoUtility;
 
 /**
  * UI unit tests for {@link HelloView} after moving login UI to
  * {@code MainView}.
  */
 public class HelloViewTest extends BrowserlessTest {
+
+    /**
+     * Disable Flow {@code @Route} auto-discovery. Otherwise
+     * {@link BrowserlessTest} scans the classpath, finds {@code MainView} at
+     * the empty route, and {@code MockVaadin.setup(...)} fails to instantiate
+     * it (it has no public no-arg constructor). This test mounts the view
+     * directly, so no routes are needed.
+     */
+    @Override
+    protected Routes discoverRoutes() {
+        return new Routes();
+    }
 
     private UI ui;
 
@@ -89,7 +102,7 @@ public class HelloViewTest extends BrowserlessTest {
                 .withCaption("Type your name here:").single();
         assertNotNull(nameInput, "Name input field should be present");
 
-        DateTimePicker dateInput = $(DateTimePicker.class)
+        DatePicker dateInput = $(DatePicker.class)
                 .withCaption("Select a date:").single();
         assertNotNull(dateInput, "Date input field should be present");
         assertEquals(LocalDate.now(), dateInput.getValue(),
@@ -338,8 +351,11 @@ public class HelloViewTest extends BrowserlessTest {
 
         TextField styledRequired = $(TextField.class)
                 .withCaption("Styled required field").single();
-        assertTrue(styledRequired.getClassName().contains("borderless"),
-                "Styled required field should have borderless style");
+        // The borderless look is applied via the Lumo border-none utility
+        // class (LumoUtility.Border.NONE == "border-0").
+        assertTrue(
+                styledRequired.getClassName().contains(LumoUtility.Border.NONE),
+                "Styled required field should have borderless (border-0) style");
         assertTrue(styledRequired.getClassName().contains("custom-bg"),
                 "Styled required field should have custom-bg style");
     }

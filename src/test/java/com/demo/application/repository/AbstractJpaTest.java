@@ -3,6 +3,7 @@ package com.demo.application.repository;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.test.context.ContextConfiguration;
 
+import com.demo.application.JpaTestSecurityConfig;
 import com.demo.application.MockApplication;
 
 /**
@@ -15,7 +16,8 @@ import com.demo.application.MockApplication;
  * {@code @RunWith} declaration is needed.
  */
 @DataJpaTest
-@ContextConfiguration(classes = MockApplication.class)
+@ContextConfiguration(classes = { MockApplication.class,
+        JpaTestSecurityConfig.class })
 public abstract class AbstractJpaTest {
 
 }
