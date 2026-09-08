@@ -233,4 +233,23 @@ public class UserServiceTest {
                 "Slow backend mode should still return the repository's result",
                 users, result);
     }
+
+    @Test
+    public void randomWait_catchesInterruptedExceptionWhenSleepIsInterrupted() {
+        UserService slowUserService = new UserServiceImpl(userRepository,
+                passwordEncoder, "slow");
+        List<User> users = Arrays.asList(new User(1L, "user1", "hash", Role.USER));
+        when(userRepository.findAll()).thenReturn(users);
+
+        // Setting the interrupt flag before the call makes Thread.sleep()
+        // inside randomWait() throw InterruptedException immediately.
+        Thread.currentThread().interrupt();
+        List<User> result = slowUserService.getAllUsers();
+
+        assertEquals(
+                "Result should still be returned after the interrupted sleep is caught",
+                users, result);
+        assertFalse("Thread.sleep() should have cleared the interrupted flag",
+                Thread.interrupted());
+    }
 }
