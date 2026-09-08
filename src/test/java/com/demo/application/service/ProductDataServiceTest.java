@@ -20,6 +20,8 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -27,6 +29,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import com.demo.application.data.AbstractEntity;
 import com.demo.application.data.Availability;
 import com.demo.application.data.Category;
 import com.demo.application.data.Draft;
@@ -131,6 +134,29 @@ public class ProductDataServiceTest {
     }
 
     // ---------------------------------------------------------------
+    // getAllCategoriesAndProducts
+    // ---------------------------------------------------------------
+
+    @Test
+    public void getAllCategoriesAndProducts_returnsSnapshotOfProductsAndCategories() {
+        Product product = createProduct(1L, "Book A");
+        Category category = createCategory(1L, "Fiction");
+        when(productRepository.findAll()).thenReturn(Arrays.asList(product));
+        when(categoryRepository.findAll())
+                .thenReturn(Arrays.asList(category));
+
+        Map<Class<? extends AbstractEntity>, List<? extends AbstractEntity>> result = service
+                .getAllCategoriesAndProducts();
+
+        assertEquals(2, result.size());
+        assertTrue(result.get(Product.class).contains(product));
+        assertTrue(result.get(Category.class).contains(category));
+
+        verify(productRepository).findAll();
+        verify(categoryRepository).findAll();
+    }
+
+    // ---------------------------------------------------------------
     // updateProduct
     // ---------------------------------------------------------------
 
@@ -154,6 +180,35 @@ public class ProductDataServiceTest {
 
         assertEquals(product, result);
         verify(productRepository).save(product);
+    }
+
+    @Test
+    public void updateProduct_updatesExistingProduct() {
+        Product existing = createProduct(1L, "Old Name");
+        Product update = createProduct(1L, "New Name");
+        when(productRepository.findById(1L)).thenReturn(Optional.of(existing));
+
+        Product result = service.updateProduct(update);
+
+        // confirm that the returned instance is the one that findById returned
+        assertSame(existing, result);
+        assertEquals("New Name", result.getProductName());
+        verify(productRepository).findById(1L);
+        verify(productRepository).save(existing);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void updateProduct_throwsWhenExistingNotFound() {
+        Product update = createProduct(99L, "New Name");
+        when(productRepository.findById(99L)).thenReturn(Optional.empty());
+
+        try {
+            service.updateProduct(update);
+        } finally {
+            verify(productRepository).findById(99L);
+            // confirm that save was NOT called
+            verify(productRepository, never()).save(any(Product.class));
+        }
     }
 
     // ---------------------------------------------------------------
@@ -352,6 +407,22 @@ public class ProductDataServiceTest {
         verify(categoryRepository).findById(1L);
     }
 
+    @Test(expected = IllegalArgumentException.class)
+    public void updateCategory_throwsWhenExistingNotFound() {
+        Category update = createCategory(99L, "Science");
+        when(categoryRepository.findAll()).thenReturn(Collections.emptyList());
+        when(categoryRepository.findById(99L)).thenReturn(Optional.empty());
+
+        try {
+            service.updateCategory(update);
+        } finally {
+            verify(categoryRepository).findAll();
+            verify(categoryRepository).findById(99L);
+            // confirm that save was NOT called
+            verify(categoryRepository, never()).save(any(Category.class));
+        }
+    }
+
     // ---------------------------------------------------------------
     // deleteCategory — cascading removal
     // ---------------------------------------------------------------
@@ -482,6 +553,43 @@ public class ProductDataServiceTest {
         assertEquals(1, result.size());
         assertTrue(result.contains(found));
         verify(categoryRepository, times(2)).findById(any(Long.class));
+    }
+
+    // ---------------------------------------------------------------
+    // getCategoryByName
+    // ---------------------------------------------------------------
+
+    @Test(expected = NullPointerException.class)
+    public void getCategoryByName_rejectsNullName() {
+        try {
+            service.getCategoryByName(null);
+        } finally {
+            verify(categoryRepository, never()).findAll();
+        }
+    }
+
+    @Test
+    public void getCategoryByName_returnsMatchingCategory() {
+        Category fiction = createCategory(1L, "Fiction");
+        Category romance = createCategory(2L, "Romance");
+        when(categoryRepository.findAll())
+                .thenReturn(Arrays.asList(fiction, romance));
+
+        Category result = service.getCategoryByName("Romance");
+
+        assertSame(romance, result);
+        verify(categoryRepository).findAll();
+    }
+
+    @Test
+    public void getCategoryByName_returnsNullWhenNotFound() {
+        Category fiction = createCategory(1L, "Fiction");
+        when(categoryRepository.findAll()).thenReturn(Arrays.asList(fiction));
+
+        Category result = service.getCategoryByName("Missing");
+
+        assertNull(result);
+        verify(categoryRepository).findAll();
     }
 
     // ---------------------------------------------------------------
