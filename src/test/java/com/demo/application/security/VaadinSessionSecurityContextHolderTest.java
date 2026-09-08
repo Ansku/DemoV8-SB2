@@ -152,6 +152,30 @@ public class VaadinSessionSecurityContextHolderTest {
         assertSame("Should return the auth that was set", auth, result);
     }
 
+    @Test
+    public void getAuthentication_withVaadinSessionStoredAuth_returnsStoredAuthDirectly() {
+        // A VaadinSession with a stored Authentication should be preferred
+        // over whatever is in the thread-local SecurityContextHolder.
+        Authentication sessionAuth = new UsernamePasswordAuthenticationToken(
+                "frank", "secret",
+                AuthorityUtils.createAuthorityList("ROLE_USER"));
+        Authentication threadLocalAuth = new UsernamePasswordAuthenticationToken(
+                "someone-else", "secret",
+                AuthorityUtils.createAuthorityList("ROLE_ADMIN"));
+        SecurityContextHolder.getContext()
+                .setAuthentication(threadLocalAuth);
+
+        VaadinSession session = mock(VaadinSession.class);
+        when(session.getAttribute(SESSION_AUTH_KEY)).thenReturn(sessionAuth);
+        VaadinSession.setCurrent(session);
+
+        Authentication result = VaadinSessionSecurityContextHolder
+                .getAuthentication();
+
+        assertSame("Should return the auth stored in the VaadinSession",
+                sessionAuth, result);
+    }
+
     // --- restoreSecurityContext ---
 
     @Test
