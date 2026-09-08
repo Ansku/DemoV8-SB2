@@ -5,11 +5,13 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import java.lang.reflect.Method;
 import java.time.LocalDate;
 
 import org.junit.Before;
 import org.junit.Test;
 
+import com.vaadin.data.Binder;
 import com.vaadin.server.ServiceException;
 import com.vaadin.testbench.uiunittest.UIUnitTest;
 import com.vaadin.ui.Button;
@@ -349,6 +351,33 @@ public class HelloViewTest extends UIUnitTest {
                 .caption("Normal required field").single();
         assertEquals("Normal required field should have placeholder",
                 "Just type something.", normalRequired.getPlaceholder());
+    }
+
+    @Test
+    public void createNoOpBinder_writeBackToBean_invokesNoOpSetter()
+            throws Exception {
+        HelloView view = new HelloView();
+        ui.setContent(view);
+
+        TextField field = new TextField("Reflection test field");
+
+        // createNoOpBinder is private and its Binder is never exposed, so the
+        // no-op setter binding (lines 134-139) can only be exercised via
+        // reflection plus setBean(), which is what actually invokes the
+        // setter lambda on a field value change.
+        Method createNoOpBinder = HelloView.class
+                .getDeclaredMethod("createNoOpBinder", TextField.class);
+        createNoOpBinder.setAccessible(true);
+
+        @SuppressWarnings("unchecked")
+        Binder<String> binder = (Binder<String>) createNoOpBinder
+                .invoke(view, field);
+
+        binder.setBean("initial");
+        field.setValue("some value");
+
+        assertTrue("Binder should remain valid once a required value is set",
+                binder.isValid());
     }
 
     @Test
