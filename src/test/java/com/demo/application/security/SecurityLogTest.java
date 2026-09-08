@@ -54,4 +54,67 @@ public class SecurityLogTest {
         assertEquals(null, MDC.get("userId"));
         assertEquals(null, MDC.get("ts"));
     }
+
+    // --- UserScope ---
+
+    @Test
+    public void openUserScope_closeRestoresPreviousMdcValues() {
+        MDC.put("userId", "PreviousUser");
+        MDC.put("ts", "PreviousTs");
+
+        SecurityLog.UserScope scope = SecurityLog.openUserScope("NewUser");
+        assertEquals("NewUser", MDC.get("userId"));
+
+        scope.close();
+
+        assertEquals("PreviousUser", MDC.get("userId"));
+        assertEquals("PreviousTs", MDC.get("ts"));
+
+        SecurityLog.clearUserContext();
+    }
+
+    @Test
+    public void openUserScope_closeRemovesMdcWhenNoPreviousValues() {
+        SecurityLog.clearUserContext();
+
+        SecurityLog.UserScope scope = SecurityLog.openUserScope("NewUser");
+        assertEquals("NewUser", MDC.get("userId"));
+
+        scope.close();
+
+        assertEquals(null, MDC.get("userId"));
+        assertEquals(null, MDC.get("ts"));
+    }
+
+    @Test
+    public void userScope_closeCalledTwice_secondCallIsNoOp() {
+        MDC.put("userId", "PreviousUser");
+        MDC.put("ts", "PreviousTs");
+
+        SecurityLog.UserScope scope = SecurityLog.openUserScope("NewUser");
+        scope.close();
+
+        // simulate a later thread reusing the MDC before a stray second close
+        MDC.put("userId", "SomeOtherUser");
+
+        scope.close();
+
+        // second close() must be a no-op and must not touch current MDC state
+        assertEquals("SomeOtherUser", MDC.get("userId"));
+
+        SecurityLog.clearUserContext();
+    }
+
+    @Test
+    public void openUserScope_usableInTryWithResources() {
+        SecurityLog.clearUserContext();
+
+        try (SecurityLog.UserScope scope = SecurityLog.openUserScope("NewUser")) {
+            assertEquals("NewUser", MDC.get("userId"));
+            assertNotNull(scope);
+        }
+
+        assertEquals(null, MDC.get("userId"));
+        assertEquals(null, MDC.get("ts"));
+    }
 }
