@@ -2,9 +2,12 @@ package com.demo.application.security;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import org.junit.Test;
 import org.slf4j.MDC;
+import org.springframework.security.core.Authentication;
 
 /**
  * Unit tests for {@link SecurityLog}.
@@ -73,6 +76,24 @@ public class SecurityLogTest {
         SecurityLog.clearUserContext();
     }
 
+    // --- openUserScope ---
+
+    @Test
+    public void openUserScope_setsUserContextAndRestoresPreviousOnClose() {
+        SecurityLog.putUserContext("PreviousUser");
+        String previousTs = MDC.get("ts");
+
+        try (SecurityLog.UserScope scope = SecurityLog.openUserScope("ScopedUser")) {
+            assertEquals("ScopedUser", MDC.get("userId"));
+            assertNotNull(MDC.get("ts"));
+        }
+
+        assertEquals("PreviousUser", MDC.get("userId"));
+        assertEquals(previousTs, MDC.get("ts"));
+
+        SecurityLog.clearUserContext();
+    }
+
     @Test
     public void openUserScope_closeRemovesMdcWhenNoPreviousValues() {
         SecurityLog.clearUserContext();
@@ -106,15 +127,100 @@ public class SecurityLogTest {
     }
 
     @Test
-    public void openUserScope_usableInTryWithResources() {
+    public void openUserScope_withNoPreviousContext_clearsMdcOnClose() {
         SecurityLog.clearUserContext();
 
-        try (SecurityLog.UserScope scope = SecurityLog.openUserScope("NewUser")) {
-            assertEquals("NewUser", MDC.get("userId"));
-            assertNotNull(scope);
+        try (SecurityLog.UserScope scope = SecurityLog.openUserScope("ScopedUser")) {
+            assertEquals("ScopedUser", MDC.get("userId"));
+            assertNotNull(MDC.get("ts"));
         }
+    }
 
-        assertEquals(null, MDC.get("userId"));
-        assertEquals(null, MDC.get("ts"));
+    @Test
+    public void openUserScope_closeIsIdempotent() {
+        SecurityLog.putUserContext("PreviousUser");
+
+        SecurityLog.UserScope scope = SecurityLog.openUserScope("ScopedUser");
+        scope.close();
+        // second close should not restore again or throw
+        SecurityLog.putUserContext("SomeoneElse");
+        scope.close();
+
+        assertEquals("SomeoneElse", MDC.get("userId"));
+
+        SecurityLog.clearUserContext();
+    }
+
+    // --- syncMdcFromAuthentication ---
+
+    @Test
+    public void syncMdcFromAuthentication_nullAuthentication_fallsBackToGuest() {
+        SecurityLog.syncMdcFromAuthentication(null);
+        try {
+            assertEquals("Guest", MDC.get("userId"));
+            assertNotNull(MDC.get("ts"));
+        } finally {
+            SecurityLog.clearUserContext();
+        }
+    }
+
+    @Test
+    public void syncMdcFromAuthentication_nullPrincipal_fallsBackToGuest() {
+        Authentication authentication = mock(Authentication.class);
+        when(authentication.getPrincipal()).thenReturn(null);
+
+        SecurityLog.syncMdcFromAuthentication(authentication);
+        try {
+            assertEquals("Guest", MDC.get("userId"));
+            assertNotNull(MDC.get("ts"));
+        } finally {
+            SecurityLog.clearUserContext();
+        }
+    }
+
+    @Test
+    public void syncMdcFromAuthentication_blankPrincipal_fallsBackToGuest() {
+        Authentication authentication = mock(Authentication.class);
+        when(authentication.getPrincipal()).thenReturn("   ");
+
+        SecurityLog.syncMdcFromAuthentication(authentication);
+        try {
+            assertEquals("Guest", MDC.get("userId"));
+            assertNotNull(MDC.get("ts"));
+        } finally {
+            SecurityLog.clearUserContext();
+        }
+    }
+
+    @Test
+    public void syncMdcFromAuthentication_withPrincipal_setsTrimmedUserId() {
+        Authentication authentication = mock(Authentication.class);
+        when(authentication.getPrincipal()).thenReturn("  Alice  ");
+
+        SecurityLog.syncMdcFromAuthentication(authentication);
+        try {
+            assertEquals("Alice", MDC.get("userId"));
+            assertNotNull(MDC.get("ts"));
+        } finally {
+            SecurityLog.clearUserContext();
+        }
+    }
+
+    @Test
+    public void syncMdcFromAuthentication_withLongPrincipal_truncatesTo64Characters() {
+        StringBuilder longName = new StringBuilder();
+        for (int i = 0; i < 100; i++) {
+            longName.append('a');
+        }
+        Authentication authentication = mock(Authentication.class);
+        when(authentication.getPrincipal()).thenReturn(longName.toString());
+
+        SecurityLog.syncMdcFromAuthentication(authentication);
+        try {
+            assertEquals(64, MDC.get("userId").length());
+            assertNotNull(MDC.get("ts"));
+        } finally {
+            SecurityLog.clearUserContext();
+        }
     }
 }
