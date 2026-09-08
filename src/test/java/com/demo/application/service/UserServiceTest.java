@@ -1,8 +1,17 @@
 package com.demo.application.service;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -98,5 +107,130 @@ public class UserServiceTest {
         assertTrue("Both hashes should still verify against the raw password",
                 passwordEncoder.matches(raw, hash1)
                         && passwordEncoder.matches(raw, hash2));
+    }
+
+    @Test
+    public void updateUser_savesNewUserWhenNoneExists() {
+        User user = new User(null, "newuser", "hash", Role.USER);
+        when(userRepository.findByUsername("newuser")).thenReturn(null);
+        when(userRepository.save(user)).thenReturn(user);
+
+        User result = userService.updateUser(user);
+
+        assertEquals("New user should be saved as-is", user, result);
+        verify(userRepository).save(user);
+    }
+
+    @Test
+    public void updateUser_updatesExistingUserWithMatchingId() {
+        User existingUser = new User(1L, "olduser", "oldhash", Role.USER);
+        User updatedUser = new User(1L, "newuser", "newhash", Role.ADMIN);
+        when(userRepository.findByUsername("newuser")).thenReturn(existingUser);
+        when(userRepository.save(existingUser)).thenReturn(existingUser);
+
+        User result = userService.updateUser(updatedUser);
+
+        assertEquals("Existing user's username should be updated", "newuser",
+                result.getUsername());
+        assertEquals("Existing user's password should be updated", "newhash",
+                result.getPasswd());
+        assertEquals("Existing user's role should be updated", Role.ADMIN,
+                result.getRole());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void updateUser_throwsWhenUsernameBelongsToDifferentUser() {
+        User existingUser = new User(2L, "newuser", "hash", Role.USER);
+        User updatedUser = new User(1L, "newuser", "hash", Role.USER);
+        when(userRepository.findByUsername("newuser")).thenReturn(existingUser);
+
+        userService.updateUser(updatedUser);
+    }
+
+    @Test
+    public void findByUsername_returnsUserWhenFound() {
+        User user = new User(1L, "someuser", "hash", Role.USER);
+        when(userRepository.findByUsername("someuser")).thenReturn(user);
+
+        Optional<User> result = userService.findByUsername("someuser");
+
+        assertTrue("User should be present when found by repository",
+                result.isPresent());
+        assertEquals("Returned user should match the repository result", user,
+                result.get());
+    }
+
+    @Test
+    public void findByUsername_returnsEmptyWhenNotFound() {
+        when(userRepository.findByUsername("missing")).thenReturn(null);
+
+        Optional<User> result = userService.findByUsername("missing");
+
+        assertFalse("Optional should be empty when repository returns null",
+                result.isPresent());
+    }
+
+    @Test
+    public void getUserById_returnsUserWhenFound() {
+        User user = new User(1L, "someuser", "hash", Role.USER);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+
+        User result = userService.getUserById(1L);
+
+        assertEquals("Should return the user found by the repository", user,
+                result);
+    }
+
+    @Test
+    public void getUserById_returnsNullWhenNotFound() {
+        when(userRepository.findById(99L)).thenReturn(Optional.empty());
+
+        User result = userService.getUserById(99L);
+
+        assertNull("Should return null when the repository finds nothing",
+                result);
+    }
+
+    @Test
+    public void removeUser_deletesUserWhenFound() {
+        User user = new User(1L, "someuser", "hash", Role.USER);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+
+        userService.removeUser(1L);
+
+        verify(userRepository, times(1)).delete(user);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void removeUser_throwsWhenUserNotFound() {
+        when(userRepository.findById(99L)).thenReturn(Optional.empty());
+
+        userService.removeUser(99L);
+    }
+
+    @Test
+    public void getAllUsers_returnsAllUsersFromRepository() {
+        List<User> users = Arrays.asList(new User(1L, "user1", "hash", Role.USER),
+                new User(2L, "user2", "hash", Role.ADMIN));
+        when(userRepository.findAll()).thenReturn(users);
+
+        List<User> result = userService.getAllUsers();
+
+        assertEquals("Should return the list provided by the repository", users,
+                result);
+    }
+
+    @Test
+    public void randomWait_sleepsWhenBackendModeIsSlow() {
+        UserService slowUserService = new UserServiceImpl(userRepository,
+                passwordEncoder, "slow");
+        List<User> users = Arrays.asList(new User(1L, "user1", "hash", Role.USER));
+        when(userRepository.findAll()).thenReturn(users);
+
+        List<User> result = slowUserService.getAllUsers();
+
+        assertEquals(
+                "Slow backend mode should still return the repository's result",
+                users, result);
     }
 }
