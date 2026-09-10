@@ -1,14 +1,13 @@
 package com.demo.application.ui.view;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.demo.application.data.User;
 import com.demo.application.data.User.Role;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Test;
 
 public class LoginChangeEventDiffblueTest {
   /**
@@ -17,7 +16,6 @@ public class LoginChangeEventDiffblueTest {
    * <p>Method under test: {@link LoginChangeEvent#LoginChangeEvent(boolean, String, Role)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void LoginChangeEvent.<init>(boolean, String, Role)"})
   public void testNewLoginChangeEvent() {
@@ -43,7 +41,6 @@ public class LoginChangeEventDiffblueTest {
    * </ul>
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({
     "Role LoginChangeEvent.getRole()",

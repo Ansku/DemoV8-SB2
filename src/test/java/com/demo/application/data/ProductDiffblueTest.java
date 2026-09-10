@@ -1,16 +1,16 @@
 package com.demo.application.data;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
 import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class ProductDiffblueTest {
   /**
@@ -19,7 +19,6 @@ public class ProductDiffblueTest {
    * <p>Method under test: {@link Product#Product()}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void Product.<init>()"})
   public void testNewProduct() {
@@ -42,7 +41,6 @@ public class ProductDiffblueTest {
    * <p>Method under test: {@link Product#Product(Product)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void Product.<init>(Product)"})
   public void testNewProduct2() {
@@ -82,7 +80,6 @@ public class ProductDiffblueTest {
    * </ul>
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({
     "Availability Product.getAvailability()",

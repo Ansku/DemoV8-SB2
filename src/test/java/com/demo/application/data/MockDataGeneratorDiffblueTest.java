@@ -1,14 +1,14 @@
 package com.demo.application.data;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import com.demo.application.data.User.Role;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
 import java.util.ArrayList;
 import java.util.List;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class MockDataGeneratorDiffblueTest {
   /**
@@ -17,7 +17,6 @@ public class MockDataGeneratorDiffblueTest {
    * <p>Method under test: {@link MockDataGenerator#createCategories()}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"List MockDataGenerator.createCategories()"})
   public void testCreateCategories() {
@@ -71,7 +70,6 @@ public class MockDataGeneratorDiffblueTest {
    * <p>Method under test: {@link MockDataGenerator#createProducts(List)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"List MockDataGenerator.createProducts(List)"})
   public void testCreateProducts_givenCategoryIdIsOne_thenReturnSizeIsOneHundred() {
@@ -102,7 +100,6 @@ public class MockDataGeneratorDiffblueTest {
    * <p>Method under test: {@link MockDataGenerator#createProducts(List)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"List MockDataGenerator.createProducts(List)"})
   public void testCreateProducts_givenCategoryIdIsTwo_thenReturnSizeIsOneHundred() {
@@ -134,7 +131,6 @@ public class MockDataGeneratorDiffblueTest {
    * <p>Method under test: {@link MockDataGenerator#createMessage()}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"java.lang.String MockDataGenerator.createMessage()"})
   public void testCreateMessage() {
@@ -148,7 +144,6 @@ public class MockDataGeneratorDiffblueTest {
    * <p>Method under test: {@link MockDataGenerator#createUsers()}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"List MockDataGenerator.createUsers()"})
   public void testCreateUsers() {

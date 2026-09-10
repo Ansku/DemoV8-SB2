@@ -1,10 +1,10 @@
 package com.demo.application.service.impl;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
@@ -20,28 +20,27 @@ import com.diffblue.cover.annotations.MethodsUnderTest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.LdapShaPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @ContextConfiguration(classes = {UserServiceImpl.class, String.class})
 @EnableConfigurationProperties
 @PropertySource("classpath:application-test.properties")
-@RunWith(SpringJUnit4ClassRunner.class)
+@ExtendWith(SpringExtension.class)
 public class UserServiceImplDiffblueTest {
-  @MockBean private PasswordEncoder passwordEncoder;
+  @MockitoBean private PasswordEncoder passwordEncoder;
 
-  @MockBean private UserRepository userRepository;
+  @MockitoBean private UserRepository userRepository;
 
   @Autowired private UserServiceImpl userServiceImpl;
 
@@ -51,7 +50,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#updateUser(User)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"User UserServiceImpl.updateUser(User)"})
   public void testUpdateUser() {
@@ -104,7 +102,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#updateUser(User)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"User UserServiceImpl.updateUser(User)"})
   public void testUpdateUser_givenUserIdIsOne_thenReturnUser() {
@@ -152,7 +149,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#updateUser(User)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"User UserServiceImpl.updateUser(User)"})
   public void testUpdateUser_givenUserIdIsTwo_thenThrowIllegalArgumentException() {
@@ -188,7 +184,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#updateUser(User)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"User UserServiceImpl.updateUser(User)"})
   public void testUpdateUser_givenUserRepositoryFindByUsernameThrowIllegalArgumentException() {
@@ -214,7 +209,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#findByUsername(String)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Optional UserServiceImpl.findByUsername(String)"})
   public void testFindByUsername() {
@@ -253,7 +247,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#findByUsername(String)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Optional UserServiceImpl.findByUsername(String)"})
   public void testFindByUsername_givenUserIdIsOne_whenJanedoe_thenReturnPresent() {
@@ -285,7 +278,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#findByUsername(String)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Optional UserServiceImpl.findByUsername(String)"})
   public void testFindByUsername_thenThrowIllegalArgumentException() {
@@ -304,7 +296,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#getUserById(Long)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"User UserServiceImpl.getUserById(Long)"})
   public void testGetUserById() {
@@ -342,7 +333,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#getUserById(Long)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"User UserServiceImpl.getUserById(Long)"})
   public void testGetUserById_givenUserIdIsOne_thenReturnUser() {
@@ -374,7 +364,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#getUserById(Long)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"User UserServiceImpl.getUserById(Long)"})
   public void testGetUserById_thenThrowIllegalArgumentException() {
@@ -392,7 +381,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#removeUser(Long)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void UserServiceImpl.removeUser(Long)"})
   public void testRemoveUser() {
@@ -432,7 +420,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#removeUser(Long)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void UserServiceImpl.removeUser(Long)"})
   public void testRemoveUser_givenUserIdIsOne_whenOne_thenCallsDelete() {
@@ -466,7 +453,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#removeUser(Long)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void UserServiceImpl.removeUser(Long)"})
   public void testRemoveUser_givenUserRepositoryDeleteThrowIllegalArgumentException() {
@@ -497,7 +483,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#removeUser(Long)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void UserServiceImpl.removeUser(Long)"})
   public void testRemoveUser_givenUserRepositoryFindByIdReturnEmpty() {
@@ -521,7 +506,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#removeUser(Long)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void UserServiceImpl.removeUser(Long)"})
   public void testRemoveUser_givenUserRepositoryFindByIdThrowIllegalArgumentException() {
@@ -539,7 +523,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#getAllUsers()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"List UserServiceImpl.getAllUsers()"})
   public void testGetAllUsers() {
@@ -570,7 +553,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#getAllUsers()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"List UserServiceImpl.getAllUsers()"})
   public void testGetAllUsers_givenUserRepositoryFindAllReturnArrayList_thenReturnEmpty() {
@@ -595,7 +577,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#getAllUsers()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"List UserServiceImpl.getAllUsers()"})
   public void testGetAllUsers_thenThrowIllegalArgumentException() {
@@ -613,7 +594,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#encodePassword(String)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"String UserServiceImpl.encodePassword(String)"})
   public void testEncodePassword() {
@@ -633,7 +613,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#verifyPassword(String, User)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"boolean UserServiceImpl.verifyPassword(String, User)"})
   public void testVerifyPassword_givenEmptyString_whenUserPasswdIsEmptyString_thenReturnFalse() {
@@ -661,7 +640,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#verifyPassword(String, User)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"boolean UserServiceImpl.verifyPassword(String, User)"})
   public void testVerifyPassword_givenIloveyou_whenUserPasswdIsIloveyou_thenReturnFalse() {
@@ -689,7 +667,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#verifyPassword(String, User)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"boolean UserServiceImpl.verifyPassword(String, User)"})
   public void testVerifyPassword_givenNull_whenUserPasswdIsNull_thenReturnFalse() {
@@ -715,7 +692,6 @@ public class UserServiceImplDiffblueTest {
    * <p>Method under test: {@link UserServiceImpl#verifyPassword(String, User)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"boolean UserServiceImpl.verifyPassword(String, User)"})
   public void testVerifyPassword_thenReturnTrue() {

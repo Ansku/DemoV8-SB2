@@ -1,10 +1,10 @@
 package com.demo.application.service.impl;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.doNothing;
@@ -32,26 +32,26 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @ContextConfiguration(classes = {ProductDataServiceImpl.class})
-@RunWith(SpringJUnit4ClassRunner.class)
+@ExtendWith(SpringExtension.class)
 public class ProductDataServiceImplDiffblueTest {
-  @MockBean private CategoryRepository categoryRepository;
+  @MockitoBean private CategoryRepository categoryRepository;
 
-  @MockBean private DraftRepository draftRepository;
+  @MockitoBean private DraftRepository draftRepository;
 
   @Autowired private ProductDataServiceImpl productDataServiceImpl;
 
-  @MockBean private ProductRepository productRepository;
+  @MockitoBean private ProductRepository productRepository;
 
-  @MockBean private UserRepository userRepository;
+  @MockitoBean private UserRepository userRepository;
 
   /**
    * Test {@link ProductDataServiceImpl#getAllProducts()}.
@@ -65,7 +65,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#getAllProducts()}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Collection ProductDataServiceImpl.getAllProducts()"})
   public void testGetAllProducts_givenProductRepositoryFindAllReturnArrayList_thenReturnList() {
@@ -93,7 +92,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#getAllProducts()}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Collection ProductDataServiceImpl.getAllProducts()"})
   public void testGetAllProducts_thenThrowIllegalArgumentException() {
@@ -115,7 +113,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#getAllCategories()}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Collection ProductDataServiceImpl.getAllCategories()"})
   public void testGetAllCategories_thenReturnList() {
@@ -143,7 +140,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#getAllCategories()}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Collection ProductDataServiceImpl.getAllCategories()"})
   public void testGetAllCategories_thenThrowIllegalArgumentException() {
@@ -167,7 +163,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#updateProduct(Product)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Product ProductDataServiceImpl.updateProduct(Product)"})
   public void testUpdateProduct_givenNull_whenProductIdIsNull_thenReturnProduct() {
@@ -209,7 +204,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#updateProduct(Product)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Product ProductDataServiceImpl.updateProduct(Product)"})
   public void testUpdateProduct_givenProductRepositoryFindByIdReturnEmpty() {
@@ -243,7 +237,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#updateProduct(Product)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Product ProductDataServiceImpl.updateProduct(Product)"})
   public void testUpdateProduct_givenProductRepositoryFindByIdThrowIllegalArgumentException() {
@@ -276,7 +269,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#updateProduct(Product)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Product ProductDataServiceImpl.updateProduct(Product)"})
   public void testUpdateProduct_givenProductRepositorySaveThrowIllegalArgumentException() {
@@ -320,7 +312,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#updateProduct(Product)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Product ProductDataServiceImpl.updateProduct(Product)"})
   public void testUpdateProduct_givenProductRepositorySaveThrowIllegalArgumentException2() {
@@ -352,7 +343,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#updateProduct(Product)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Product ProductDataServiceImpl.updateProduct(Product)"})
   public void testUpdateProduct_thenReturnProduct() {
@@ -407,7 +397,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#getProductById(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Product ProductDataServiceImpl.getProductById(Long)"})
   public void testGetProductById_givenProductAvailabilityIsComing_thenReturnProduct() {
@@ -441,7 +430,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#getProductById(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Product ProductDataServiceImpl.getProductById(Long)"})
   public void testGetProductById_thenThrowIllegalArgumentException() {
@@ -465,7 +453,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#deleteProduct(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductDataServiceImpl.deleteProduct(Long)"})
   public void testDeleteProduct_givenProductAvailabilityIsComing_whenOne_thenCallsDelete() {
@@ -501,7 +488,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#deleteProduct(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductDataServiceImpl.deleteProduct(Long)"})
   public void testDeleteProduct_givenProductRepositoryDeleteThrowIllegalArgumentException() {
@@ -534,7 +520,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#deleteProduct(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductDataServiceImpl.deleteProduct(Long)"})
   public void testDeleteProduct_givenProductRepositoryFindByIdReturnEmpty() {
@@ -558,7 +543,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#deleteProduct(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductDataServiceImpl.deleteProduct(Long)"})
   public void testDeleteProduct_givenProductRepositoryFindByIdThrowIllegalArgumentException() {
@@ -581,7 +565,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#updateCategory(Category)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Category ProductDataServiceImpl.updateCategory(Category)"})
   public void testUpdateCategory_givenCategoryCanTBeNull_whenCategoryNameIsCategoryCanTBeNull() {
@@ -635,7 +618,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#updateCategory(Category)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Category ProductDataServiceImpl.updateCategory(Category)"})
   public void testUpdateCategory_givenCategoryIdIsTwo_whenCategoryIdIsOne_thenReturnCategory() {
@@ -693,7 +675,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#updateCategory(Category)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Category ProductDataServiceImpl.updateCategory(Category)"})
   public void testUpdateCategory_givenCategoryNameCanTBeNull() {
@@ -735,7 +716,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#updateCategory(Category)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Category ProductDataServiceImpl.updateCategory(Category)"})
   public void testUpdateCategory_givenCategoryNameIsCategoryCanTBeNull_thenReturnCategory() {
@@ -788,7 +768,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#updateCategory(Category)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Category ProductDataServiceImpl.updateCategory(Category)"})
   public void testUpdateCategory_givenCategoryRepositoryFindAllThrowIllegalArgumentException() {
@@ -817,7 +796,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#updateCategory(Category)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Category ProductDataServiceImpl.updateCategory(Category)"})
   public void testUpdateCategory_givenCategoryRepositoryFindByIdReturnEmpty() {
@@ -849,7 +827,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#updateCategory(Category)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Category ProductDataServiceImpl.updateCategory(Category)"})
   public void testUpdateCategory_givenCategoryRepositorySaveThrowIllegalArgumentException() {
@@ -888,7 +865,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#updateCategory(Category)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Category ProductDataServiceImpl.updateCategory(Category)"})
   public void testUpdateCategory_givenCategoryRepositorySaveThrowIllegalArgumentException2() {
@@ -921,7 +897,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#updateCategory(Category)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Category ProductDataServiceImpl.updateCategory(Category)"})
   public void testUpdateCategory_givenNull_whenCategoryIdIsNull_thenReturnCategory() {
@@ -957,7 +932,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#updateCategory(Category)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Category ProductDataServiceImpl.updateCategory(Category)"})
   public void testUpdateCategory_thenReturnCategory() {
@@ -997,7 +971,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#deleteCategory(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductDataServiceImpl.deleteCategory(Long)"})
   public void testDeleteCategory() {
@@ -1085,7 +1058,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#deleteCategory(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductDataServiceImpl.deleteCategory(Long)"})
   public void testDeleteCategory_givenCategoryIdIsNull() {
@@ -1146,7 +1118,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#deleteCategory(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductDataServiceImpl.deleteCategory(Long)"})
   public void testDeleteCategory_givenCategoryIdIsThree() {
@@ -1222,7 +1193,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#deleteCategory(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductDataServiceImpl.deleteCategory(Long)"})
   public void testDeleteCategory_givenCategoryRepositoryDeleteDoesNothing_thenCallsDelete() {
@@ -1259,7 +1229,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#deleteCategory(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductDataServiceImpl.deleteCategory(Long)"})
   public void testDeleteCategory_givenCategoryRepositoryDeleteThrowIllegalArgumentException() {
@@ -1297,7 +1266,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#deleteCategory(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductDataServiceImpl.deleteCategory(Long)"})
   public void testDeleteCategory_givenCategoryRepositoryFindByIdReturnEmpty_thenCallsFindById() {
@@ -1323,7 +1291,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#deleteCategory(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductDataServiceImpl.deleteCategory(Long)"})
   public void testDeleteCategory_givenCategoryRepositoryFindByIdThrowIllegalArgumentException() {
@@ -1347,7 +1314,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#deleteCategory(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductDataServiceImpl.deleteCategory(Long)"})
   public void testDeleteCategory_givenDraftRepositoryFindAllThrowIllegalArgumentException() {
@@ -1380,7 +1346,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#deleteCategory(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductDataServiceImpl.deleteCategory(Long)"})
   public void testDeleteCategory_givenProductRepositoryFindAllThrowIllegalArgumentException() {
@@ -1411,7 +1376,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#deleteCategory(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductDataServiceImpl.deleteCategory(Long)"})
   public void testDeleteCategory_givenProductRepositorySaveThrowIllegalArgumentException() {
@@ -1464,7 +1428,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#deleteCategory(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductDataServiceImpl.deleteCategory(Long)"})
   public void testDeleteCategory_givenUserIdIsOne_whenOne_thenCallsDelete() {
@@ -1522,7 +1485,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#deleteCategory(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductDataServiceImpl.deleteCategory(Long)"})
   public void testDeleteCategory_givenUserIdIsTwo_whenOne_thenCallsDelete() {
@@ -1596,7 +1558,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#deleteCategory(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductDataServiceImpl.deleteCategory(Long)"})
   public void testDeleteCategory_thenProductDataServiceImplAllProductsFirstCategoriesEmpty() {
@@ -1647,7 +1608,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#deleteCategory(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductDataServiceImpl.deleteCategory(Long)"})
   public void testDeleteCategory_thenProductDataServiceImplAllProductsFirstCategoriesEmpty2() {
@@ -1717,7 +1677,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#deleteCategory(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductDataServiceImpl.deleteCategory(Long)"})
   public void testDeleteCategory_thenProductDataServiceImplAllProductsFirstCategoriesSizeIsOne() {
@@ -1795,7 +1754,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#deleteCategory(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductDataServiceImpl.deleteCategory(Long)"})
   public void testDeleteCategory_thenProductDataServiceImplAllProductsFirstCategoriesSizeIsOne2() {
@@ -1856,7 +1814,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#deleteCategory(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductDataServiceImpl.deleteCategory(Long)"})
   public void testDeleteCategory_thenProductDataServiceImplAllProductsSizeIsTwo() {
@@ -1918,7 +1875,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#findCategoriesByIds(Set)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Set ProductDataServiceImpl.findCategoriesByIds(Set)"})
   public void testFindCategoriesByIds_givenCategoryIdIsOne_thenReturnSizeIsOne() {
@@ -1953,7 +1909,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#findCategoriesByIds(Set)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Set ProductDataServiceImpl.findCategoriesByIds(Set)"})
   public void testFindCategoriesByIds_givenCategoryRepository_whenHashSet_thenReturnEmpty() {
@@ -1973,7 +1928,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#findCategoriesByIds(Set)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Set ProductDataServiceImpl.findCategoriesByIds(Set)"})
   public void testFindCategoriesByIds_givenFour_whenHashSetAddFour_thenReturnSizeIsOne() {
@@ -2007,7 +1961,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#findCategoriesByIds(Set)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Set ProductDataServiceImpl.findCategoriesByIds(Set)"})
   public void testFindCategoriesByIds_thenThrowIllegalArgumentException() {
@@ -2036,7 +1989,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#getCategoryByName(String)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Category ProductDataServiceImpl.getCategoryByName(String)"})
   public void testGetCategoryByName_givenCategoryIdIsOne_whenName_thenReturnNull() {
@@ -2070,7 +2022,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#getCategoryByName(String)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Category ProductDataServiceImpl.getCategoryByName(String)"})
   public void testGetCategoryByName_givenCategoryIdIsTwo_whenName_thenReturnNull() {
@@ -2108,7 +2059,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#getCategoryByName(String)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Category ProductDataServiceImpl.getCategoryByName(String)"})
   public void testGetCategoryByName_thenReturnNull() {
@@ -2133,7 +2083,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#getCategoryByName(String)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Category ProductDataServiceImpl.getCategoryByName(String)"})
   public void testGetCategoryByName_thenThrowIllegalArgumentException() {
@@ -2157,7 +2106,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#getCategoryByName(String)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Category ProductDataServiceImpl.getCategoryByName(String)"})
   public void testGetCategoryByName_whenCategoryNameCanTBeNull_thenReturnCategory() {
@@ -2192,7 +2140,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#saveDraft(User, Product)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Draft ProductDataServiceImpl.saveDraft(User, Product)"})
   public void testSaveDraft_givenDraftRepositoryFindByUserReturnArrayList_thenReturnNull() {
@@ -2234,7 +2181,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#saveDraft(User, Product)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Draft ProductDataServiceImpl.saveDraft(User, Product)"})
   public void testSaveDraft_givenDraftRepositoryFindByUserThrowIllegalArgumentException() {
@@ -2272,7 +2218,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#saveDraft(User, Product)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Draft ProductDataServiceImpl.saveDraft(User, Product)"})
   public void testSaveDraft_givenDraftRepositorySaveThrowIllegalArgumentException() {
@@ -2312,7 +2257,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#saveDraft(User, Product)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Draft ProductDataServiceImpl.saveDraft(User, Product)"})
   public void testSaveDraft_givenNull_whenProductProductNameIsNull() {
@@ -2371,7 +2315,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#saveDraft(User, Product)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Draft ProductDataServiceImpl.saveDraft(User, Product)"})
   public void testSaveDraft_givenProductName_thenProductProductNameIsProductName() {
@@ -2431,7 +2374,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#saveDraft(User, Product)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Draft ProductDataServiceImpl.saveDraft(User, Product)"})
   public void testSaveDraft_givenUserIdIsOne_whenProduct_thenProductProductNameIsDraftProduct() {
@@ -2490,7 +2432,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#findDraft(User)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Product ProductDataServiceImpl.findDraft(User)"})
   public void testFindDraft_givenDraftRepositoryDeleteThrowIllegalArgumentException() {
@@ -2560,7 +2501,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#findDraft(User)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Product ProductDataServiceImpl.findDraft(User)"})
   public void testFindDraft_givenDraftRepositoryFindByUserReturnArrayList_thenReturnNull() {
@@ -2593,7 +2533,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#findDraft(User)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Product ProductDataServiceImpl.findDraft(User)"})
   public void testFindDraft_givenDraftRepositoryFindByUserThrowIllegalArgumentException() {
@@ -2623,7 +2562,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#findDraft(User)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Product ProductDataServiceImpl.findDraft(User)"})
   public void testFindDraft_givenUserIdIsOne_thenReturnProductNameIsUserCanTBeNull() {
@@ -2680,7 +2618,6 @@ public class ProductDataServiceImplDiffblueTest {
    * <p>Method under test: {@link ProductDataServiceImpl#findDraft(User)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Product ProductDataServiceImpl.findDraft(User)"})
   public void testFindDraft_thenReturnProductNameIsDraftFindForUserUserId() {

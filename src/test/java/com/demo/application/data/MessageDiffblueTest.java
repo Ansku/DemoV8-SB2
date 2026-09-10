@@ -1,15 +1,14 @@
 package com.demo.application.data;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Test;
 
 public class MessageDiffblueTest {
   /**
@@ -18,7 +17,6 @@ public class MessageDiffblueTest {
    * <p>Method under test: {@link Message#Message()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void Message.<init>()"})
   public void testNewMessage() {
@@ -37,7 +35,6 @@ public class MessageDiffblueTest {
    * <p>Method under test: {@link Message#Message(String, LocalDateTime)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void Message.<init>(String, LocalDateTime)"})
   public void testNewMessage2() {
@@ -67,7 +64,6 @@ public class MessageDiffblueTest {
    * </ul>
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({
     "LocalDateTime Message.getDateStamp()",

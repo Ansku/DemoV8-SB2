@@ -1,13 +1,12 @@
 package com.demo.application.security;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Test;
 
 public class UserIdentityDiffblueTest {
   /**
@@ -16,7 +15,6 @@ public class UserIdentityDiffblueTest {
    * <p>Method under test: {@link UserIdentity#guest()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"UserIdentity UserIdentity.guest()"})
   public void testGuest() {
@@ -35,7 +33,6 @@ public class UserIdentityDiffblueTest {
    * <p>Method under test: {@link UserIdentity#authenticated(String, String)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"UserIdentity UserIdentity.authenticated(String, String)"})
   public void testAuthenticated() {
@@ -60,7 +57,6 @@ public class UserIdentityDiffblueTest {
    * </ul>
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({
     "String UserIdentity.getDisplayName()",

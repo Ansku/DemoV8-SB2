@@ -1,11 +1,11 @@
 package com.demo.application.data;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class CategoryDiffblueTest {
   /**
@@ -20,7 +20,6 @@ public class CategoryDiffblueTest {
    * </ul>
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({
     "void Category.<init>()",
@@ -44,7 +43,6 @@ public class CategoryDiffblueTest {
    * <p>Method under test: {@link Category#Category(Category)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void Category.<init>(Category)"})
   public void testNewCategory() {
@@ -72,7 +70,6 @@ public class CategoryDiffblueTest {
    * <p>Method under test: {@link Category#toString()}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"String Category.toString()"})
   public void testToString_givenCategoryIdIsOne_thenReturnFoo() {
@@ -97,7 +94,6 @@ public class CategoryDiffblueTest {
    * <p>Method under test: {@link Category#toString()}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"String Category.toString()"})
   public void testToString_givenCategory_thenReturnEmptyString() {

@@ -1,6 +1,6 @@
 package com.demo.application.logging;
 
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
@@ -10,12 +10,11 @@ import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
 import java.io.IOException;
-import javax.servlet.FilterChain;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -33,7 +32,6 @@ public class UserIdMdcFilterDiffblueTest {
    * FilterChain)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void UserIdMdcFilter.doFilter(ServletRequest, ServletResponse, FilterChain)"})
   public void testDoFilter_givenIOException_thenThrowIOException()
@@ -65,7 +63,6 @@ public class UserIdMdcFilterDiffblueTest {
    * FilterChain)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void UserIdMdcFilter.doFilter(ServletRequest, ServletResponse, FilterChain)"})
   public void testDoFilter_givenRuntimeException_thenThrowRuntimeException()
@@ -97,7 +94,6 @@ public class UserIdMdcFilterDiffblueTest {
    * FilterChain)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void UserIdMdcFilter.doFilter(ServletRequest, ServletResponse, FilterChain)"})
   public void testDoFilter_whenFilterChainDoFilterDoesNothing()

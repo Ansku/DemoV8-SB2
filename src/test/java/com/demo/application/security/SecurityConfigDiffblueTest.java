@@ -1,11 +1,10 @@
 package com.demo.application.security;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 public class SecurityConfigDiffblueTest {
@@ -19,7 +18,6 @@ public class SecurityConfigDiffblueTest {
    * <p>Method under test: {@link SecurityConfig#passwordEncoder()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({
     "org.springframework.security.crypto.password.PasswordEncoder SecurityConfig.passwordEncoder()"

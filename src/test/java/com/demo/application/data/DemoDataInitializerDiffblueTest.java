@@ -12,29 +12,29 @@ import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @ContextConfiguration(classes = {DemoDataInitializer.class})
-@RunWith(SpringJUnit4ClassRunner.class)
+@ExtendWith(SpringExtension.class)
 public class DemoDataInitializerDiffblueTest {
-  @MockBean private CategoryRepository categoryRepository;
+  @MockitoBean private CategoryRepository categoryRepository;
 
   @Autowired private DemoDataInitializer demoDataInitializer;
 
-  @MockBean private MessageRepository messageRepository;
+  @MockitoBean private MessageRepository messageRepository;
 
-  @MockBean private PasswordEncoder passwordEncoder;
+  @MockitoBean private PasswordEncoder passwordEncoder;
 
-  @MockBean private ProductRepository productRepository;
+  @MockitoBean private ProductRepository productRepository;
 
-  @MockBean private UserRepository userRepository;
+  @MockitoBean private UserRepository userRepository;
 
   /**
    * Test {@link DemoDataInitializer#initProductsAndCategoriesTransactional()}.
@@ -42,7 +42,6 @@ public class DemoDataInitializerDiffblueTest {
    * <p>Method under test: {@link DemoDataInitializer#initProductsAndCategoriesTransactional()}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void DemoDataInitializer.initProductsAndCategoriesTransactional()"})
   public void testInitProductsAndCategoriesTransactional() {
@@ -62,7 +61,6 @@ public class DemoDataInitializerDiffblueTest {
    * <p>Method under test: {@link DemoDataInitializer#initProductsAndCategoriesTransactional()}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void DemoDataInitializer.initProductsAndCategoriesTransactional()"})
   public void testInitProductsAndCategoriesTransactional2() {
@@ -89,7 +87,6 @@ public class DemoDataInitializerDiffblueTest {
    * <p>Method under test: {@link DemoDataInitializer#initProductsAndCategoriesTransactional()}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void DemoDataInitializer.initProductsAndCategoriesTransactional()"})
   public void testInitProductsAndCategoriesTransactional_givenMessageIdIsOne_thenCallsSaveAll() {
@@ -128,7 +125,6 @@ public class DemoDataInitializerDiffblueTest {
    * <p>Method under test: {@link DemoDataInitializer#initUsersTransactional()}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void DemoDataInitializer.initUsersTransactional()"})
   public void testInitUsersTransactional_givenUserRepositoryCountReturnThree() {
@@ -152,7 +148,6 @@ public class DemoDataInitializerDiffblueTest {
    * <p>Method under test: {@link DemoDataInitializer#initUsersTransactional()}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void DemoDataInitializer.initUsersTransactional()"})
   public void testInitUsersTransactional_thenCallsSaveAll() {

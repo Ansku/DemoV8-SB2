@@ -1,12 +1,12 @@
 package com.demo.application.data;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class AbstractEntityDiffblueTest {
   /**
@@ -15,7 +15,6 @@ public class AbstractEntityDiffblueTest {
    * <p>Method under test: {@link AbstractEntity#getId()}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Long AbstractEntity.getId()"})
   public void testGetId() {
@@ -29,7 +28,6 @@ public class AbstractEntityDiffblueTest {
    * <p>Method under test: {@link AbstractEntity#setId(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void AbstractEntity.setId(Long)"})
   public void testSetId() {
@@ -49,7 +47,6 @@ public class AbstractEntityDiffblueTest {
    * <p>Method under test: {@link AbstractEntity#getVersion()}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Long AbstractEntity.getVersion()"})
   public void testGetVersion() {
@@ -63,7 +60,6 @@ public class AbstractEntityDiffblueTest {
    * <p>Method under test: {@link AbstractEntity#setVersion(Long)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void AbstractEntity.setVersion(Long)"})
   public void testSetVersion() {
@@ -93,7 +89,6 @@ public class AbstractEntityDiffblueTest {
    * </ul>
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"boolean AbstractEntity.equals(Object)", "int AbstractEntity.hashCode()"})
   public void testEqualsAndHashCode_whenOtherIsEqual_thenReturnEqual() {
@@ -131,7 +126,6 @@ public class AbstractEntityDiffblueTest {
    * </ul>
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"boolean AbstractEntity.equals(Object)", "int AbstractEntity.hashCode()"})
   public void testEqualsAndHashCode_whenOtherIsSame_thenReturnEqual() {
@@ -155,7 +149,6 @@ public class AbstractEntityDiffblueTest {
    * <p>Method under test: {@link AbstractEntity#equals(Object)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"boolean AbstractEntity.equals(Object)", "int AbstractEntity.hashCode()"})
   public void testEquals_whenOtherIsDifferent_thenReturnNotEqual() {
@@ -177,7 +170,6 @@ public class AbstractEntityDiffblueTest {
    * <p>Method under test: {@link AbstractEntity#equals(Object)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"boolean AbstractEntity.equals(Object)", "int AbstractEntity.hashCode()"})
   public void testEquals_whenOtherIsDifferent_thenReturnNotEqual2() {
@@ -203,7 +195,6 @@ public class AbstractEntityDiffblueTest {
    * <p>Method under test: {@link AbstractEntity#equals(Object)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"boolean AbstractEntity.equals(Object)", "int AbstractEntity.hashCode()"})
   public void testEquals_whenOtherIsNull_thenReturnNotEqual() {
@@ -222,7 +213,6 @@ public class AbstractEntityDiffblueTest {
    * <p>Method under test: {@link AbstractEntity#equals(Object)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"boolean AbstractEntity.equals(Object)", "int AbstractEntity.hashCode()"})
   public void testEquals_whenOtherIsWrongType_thenReturnNotEqual() {

@@ -1,6 +1,6 @@
 package com.demo.application;
 
-import static org.junit.Assert.assertSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.mock;
 import com.demo.application.data.DemoDataInitializer;
 import com.demo.application.repository.CategoryRepository;
@@ -10,8 +10,7 @@ import com.demo.application.repository.UserRepository;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 
@@ -27,7 +26,6 @@ public class ApplicationDiffblueTest {
    * <p>Method under test: {@link Application#configure(SpringApplicationBuilder)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"SpringApplicationBuilder Application.configure(SpringApplicationBuilder)"})
   public void testConfigure_thenReturnSpringApplicationBuilderWithSourcesIsObject() {

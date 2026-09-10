@@ -1,8 +1,8 @@
 package com.demo.application.service.impl;
 
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -17,19 +17,18 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @ContextConfiguration(classes = {MessageServiceImpl.class})
-@RunWith(SpringJUnit4ClassRunner.class)
+@ExtendWith(SpringExtension.class)
 public class MessageServiceImplDiffblueTest {
-  @MockBean private MessageRepository messageRepository;
+  @MockitoBean private MessageRepository messageRepository;
 
   @Autowired private MessageServiceImpl messageServiceImpl;
 
@@ -39,7 +38,6 @@ public class MessageServiceImplDiffblueTest {
    * <p>Method under test: {@link MessageServiceImpl#updateMessage(Message)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Message MessageServiceImpl.updateMessage(Message)"})
   public void testUpdateMessageWithMessage() {
@@ -63,7 +61,6 @@ public class MessageServiceImplDiffblueTest {
    * <p>Method under test: {@link MessageServiceImpl#updateMessage(Message)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Message MessageServiceImpl.updateMessage(Message)"})
   public void testUpdateMessageWithMessage2() {
@@ -95,7 +92,6 @@ public class MessageServiceImplDiffblueTest {
    * <p>Method under test: {@link MessageServiceImpl#updateMessage(Message)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Message MessageServiceImpl.updateMessage(Message)"})
   public void testUpdateMessageWithMessage3() {
@@ -124,7 +120,6 @@ public class MessageServiceImplDiffblueTest {
    * <p>Method under test: {@link MessageServiceImpl#updateMessage(Message)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Message MessageServiceImpl.updateMessage(Message)"})
   public void testUpdateMessageWithMessage_givenMessageServiceImplWithMessageRepository() {
@@ -154,7 +149,6 @@ public class MessageServiceImplDiffblueTest {
    * <p>Method under test: {@link MessageServiceImpl#updateMessage(Message)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Message MessageServiceImpl.updateMessage(Message)"})
   public void testUpdateMessageWithMessage_thenReturnMessage() {
@@ -199,7 +193,6 @@ public class MessageServiceImplDiffblueTest {
    * <p>Method under test: {@link MessageServiceImpl#updateMessage(Message)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Message MessageServiceImpl.updateMessage(Message)"})
   public void testUpdateMessageWithMessage_thenThrowIllegalArgumentException() {
@@ -229,7 +222,6 @@ public class MessageServiceImplDiffblueTest {
    * <p>Method under test: {@link MessageServiceImpl#updateMessage(Message)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Message MessageServiceImpl.updateMessage(Message)"})
   public void testUpdateMessageWithMessage_whenMessageIdIsNull_thenReturnMessage() {
@@ -265,7 +257,6 @@ public class MessageServiceImplDiffblueTest {
    * <p>Method under test: {@link MessageServiceImpl#updateMessage(String)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Message MessageServiceImpl.updateMessage(String)"})
   public void testUpdateMessageWithString_thenReturnMessage() {
@@ -296,7 +287,6 @@ public class MessageServiceImplDiffblueTest {
    * <p>Method under test: {@link MessageServiceImpl#updateMessage(String)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Message MessageServiceImpl.updateMessage(String)"})
   public void testUpdateMessageWithString_thenThrowIllegalStateException() {
@@ -320,7 +310,6 @@ public class MessageServiceImplDiffblueTest {
    * <p>Method under test: {@link MessageServiceImpl#getLastMessage()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Message MessageServiceImpl.getLastMessage()"})
   public void testGetLastMessage_thenReturnMessage() {
@@ -350,7 +339,6 @@ public class MessageServiceImplDiffblueTest {
    * <p>Method under test: {@link MessageServiceImpl#getLastMessage()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Message MessageServiceImpl.getLastMessage()"})
   public void testGetLastMessage_thenThrowIllegalStateException() {
@@ -375,7 +363,6 @@ public class MessageServiceImplDiffblueTest {
    * <p>Method under test: {@link MessageServiceImpl#getMessages()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Collection MessageServiceImpl.getMessages()"})
   public void testGetMessages_givenMessageRepositoryFindAllReturnArrayList_thenReturnList() {
@@ -403,7 +390,6 @@ public class MessageServiceImplDiffblueTest {
    * <p>Method under test: {@link MessageServiceImpl#getMessages()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Collection MessageServiceImpl.getMessages()"})
   public void testGetMessages_thenThrowIllegalStateException() {

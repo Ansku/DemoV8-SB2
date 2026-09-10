@@ -1,13 +1,12 @@
 package com.demo.application.util;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
 import org.jsoup.safety.Safelist;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Test;
 
 public class SanitizationUtilDiffblueTest {
   /**
@@ -22,7 +21,6 @@ public class SanitizationUtilDiffblueTest {
    * <p>Method under test: {@link SanitizationUtil#sanitizeHtml(String, Safelist)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"String SanitizationUtil.sanitizeHtml(String, Safelist)"})
   public void testSanitizeHtmlWithInputSafelist_whenInput_thenReturnInput() {
@@ -42,7 +40,6 @@ public class SanitizationUtilDiffblueTest {
    * <p>Method under test: {@link SanitizationUtil#sanitizeHtml(String, Safelist)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"String SanitizationUtil.sanitizeHtml(String, Safelist)"})
   public void testSanitizeHtmlWithInputSafelist_whenNull_thenReturnNull() {
@@ -61,7 +58,6 @@ public class SanitizationUtilDiffblueTest {
    * <p>Method under test: {@link SanitizationUtil#sanitizeHtml(String)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"String SanitizationUtil.sanitizeHtml(String)"})
   public void testSanitizeHtmlWithInput_whenInput_thenReturnInput() {
@@ -80,7 +76,6 @@ public class SanitizationUtilDiffblueTest {
    * <p>Method under test: {@link SanitizationUtil#sanitizeHtml(String)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"String SanitizationUtil.sanitizeHtml(String)"})
   public void testSanitizeHtmlWithInput_whenNull_thenReturnNull() {

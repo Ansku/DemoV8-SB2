@@ -1,13 +1,12 @@
 package com.demo.application.data;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import com.demo.application.data.User.Role;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Test;
 
 public class UserDiffblueTest {
   /**
@@ -26,7 +25,6 @@ public class UserDiffblueTest {
    * </ul>
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({
     "void User.<init>()",
@@ -60,7 +58,6 @@ public class UserDiffblueTest {
    * <p>Method under test: {@link User#User(User)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void User.<init>(User)"})
   public void testNewUser() {
@@ -85,7 +82,6 @@ public class UserDiffblueTest {
    * <p>Method under test: {@link User#User(Long, String, String, Role)}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void User.<init>(Long, String, String, Role)"})
   public void testNewUser2() {

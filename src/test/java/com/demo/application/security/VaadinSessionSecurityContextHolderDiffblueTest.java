@@ -1,11 +1,10 @@
 package com.demo.application.security;
 
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Test;
 
 public class VaadinSessionSecurityContextHolderDiffblueTest {
   /**
@@ -14,7 +13,6 @@ public class VaadinSessionSecurityContextHolderDiffblueTest {
    * <p>Method under test: {@link VaadinSessionSecurityContextHolder#getAuthentication()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({
     "org.springframework.security.core.Authentication VaadinSessionSecurityContextHolder.getAuthentication()"

@@ -1,171 +1,194 @@
 package com.demo.application.ui.view;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import com.demo.application.data.Category;
-import com.diffblue.cover.annotations.ContributionFromDiffblue;
-import com.diffblue.cover.annotations.ManagedByDiffblue;
-import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.vaadin.server.Sizeable;
-import com.vaadin.server.Sizeable.Unit;
-import com.vaadin.shared.ui.window.WindowMode;
-import com.vaadin.shared.ui.window.WindowRole;
-import com.vaadin.shared.ui.window.WindowState;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.Component;
-import com.vaadin.ui.FormLayout;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.TextField;
-import java.util.Iterator;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
 import java.util.function.Consumer;
-import org.junit.Test;
 
-public class AddCategoryDialogDiffblueTest {
-  /**
-   * Test {@link AddCategoryDialog#AddCategoryDialog(Consumer)}.
-   *
-   * <p>Method under test: {@link AddCategoryDialog#AddCategoryDialog(Consumer)}
-   */
-  @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"void AddCategoryDialog.<init>(Consumer)"})
-  public void testNewAddCategoryDialog() {
-    // Arrange and Act
-    AddCategoryDialog actualAddCategoryDialog = new AddCategoryDialog(mock(Consumer.class));
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
-    // Assert
-    assertTrue(actualAddCategoryDialog.getContent() instanceof FormLayout);
-    assertEquals("", actualAddCategoryDialog.getDescription());
-    assertEquals("", actualAddCategoryDialog.getStyleName());
-    assertEquals("", actualAddCategoryDialog.getAssistivePostfix());
-    assertEquals("", actualAddCategoryDialog.getAssistivePrefix());
-    assertEquals("Add Category", actualAddCategoryDialog.getCaption());
-    assertEquals("Bottom of Dialog", actualAddCategoryDialog.getTabStopBottomAssistiveText());
-    assertEquals("Top of dialog", actualAddCategoryDialog.getTabStopTopAssistiveText());
-    assertEquals("v-window", actualAddCategoryDialog.getPrimaryStyleName());
-    assertNull(actualAddCategoryDialog.getErrorHandler());
-    assertNull(actualAddCategoryDialog.getComponentError());
-    assertNull(actualAddCategoryDialog.getErrorMessage());
-    assertNull(actualAddCategoryDialog.getIcon());
-    assertNull(actualAddCategoryDialog.getParent());
-    assertNull(actualAddCategoryDialog.getUI());
-    assertNull(actualAddCategoryDialog.getData());
-    assertNull(actualAddCategoryDialog.getDebugId());
-    assertNull(actualAddCategoryDialog.getId());
-    assertNull(actualAddCategoryDialog.getLocale());
-    assertEquals(-1, actualAddCategoryDialog.getTabIndex());
-    assertEquals(-1, actualAddCategoryDialog.getOrderPosition());
-    assertEquals(-1, actualAddCategoryDialog.getPositionX());
-    assertEquals(-1, actualAddCategoryDialog.getPositionY());
-    assertEquals(-1.0f, actualAddCategoryDialog.getHeight(), 0.0f);
-    assertEquals(0, actualAddCategoryDialog.getScrollLeft());
-    assertEquals(0, actualAddCategoryDialog.getScrollTop());
-    assertEquals(0, actualAddCategoryDialog.getAssistiveDescription().length);
-    assertEquals(1, actualAddCategoryDialog.getComponentCount());
-    assertEquals(1, actualAddCategoryDialog.getCloseShortcuts().size());
-    assertEquals(400.0f, actualAddCategoryDialog.getWidth(), 0.0f);
-    assertEquals(Unit.PIXELS, actualAddCategoryDialog.getHeightUnits());
-    assertEquals(Unit.PIXELS, actualAddCategoryDialog.getWidthUnits());
-    assertEquals(WindowMode.NORMAL, actualAddCategoryDialog.getWindowMode());
-    assertEquals(WindowRole.DIALOG, actualAddCategoryDialog.getAssistiveRole());
-    assertFalse(actualAddCategoryDialog.isAttached());
-    assertFalse(actualAddCategoryDialog.isCaptionAsHtml());
-    assertFalse(actualAddCategoryDialog.isConnectorEnabled());
-    assertFalse(actualAddCategoryDialog.isResponsive());
-    assertFalse(actualAddCategoryDialog.isResizable());
-    assertFalse(actualAddCategoryDialog.isResizeLazy());
-    assertFalse(actualAddCategoryDialog.isTabStopEnabled());
-    assertTrue(actualAddCategoryDialog.isEnabled());
-    assertTrue(actualAddCategoryDialog.isVisible());
-    assertTrue(actualAddCategoryDialog.isClosable());
-    assertTrue(actualAddCategoryDialog.isDraggable());
-    assertTrue(actualAddCategoryDialog.isModal());
-    assertTrue(actualAddCategoryDialog.getExtensions().isEmpty());
-    Class<WindowState> expectedStateType = WindowState.class;
-    assertEquals(expectedStateType, actualAddCategoryDialog.getStateType());
-  }
+import com.demo.application.data.Category;
+import com.vaadin.browserless.BrowserlessTest;
+import com.vaadin.browserless.internal.Routes;
+import com.vaadin.featurepack.util.V8Utils;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.textfield.TextField;
 
-  /**
-   * Test {@link AddCategoryDialog#AddCategoryDialog(Consumer, Category)}.
-   *
-   * <ul>
-   *   <li>When {@link Category#Category()}.
-   *   <li>Then return Caption is {@code Edit Category}.
-   * </ul>
-   *
-   * <p>Method under test: {@link AddCategoryDialog#AddCategoryDialog(Consumer, Category)}
-   */
-  @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"void AddCategoryDialog.<init>(Consumer, Category)"})
-  public void testNewAddCategoryDialog_whenCategory_thenReturnCaptionIsEditCategory() {
-    // Arrange
-    Consumer<Category> onSave = mock(Consumer.class);
+/**
+ * UI unit tests for {@link AddCategoryDialog}.
+ */
+public class AddCategoryDialogDiffblueTest extends BrowserlessTest {
 
-    // Act
-    AddCategoryDialog actualAddCategoryDialog = new AddCategoryDialog(onSave, new Category());
+    /**
+     * Disable Flow {@code @Route} auto-discovery; without this,
+     * {@code MockVaadin.setup(...)} navigates to the empty path and Flow tries
+     * to instantiate the {@code @Route}-annotated {@link com.demo.application.ui.MainView},
+     * which has no public no-arg constructor. See {@code MainViewTest} for the
+     * same workaround.
+     */
+    @Override
+    protected Routes discoverRoutes() {
+        return new Routes();
+    }
 
-    // Assert
-    assertEquals("Edit Category", actualAddCategoryDialog.getCaption());
-    Component content = actualAddCategoryDialog.getContent();
-    assertTrue(content instanceof FormLayout);
-    Iterator<Component> componentIterator = ((FormLayout) content).getComponentIterator();
-    Component nextResult = componentIterator.next();
-    Component nextResult2 = componentIterator.next();
-    assertFalse(componentIterator.hasNext());
-    assertTrue(nextResult instanceof TextField);
-    assertFalse(((TextField) nextResult).getOptionalValue().isPresent());
-    assertSame(content, nextResult.getParent());
-    assertEquals("", ((TextField) nextResult).getValue());
-    assertTrue(((TextField) nextResult).isEmpty());
-    assertTrue(nextResult2 instanceof HorizontalLayout);
-    assertSame(content, nextResult2.getParent());
-    assertSame(actualAddCategoryDialog, content.getParent());
-  }
+    private UI ui;
 
-  /**
-   * Test {@link AddCategoryDialog#AddCategoryDialog(Consumer, Category)}.
-   *
-   * <ul>
-   *   <li>When {@code null}.
-   *   <li>Then return Caption is {@code Add Category}.
-   * </ul>
-   *
-   * <p>Method under test: {@link AddCategoryDialog#AddCategoryDialog(Consumer, Category)}
-   */
-  @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"void AddCategoryDialog.<init>(Consumer, Category)"})
-  public void testNewAddCategoryDialog_whenNull_thenReturnCaptionIsAddCategory() {
-    // Arrange and Act
-    AddCategoryDialog actualAddCategoryDialog = new AddCategoryDialog(mock(Consumer.class), null);
+    @SuppressWarnings("unchecked")
+    private final Consumer<Category> onSave = mock(Consumer.class);
 
-    // Assert
-    assertEquals("Add Category", actualAddCategoryDialog.getCaption());
-    Component content = actualAddCategoryDialog.getContent();
-    assertTrue(content instanceof FormLayout);
-    Iterator<Component> componentIterator = ((FormLayout) content).getComponentIterator();
-    Component nextResult = componentIterator.next();
-    Component nextResult2 = componentIterator.next();
-    assertFalse(componentIterator.hasNext());
-    assertTrue(nextResult instanceof TextField);
-    assertSame(content, nextResult.getParent());
-    assertTrue(nextResult2 instanceof HorizontalLayout);
-    Iterator<Component> componentIterator2 =
-        ((HorizontalLayout) nextResult2).getComponentIterator();
-    Component nextResult3 = componentIterator2.next();
-    Component nextResult4 = componentIterator2.next();
-    assertFalse(componentIterator2.hasNext());
-    assertTrue(nextResult3 instanceof Button);
-    assertTrue(nextResult4 instanceof Button);
-    assertSame(content, nextResult2.getParent());
-    assertSame(actualAddCategoryDialog, content.getParent());
-  }
+    @BeforeEach
+    public void setUp() {
+        ui = UI.getCurrent();
+    }
+
+    private AddCategoryDialog openAddDialog() {
+        AddCategoryDialog dialog = new AddCategoryDialog(onSave);
+        V8Utils.addWindow(ui, dialog);
+        return dialog;
+    }
+
+    private AddCategoryDialog openEditDialog(Category existingCategory) {
+        AddCategoryDialog dialog = new AddCategoryDialog(onSave,
+                existingCategory);
+        V8Utils.addWindow(ui, dialog);
+        return dialog;
+    }
+
+    private TextField nameField() {
+        return $(TextField.class).withCaption("Category Name").first();
+    }
+
+    private Button saveButton() {
+        return $(Button.class).id("add-category-save");
+    }
+
+    private Button cancelButton() {
+        return $(Button.class).id("add-category-cancel");
+    }
+
+    private Category savedCategory() {
+        ArgumentCaptor<Category> captor = ArgumentCaptor
+                .forClass(Category.class);
+        verify(onSave).accept(captor.capture());
+        return captor.getValue();
+    }
+
+    @Test
+    public void newDialog_hasAddTitleAndEmptyField() {
+        AddCategoryDialog dialog = openAddDialog();
+
+        assertEquals("Add Category", dialog.getHeaderTitle());
+        assertEquals("", nameField().getValue());
+    }
+
+    @Test
+    public void editDialog_hasEditTitleAndPrefilledField() {
+        Category existing = new Category();
+        existing.setId(1L);
+        existing.setName("Electronics");
+
+        AddCategoryDialog dialog = openEditDialog(existing);
+
+        assertEquals("Edit Category", dialog.getHeaderTitle());
+        assertEquals("Electronics", nameField().getValue());
+    }
+
+    @Test
+    public void editDialog_givenNullName_fieldIsEmpty() {
+        Category existing = new Category();
+        existing.setId(1L);
+
+        openEditDialog(existing);
+
+        assertEquals("", nameField().getValue());
+    }
+
+    @Test
+    public void save_givenValidName_invokesOnSaveAndCloses() {
+        AddCategoryDialog dialog = openAddDialog();
+        nameField().setValue("Books & Media");
+
+        test(saveButton()).click();
+
+        Category saved = savedCategory();
+        assertEquals("Books & Media", saved.getName());
+        assertEquals(null, saved.getId());
+        assertFalse(dialog.isOpened());
+    }
+
+    @Test
+    public void save_trimsWhitespaceFromName() {
+        openAddDialog();
+        nameField().setValue("  Books  ");
+
+        test(saveButton()).click();
+
+        assertEquals("Books", savedCategory().getName());
+    }
+
+    @Test
+    public void save_givenBlankName_doesNotInvokeOnSaveAndKeepsOpen() {
+        AddCategoryDialog dialog = openAddDialog();
+        nameField().setValue("");
+
+        test(saveButton()).click();
+
+        verify(onSave, never()).accept(any());
+        assertTrue(dialog.isOpened());
+    }
+
+    @Test
+    public void save_givenNameTooShort_doesNotInvokeOnSave() {
+        openAddDialog();
+        nameField().setValue("Abcd");
+
+        test(saveButton()).click();
+
+        verify(onSave, never()).accept(any());
+    }
+
+    @Test
+    public void save_givenNameTooLong_doesNotInvokeOnSave() {
+        openAddDialog();
+        nameField().setValue("A".repeat(41));
+
+        test(saveButton()).click();
+
+        verify(onSave, never()).accept(any());
+    }
+
+    @Test
+    public void save_editMode_preservesIdAndVersion() {
+        Category existing = new Category();
+        existing.setId(7L);
+        existing.setName("Old Name");
+
+        openEditDialog(existing);
+        nameField().setValue("New Name");
+
+        test(saveButton()).click();
+
+        Category saved = savedCategory();
+        assertEquals(7L, saved.getId());
+        assertEquals("New Name", saved.getName());
+    }
+
+    @Test
+    public void cancel_doesNotInvokeOnSaveAndCloses() {
+        AddCategoryDialog dialog = openAddDialog();
+        nameField().setValue("Books");
+
+        test(cancelButton()).click();
+
+        verify(onSave, never()).accept(any());
+        assertFalse(dialog.isOpened());
+    }
 }

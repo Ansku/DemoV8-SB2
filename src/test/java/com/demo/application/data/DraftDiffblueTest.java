@@ -1,9 +1,9 @@
 package com.demo.application.data;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.demo.application.data.User.Role;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
@@ -11,7 +11,7 @@ import com.diffblue.cover.annotations.MethodsUnderTest;
 import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class DraftDiffblueTest {
   /**
@@ -20,7 +20,6 @@ public class DraftDiffblueTest {
    * <p>Method under test: {@link Draft#Draft()}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void Draft.<init>()"})
   public void testNewDraft() {
@@ -54,7 +53,6 @@ public class DraftDiffblueTest {
    * <p>Method under test: {@link Draft#Draft(Product, User)}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void Draft.<init>(Product, User)"})
   public void testNewDraft2() {
@@ -96,7 +94,6 @@ public class DraftDiffblueTest {
    * <p>Method under test: {@link Draft#toProduct()}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Product Draft.toProduct()"})
   public void testToProduct() {
@@ -134,7 +131,6 @@ public class DraftDiffblueTest {
    * </ul>
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({
     "Availability Draft.getAvailability()",
@@ -193,7 +189,6 @@ public class DraftDiffblueTest {
    * <p>Method under test: {@link Draft#getProduct()}
    */
   @Test
-  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Product Draft.getProduct()"})
   public void testGetProduct() {

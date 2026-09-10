@@ -1,11 +1,10 @@
 package com.demo.application.data;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.Test;
 
 public class AvailabilityDiffblueTest {
   /**
@@ -14,7 +13,6 @@ public class AvailabilityDiffblueTest {
    * <p>Method under test: {@link Availability#toString()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"java.lang.String Availability.toString()"})
   public void testToString() {

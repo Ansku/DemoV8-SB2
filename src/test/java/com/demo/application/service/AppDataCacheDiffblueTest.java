@@ -1,9 +1,9 @@
 package com.demo.application.service;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -25,28 +25,27 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.annotation.DirtiesContext.ClassMode;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @ContextConfiguration(classes = {AppDataCache.class})
 @DirtiesContext(classMode = ClassMode.AFTER_EACH_TEST_METHOD)
-@RunWith(SpringJUnit4ClassRunner.class)
+@ExtendWith(SpringExtension.class)
 public class AppDataCacheDiffblueTest {
   @Autowired private AppDataCache appDataCache;
 
-  @MockBean private MessageService messageService;
+  @MockitoBean private MessageService messageService;
 
-  @MockBean private ProductDataService productDataService;
+  @MockitoBean private ProductDataService productDataService;
 
-  @MockBean private UserService userService;
+  @MockitoBean private UserService userService;
 
   /**
    * Test getters and setters.
@@ -60,7 +59,6 @@ public class AppDataCacheDiffblueTest {
    * </ul>
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({
     "MessageService AppDataCache.getMessageService()",
@@ -101,7 +99,6 @@ public class AppDataCacheDiffblueTest {
    * <p>Method under test: {@link AppDataCache#refreshAll()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void AppDataCache.refreshAll()"})
   public void testRefreshAll() {
@@ -143,7 +140,6 @@ public class AppDataCacheDiffblueTest {
    * <p>Method under test: {@link AppDataCache#refreshAll()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void AppDataCache.refreshAll()"})
   public void testRefreshAll2() {
@@ -192,7 +188,6 @@ public class AppDataCacheDiffblueTest {
    * <p>Method under test: {@link AppDataCache#refreshAll()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void AppDataCache.refreshAll()"})
   public void testRefreshAll3() {
@@ -234,7 +229,6 @@ public class AppDataCacheDiffblueTest {
    * <p>Method under test: {@link AppDataCache#refreshProducts()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void AppDataCache.refreshProducts()"})
   public void testRefreshProducts_givenProductDataServiceGetAllProductsReturnArrayList() {
@@ -261,7 +255,6 @@ public class AppDataCacheDiffblueTest {
    * <p>Method under test: {@link AppDataCache#refreshCategories()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void AppDataCache.refreshCategories()"})
   public void testRefreshCategories_givenProductDataServiceGetAllCategoriesReturnArrayList() {
@@ -282,7 +275,6 @@ public class AppDataCacheDiffblueTest {
    * <p>Method under test: {@link AppDataCache#refreshCategoriesAndProducts()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void AppDataCache.refreshCategoriesAndProducts()"})
   public void testRefreshCategoriesAndProducts() {
@@ -329,7 +321,6 @@ public class AppDataCacheDiffblueTest {
    * <p>Method under test: {@link AppDataCache#refreshCategoriesAndProducts()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void AppDataCache.refreshCategoriesAndProducts()"})
   public void testRefreshCategoriesAndProducts2() {
@@ -380,7 +371,6 @@ public class AppDataCacheDiffblueTest {
    * <p>Method under test: {@link AppDataCache#refreshCategoriesAndProducts()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void AppDataCache.refreshCategoriesAndProducts()"})
   public void testRefreshCategoriesAndProducts3() {
@@ -426,7 +416,6 @@ public class AppDataCacheDiffblueTest {
    * <p>Method under test: {@link AppDataCache#refreshUsers()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void AppDataCache.refreshUsers()"})
   public void testRefreshUsers_givenUserServiceGetAllUsersReturnArrayList() {
@@ -447,7 +436,6 @@ public class AppDataCacheDiffblueTest {
    * <p>Method under test: {@link AppDataCache#getProducts()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"List AppDataCache.getProducts()"})
   public void testGetProducts() {
@@ -461,7 +449,6 @@ public class AppDataCacheDiffblueTest {
    * <p>Method under test: {@link AppDataCache#getCategories()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"List AppDataCache.getCategories()"})
   public void testGetCategories() {
@@ -475,7 +462,6 @@ public class AppDataCacheDiffblueTest {
    * <p>Method under test: {@link AppDataCache#getUsers()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"List AppDataCache.getUsers()"})
   public void testGetUsers() {
@@ -489,7 +475,6 @@ public class AppDataCacheDiffblueTest {
    * <p>Method under test: {@link AppDataCache#isLoaded()}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"boolean AppDataCache.isLoaded()"})
   public void testIsLoaded() {
