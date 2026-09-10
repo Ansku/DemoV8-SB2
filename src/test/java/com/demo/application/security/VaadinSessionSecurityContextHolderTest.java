@@ -173,8 +173,8 @@ public class VaadinSessionSecurityContextHolderTest {
         Authentication result = VaadinSessionSecurityContextHolder
                 .getAuthentication();
 
-        assertSame("Should return the auth stored in the VaadinSession",
-                sessionAuth, result);
+        assertSame(sessionAuth, result,
+                "Should return the auth stored in the VaadinSession");
     }
 
     // --- restoreSecurityContext ---
@@ -217,8 +217,9 @@ public class VaadinSessionSecurityContextHolderTest {
 
         VaadinSessionSecurityContextHolder.restoreSecurityContext();
 
-        assertSame("Stored authentication should be restored", stored,
-                SecurityContextHolder.getContext().getAuthentication());
+        assertSame(stored,
+                SecurityContextHolder.getContext().getAuthentication(),
+                "Stored authentication should be restored");
     }
 
     @Test
@@ -229,8 +230,8 @@ public class VaadinSessionSecurityContextHolderTest {
 
         VaadinSessionSecurityContextHolder.restoreSecurityContext();
 
-        assertNull("No authentication should be set when nothing is stored",
-                SecurityContextHolder.getContext().getAuthentication());
+        assertNull(SecurityContextHolder.getContext().getAuthentication(),
+                "No authentication should be set when nothing is stored");
     }
 
     // --- setAuthentication + getAuthentication round-trip ---

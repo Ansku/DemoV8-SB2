@@ -1,10 +1,10 @@
 package com.demo.application.service;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -15,8 +15,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import com.demo.application.data.AbstractEntity;
 import com.demo.application.data.Category;
@@ -34,7 +34,7 @@ public class AppDataCacheTest {
     private MessageService messageService;
     private AppDataCache appDataCache;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         productDataService = mock(ProductDataService.class);
         userService = mock(UserService.class);
@@ -45,20 +45,17 @@ public class AppDataCacheTest {
 
     @Test
     public void getProductDataService_returnsInjectedService() {
-        assertSame("Should return the ProductDataService passed to the constructor",
-                productDataService, appDataCache.getProductDataService());
+        assertSame(productDataService, appDataCache.getProductDataService(), "Should return the ProductDataService passed to the constructor");
     }
 
     @Test
     public void getUserService_returnsInjectedService() {
-        assertSame("Should return the UserService passed to the constructor",
-                userService, appDataCache.getUserService());
+        assertSame(userService, appDataCache.getUserService(), "Should return the UserService passed to the constructor");
     }
 
     @Test
     public void getMessageService_returnsInjectedService() {
-        assertSame("Should return the MessageService passed to the constructor",
-                messageService, appDataCache.getMessageService());
+        assertSame(messageService, appDataCache.getMessageService(), "Should return the MessageService passed to the constructor");
     }
 
     @Test
@@ -68,12 +65,9 @@ public class AppDataCacheTest {
 
         appDataCache.refreshAll();
 
-        assertTrue("Products cache should remain empty after a failed refresh",
-                appDataCache.getProducts().isEmpty());
-        assertTrue("Categories cache should remain empty after a failed refresh",
-                appDataCache.getCategories().isEmpty());
-        assertTrue("Users cache should remain empty after a failed refresh",
-                appDataCache.getUsers().isEmpty());
+        assertTrue(appDataCache.getProducts().isEmpty(), "Products cache should remain empty after a failed refresh");
+        assertTrue(appDataCache.getCategories().isEmpty(), "Categories cache should remain empty after a failed refresh");
+        assertTrue(appDataCache.getUsers().isEmpty(), "Users cache should remain empty after a failed refresh");
     }
 
     @Test
@@ -86,10 +80,8 @@ public class AppDataCacheTest {
         appDataCache.refreshProducts();
 
         List<Product> products = appDataCache.getProducts();
-        assertEquals("Cached product list should contain the loaded product",
-                1, products.size());
-        assertSame("Cached product should be the one returned by the service",
-                product, products.get(0));
+        assertEquals(1, products.size(), "Cached product list should contain the loaded product");
+        assertSame(product, products.get(0), "Cached product should be the one returned by the service");
     }
 
     @Test
@@ -99,8 +91,7 @@ public class AppDataCacheTest {
 
         appDataCache.refreshProducts();
 
-        assertTrue("Products cache should remain empty after a failed refresh",
-                appDataCache.getProducts().isEmpty());
+        assertTrue(appDataCache.getProducts().isEmpty(), "Products cache should remain empty after a failed refresh");
     }
 
     @Test
@@ -113,10 +104,8 @@ public class AppDataCacheTest {
         appDataCache.refreshCategories();
 
         List<Category> categories = appDataCache.getCategories();
-        assertEquals("Cached category list should contain the loaded category",
-                1, categories.size());
-        assertSame("Cached category should be the one returned by the service",
-                category, categories.get(0));
+        assertEquals(1, categories.size(), "Cached category list should contain the loaded category");
+        assertSame(category, categories.get(0), "Cached category should be the one returned by the service");
     }
 
     @Test
@@ -126,8 +115,7 @@ public class AppDataCacheTest {
 
         appDataCache.refreshCategories();
 
-        assertTrue("Categories cache should remain empty after a failed refresh",
-                appDataCache.getCategories().isEmpty());
+        assertTrue(appDataCache.getCategories().isEmpty(), "Categories cache should remain empty after a failed refresh");
     }
 
     @Test
@@ -144,10 +132,8 @@ public class AppDataCacheTest {
 
         appDataCache.refreshCategoriesAndProducts();
 
-        assertEquals("Cached product list should contain the loaded product",
-                1, appDataCache.getProducts().size());
-        assertEquals("Cached category list should contain the loaded category",
-                1, appDataCache.getCategories().size());
+        assertEquals(1, appDataCache.getProducts().size(), "Cached product list should contain the loaded product");
+        assertEquals(1, appDataCache.getCategories().size(), "Cached category list should contain the loaded category");
     }
 
     @Test
@@ -157,10 +143,8 @@ public class AppDataCacheTest {
 
         appDataCache.refreshCategoriesAndProducts();
 
-        assertTrue("Products cache should remain empty after a failed refresh",
-                appDataCache.getProducts().isEmpty());
-        assertTrue("Categories cache should remain empty after a failed refresh",
-                appDataCache.getCategories().isEmpty());
+        assertTrue(appDataCache.getProducts().isEmpty(), "Products cache should remain empty after a failed refresh");
+        assertTrue(appDataCache.getCategories().isEmpty(), "Categories cache should remain empty after a failed refresh");
     }
 
     @Test
@@ -172,10 +156,8 @@ public class AppDataCacheTest {
         appDataCache.refreshUsers();
 
         List<User> users = appDataCache.getUsers();
-        assertEquals("Cached user list should contain the loaded user", 1,
-                users.size());
-        assertSame("Cached user should be the one returned by the service",
-                user, users.get(0));
+        assertEquals(1, users.size(), "Cached user list should contain the loaded user");
+        assertSame(user, users.get(0), "Cached user should be the one returned by the service");
     }
 
     @Test
@@ -185,38 +167,30 @@ public class AppDataCacheTest {
 
         appDataCache.refreshUsers();
 
-        assertTrue("Users cache should remain empty after a failed refresh",
-                appDataCache.getUsers().isEmpty());
+        assertTrue(appDataCache.getUsers().isEmpty(), "Users cache should remain empty after a failed refresh");
     }
 
     @Test
     public void getProducts_returnsEmptyListByDefault() {
-        assertNotNull("Products list should never be null",
-                appDataCache.getProducts());
-        assertTrue("Products list should be empty before any refresh",
-                appDataCache.getProducts().isEmpty());
+        assertNotNull(appDataCache.getProducts(), "Products list should never be null");
+        assertTrue(appDataCache.getProducts().isEmpty(), "Products list should be empty before any refresh");
     }
 
     @Test
     public void getCategories_returnsEmptyListByDefault() {
-        assertNotNull("Categories list should never be null",
-                appDataCache.getCategories());
-        assertTrue("Categories list should be empty before any refresh",
-                appDataCache.getCategories().isEmpty());
+        assertNotNull(appDataCache.getCategories(), "Categories list should never be null");
+        assertTrue(appDataCache.getCategories().isEmpty(), "Categories list should be empty before any refresh");
     }
 
     @Test
     public void getUsers_returnsEmptyListByDefault() {
-        assertNotNull("Users list should never be null",
-                appDataCache.getUsers());
-        assertTrue("Users list should be empty before any refresh",
-                appDataCache.getUsers().isEmpty());
+        assertNotNull(appDataCache.getUsers(), "Users list should never be null");
+        assertTrue(appDataCache.getUsers().isEmpty(), "Users list should be empty before any refresh");
     }
 
     @Test
     public void isLoaded_returnsFalseWhenCachesAreEmpty() {
-        assertFalse("isLoaded should be false before any refresh",
-                appDataCache.isLoaded());
+        assertFalse(appDataCache.isLoaded(), "isLoaded should be false before any refresh");
     }
 
     @Test
@@ -228,9 +202,7 @@ public class AppDataCacheTest {
 
         appDataCache.refreshProducts();
 
-        assertFalse(
-                "isLoaded should be false when categories and users are still empty",
-                appDataCache.isLoaded());
+        assertFalse(appDataCache.isLoaded(), "isLoaded should be false when categories and users are still empty");
     }
 
     @Test
@@ -249,7 +221,6 @@ public class AppDataCacheTest {
 
         appDataCache.refreshAll();
 
-        assertTrue("isLoaded should be true once all caches are populated",
-                appDataCache.isLoaded());
+        assertTrue(appDataCache.isLoaded(), "isLoaded should be true once all caches are populated");
     }
 }

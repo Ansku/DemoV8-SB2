@@ -1,8 +1,8 @@
 package com.demo.application.ui.view;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.demo.application.data.User;
 
@@ -16,9 +16,7 @@ public class LoginChangeEventTest {
         LoginChangeEvent event = new LoginChangeEvent(true, "admin",
                 User.Role.ADMIN);
 
-        assertEquals("Unexpected string representation",
-                "LoginChangeEvent[loggedIn=true, username=admin, role=ADMIN]",
-                event.toString());
+        assertEquals("LoginChangeEvent[loggedIn=true, username=admin, role=ADMIN]", event.toString(), "Unexpected string representation");
     }
 
     @Test
@@ -26,8 +24,6 @@ public class LoginChangeEventTest {
         LoginChangeEvent event = new LoginChangeEvent(false, "guest",
                 User.Role.GUEST);
 
-        assertEquals("Unexpected string representation",
-                "LoginChangeEvent[loggedIn=false, username=guest, role=GUEST]",
-                event.toString());
+        assertEquals("LoginChangeEvent[loggedIn=false, username=guest, role=GUEST]", event.toString(), "Unexpected string representation");
     }
 }

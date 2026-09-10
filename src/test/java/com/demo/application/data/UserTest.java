@@ -1,8 +1,9 @@
 package com.demo.application.data;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.demo.application.data.User.Role;
 
@@ -18,18 +19,15 @@ public class UserTest {
 
         User copy = new User(source);
 
-        assertEquals("Copy should have same id as source", source.getId(), copy.getId());
-        assertEquals("Copy should have same username as source", source.getUsername(),
-                copy.getUsername());
-        assertEquals("Copy should have same password as source", source.getPasswd(),
-                copy.getPasswd());
-        assertEquals("Copy should have same role as source", source.getRole(), copy.getRole());
-        assertEquals("Copy should have same version as source", source.getVersion(),
-                copy.getVersion());
+        assertEquals(source.getId(), copy.getId(), "Copy should have same id as source");
+        assertEquals(source.getUsername(), copy.getUsername(), "Copy should have same username as source");
+        assertEquals(source.getPasswd(), copy.getPasswd(), "Copy should have same password as source");
+        assertEquals(source.getRole(), copy.getRole(), "Copy should have same role as source");
+        assertEquals(source.getVersion(), copy.getVersion(), "Copy should have same version as source");
     }
 
-    @Test(expected = NullPointerException.class)
+    @Test
     public void copyConstructor_rejectsNullUser() {
-        new User(null);
+        assertThrows(NullPointerException.class, () -> new User(null));
     }
 }

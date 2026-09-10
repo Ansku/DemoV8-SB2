@@ -1,13 +1,13 @@
 package com.demo.application.ui;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Collection;
 import java.util.Collections;
 
-import org.junit.After;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
 
 import com.demo.application.ui.AppDataBroadcaster.DataChangeListener;
 import com.demo.application.ui.AppDataBroadcaster.EntityType;
@@ -17,7 +17,7 @@ import com.demo.application.ui.AppDataBroadcaster.EntityType;
  */
 public class AppDataBroadcasterTest {
 
-    @After
+    @AfterEach
     public void tearDown() {
         // Broadcaster listener list is static, so unregister anything we
         // registered to avoid leaking state into other tests.
@@ -43,11 +43,8 @@ public class AppDataBroadcasterTest {
 
         AppDataBroadcaster.broadcast(EntityType.PRODUCT);
 
-        assertTrue("Listener that throws should still be invoked",
-                failing.invoked);
-        assertTrue(
-                "Listener registered after the failing one should still be notified",
-                afterFailing.invoked);
+        assertTrue(failing.invoked, "Listener that throws should still be invoked");
+        assertTrue(afterFailing.invoked, "Listener registered after the failing one should still be notified");
     }
 
     @Test
@@ -58,9 +55,7 @@ public class AppDataBroadcasterTest {
 
         AppDataBroadcaster.broadcast(EntityType.PRODUCT);
 
-        assertFalse(
-                "Listener not registered for the changed type should not be notified",
-                uninterested.invoked);
+        assertFalse(uninterested.invoked, "Listener not registered for the changed type should not be notified");
     }
 
     private static final class RecordingListener implements DataChangeListener {

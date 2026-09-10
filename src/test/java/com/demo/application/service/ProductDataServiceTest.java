@@ -200,13 +200,14 @@ public class ProductDataServiceTest {
         verify(productRepository).save(existing);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void updateProduct_throwsWhenExistingNotFound() {
         Product update = createProduct(99L, "New Name");
         when(productRepository.findById(99L)).thenReturn(Optional.empty());
 
         try {
-            service.updateProduct(update);
+            assertThrows(IllegalArgumentException.class,
+                    () -> service.updateProduct(update));
         } finally {
             verify(productRepository).findById(99L);
             // confirm that save was NOT called
@@ -399,14 +400,15 @@ public class ProductDataServiceTest {
         verify(categoryRepository).findById(1L);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void updateCategory_throwsWhenExistingNotFound() {
         Category update = createCategory(99L, "Science");
         when(categoryRepository.findAll()).thenReturn(Collections.emptyList());
         when(categoryRepository.findById(99L)).thenReturn(Optional.empty());
 
         try {
-            service.updateCategory(update);
+            assertThrows(IllegalArgumentException.class,
+                    () -> service.updateCategory(update));
         } finally {
             verify(categoryRepository).findAll();
             verify(categoryRepository).findById(99L);
@@ -547,10 +549,11 @@ public class ProductDataServiceTest {
     // getCategoryByName
     // ---------------------------------------------------------------
 
-    @Test(expected = NullPointerException.class)
+    @Test
     public void getCategoryByName_rejectsNullName() {
         try {
-            service.getCategoryByName(null);
+            assertThrows(NullPointerException.class,
+                    () -> service.getCategoryByName(null));
         } finally {
             verify(categoryRepository, never()).findAll();
         }

@@ -1,8 +1,9 @@
 package com.demo.application.service.impl;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertSame;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -13,8 +14,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import com.demo.application.data.Message;
@@ -30,7 +31,7 @@ public class MessageServiceImplTest {
     private MessageService messageService;
     private MessageRepository messageRepository;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         messageRepository = mock(MessageRepository.class);
         messageService = new MessageServiceImpl(messageRepository);
@@ -47,15 +48,14 @@ public class MessageServiceImplTest {
         ArgumentCaptor<Message> captor = ArgumentCaptor.forClass(Message.class);
         verify(messageRepository).save(captor.capture());
 
-        assertEquals("Persisted message should carry the given text", "hello",
-                captor.getValue().getMessage());
-        assertSame("Service should return the value returned by the repository",
-                saved, result);
+        assertEquals("hello", captor.getValue().getMessage(), "Persisted message should carry the given text");
+        assertSame(saved, result, "Service should return the value returned by the repository");
     }
 
-    @Test(expected = NullPointerException.class)
+    @Test
     public void updateMessage_withStringRejectsNullMessage() {
-        messageService.updateMessage((String) null);
+        assertThrows(NullPointerException.class,
+                () -> messageService.updateMessage((String) null));
     }
 
     @Test
@@ -66,10 +66,8 @@ public class MessageServiceImplTest {
 
         Message result = messageService.updateMessage(message);
 
-        assertNotNull("Date stamp should be set before saving",
-                message.getDateStamp());
-        assertSame("Service should return the value returned by the repository",
-                saved, result);
+        assertNotNull(message.getDateStamp(), "Date stamp should be set before saving");
+        assertSame(saved, result, "Service should return the value returned by the repository");
     }
 
     @Test
@@ -84,26 +82,25 @@ public class MessageServiceImplTest {
 
         Message result = messageService.updateMessage(update);
 
-        assertEquals("Existing message text should be updated", "new text",
-                existingMessage.getMessage());
-        assertNotNull("Existing message date stamp should be refreshed",
-                existingMessage.getDateStamp());
-        assertSame("Service should return the updated existing entity",
-                existingMessage, result);
+        assertEquals("new text", existingMessage.getMessage(), "Existing message text should be updated");
+        assertNotNull(existingMessage.getDateStamp(), "Existing message date stamp should be refreshed");
+        assertSame(existingMessage, result, "Service should return the updated existing entity");
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void updateMessage_withUnknownIdThrowsIllegalArgumentException() {
         Message update = new Message("missing", null);
         update.setId(42L);
         when(messageRepository.findById(42L)).thenReturn(Optional.empty());
 
-        messageService.updateMessage(update);
+        assertThrows(IllegalArgumentException.class,
+                () -> messageService.updateMessage(update));
     }
 
-    @Test(expected = NullPointerException.class)
+    @Test
     public void updateMessage_withMessageEntityRejectsNull() {
-        messageService.updateMessage((Message) null);
+        assertThrows(NullPointerException.class,
+                () -> messageService.updateMessage((Message) null));
     }
 
     @Test
@@ -114,8 +111,7 @@ public class MessageServiceImplTest {
 
         Message result = messageService.getLastMessage();
 
-        assertSame("Service should return the repository's latest message",
-                latest, result);
+        assertSame(latest, result, "Service should return the repository's latest message");
     }
 
     @Test
@@ -127,14 +123,14 @@ public class MessageServiceImplTest {
 
         Collection<Message> result = messageService.getMessages();
 
-        assertEquals("Service should return all messages from the repository",
-                messages, result);
+        assertEquals(messages, result, "Service should return all messages from the repository");
     }
 
-    @Test(expected = IllegalStateException.class)
+    @Test
     public void getMessages_throwsWhenRepositoryReturnsNull() {
         when(messageRepository.findAll()).thenReturn(null);
 
-        messageService.getMessages();
+        assertThrows(IllegalStateException.class,
+                () -> messageService.getMessages());
     }
 }

@@ -1,15 +1,16 @@
 package com.demo.application;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 
 import com.demo.application.data.DemoDataInitializer;
@@ -24,7 +25,7 @@ public class ApplicationTest {
     private DemoDataInitializer dataInitializer;
     private Application application;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         dataInitializer = mock(DemoDataInitializer.class);
         application = new Application(dataInitializer);
@@ -36,9 +37,8 @@ public class ApplicationTest {
 
         SpringApplicationBuilder result = application.configure(builder);
 
-        assertNotNull("configure should return a builder", result);
-        assertSame("configure should return the same builder instance passed in",
-                builder, result);
+        assertNotNull(result, "configure should return a builder");
+        assertSame(builder, result, "configure should return the same builder instance passed in");
     }
 
     @Test
@@ -50,12 +50,12 @@ public class ApplicationTest {
         verifyNoMoreInteractions(dataInitializer);
     }
 
-    @Test(expected = RuntimeException.class)
+    @Test
     public void initDemoData_propagatesExceptionFromProductsInit() {
         doThrow(new RuntimeException("boom")).when(dataInitializer)
                 .initProductsAndCategoriesTransactional();
 
-        application.initDemoData();
+        assertThrows(RuntimeException.class, () -> application.initDemoData());
     }
 
     @Test
@@ -66,19 +66,19 @@ public class ApplicationTest {
         try {
             application.initDemoData();
         } catch (RuntimeException e) {
-            assertTrue("Exception message should be preserved",
-                    "boom".equals(e.getMessage()));
+            assertTrue("boom".equals(e.getMessage()), "Exception message should be preserved");
         }
 
         verify(dataInitializer, org.mockito.Mockito.never())
                 .initUsersTransactional();
     }
 
-    @Test(expected = IllegalStateException.class)
+    @Test
     public void initDemoData_propagatesExceptionFromUsersInit() {
         doThrow(new IllegalStateException("users_failed")).when(dataInitializer)
                 .initUsersTransactional();
 
-        application.initDemoData();
+        assertThrows(IllegalStateException.class,
+                () -> application.initDemoData());
     }
 }

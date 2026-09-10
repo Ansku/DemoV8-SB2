@@ -1,9 +1,9 @@
 package com.demo.application.data;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Unit tests for {@link AbstractEntity}.
@@ -17,8 +17,7 @@ public class AbstractEntityTest {
         Product product = new Product();
         product.setId(1L);
 
-        assertFalse("Entities of different classes should not be equal even with the same id",
-                category.equals(product));
+        assertFalse(category.equals(product), "Entities of different classes should not be equal even with the same id");
     }
 
     @Test
@@ -26,7 +25,7 @@ public class AbstractEntityTest {
         Category category = new Category();
         category.setId(1L);
 
-        assertTrue("An entity should be equal to itself", category.equals(category));
+        assertTrue(category.equals(category), "An entity should be equal to itself");
     }
 
     @Test
@@ -34,7 +33,7 @@ public class AbstractEntityTest {
         Category category = new Category();
         category.setId(1L);
 
-        assertFalse("An entity should not be equal to null", category.equals(null));
+        assertFalse(category.equals(null), "An entity should not be equal to null");
     }
 
     @Test
@@ -44,7 +43,6 @@ public class AbstractEntityTest {
         Category other = new Category();
         other.setId(1L);
 
-        assertTrue("Entities of the same class with the same id should be equal",
-                category.equals(other));
+        assertTrue(category.equals(other), "Entities of the same class with the same id should be equal");
     }
 }
