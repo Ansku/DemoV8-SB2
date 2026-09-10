@@ -83,10 +83,15 @@ public class MainViewTest extends BrowserlessTest {
         ui = UI.getCurrent();
         ProductDataService productDataService = mock(ProductDataService.class);
         userService = mock(UserService.class);
-        uiDataCache = mock(UIDataCache.class);
         appDataCache = mock(AppDataCache.class);
+        // Use a real UIDataCache (backed by a mocked AppDataCache) rather than
+        // mocking UIDataCache itself: MainView resolves the current
+        // username/role by delegating to UIDataCache, which in turn reads the
+        // Authentication set on SecurityContextHolder below. A fully mocked
+        // UIDataCache would always report Guest/logged-out regardless of the
+        // authentication the tests set up.
+        uiDataCache = new UIDataCache(appDataCache);
 
-        when(uiDataCache.getAppDataCache()).thenReturn(appDataCache);
         when(appDataCache.getProductDataService())
                 .thenReturn(productDataService);
         when(appDataCache.getUserService()).thenReturn(userService);
@@ -154,9 +159,10 @@ public class MainViewTest extends BrowserlessTest {
 
     @Test
     public void usersButton_hiddenForGuest() {
-        Button usersBtn = $(Button.class).id("nav-users");
-        assertNotNull(usersBtn, "Users button should exist in nav bar");
-        assertFalse(usersBtn.isVisible(),
+        // $()-based queries only match effectively visible components, so a
+        // hidden button is asserted via non-existence rather than by finding
+        // it and checking isVisible().
+        assertFalse($(Button.class).withId("nav-users").exists(),
                 "Users button should be hidden for Guest");
     }
 
@@ -172,9 +178,7 @@ public class MainViewTest extends BrowserlessTest {
         mainView = createTestMainView();
         V8Utils.setContent(ui, mainView);
 
-        Button usersBtn = $(Button.class).id("nav-users");
-        assertNotNull(usersBtn, "Users button should exist in nav bar");
-        assertFalse(usersBtn.isVisible(),
+        assertFalse($(Button.class).withId("nav-users").exists(),
                 "Users button should be hidden for regular USER");
     }
 

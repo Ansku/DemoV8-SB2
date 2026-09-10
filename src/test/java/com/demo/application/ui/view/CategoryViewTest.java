@@ -24,11 +24,13 @@ import com.demo.application.service.AppDataCache;
 import com.demo.application.service.ProductDataService;
 import com.demo.application.service.UIDataCache;
 import com.vaadin.browserless.BrowserlessTest;
+import com.vaadin.browserless.internal.Routes;
 import com.vaadin.featurepack.ui.Label;
 import com.vaadin.featurepack.ui.Vaadin8ComboBox;
 import com.vaadin.featurepack.ui.VerticalLayout;
 import com.vaadin.featurepack.util.V8Utils;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.accordion.Accordion;
 import com.vaadin.flow.component.accordion.AccordionPanel;
@@ -40,6 +42,17 @@ import com.vaadin.flow.component.textfield.TextField;
  * UI unit tests for {@link CategoryView}.
  */
 public class CategoryViewTest extends BrowserlessTest {
+
+    /**
+     * Disable Flow {@code @Route} auto-discovery; without this,
+     * {@code MockVaadin.setup(...)} navigates to the empty path and Flow tries
+     * to instantiate the {@code @Route} -annotated {@link com.demo.application.ui.MainView},
+     * which has no public no-arg constructor.
+     */
+    @Override
+    protected Routes discoverRoutes() {
+        return new Routes();
+    }
 
     private UI ui;
     private ProductDataService productDataService;
@@ -60,6 +73,51 @@ public class CategoryViewTest extends BrowserlessTest {
         when(appDataCache.getCategories()).thenReturn(Collections.emptyList());
         view = new MockCategoryView(uiDataCache);
         V8Utils.setContent(ui, view);
+    }
+
+    /**
+     * Finds a component by id within {@link #view}'s component tree,
+     * regardless of visibility.
+     * <p>
+     * {@code $()} queries only match effectively visible components, so they
+     * can't be used to obtain a reference to a button that starts hidden
+     * (e.g. before login) in order to check/toggle its visibility later.
+     */
+    private <T extends Component> T findById(String id, Class<T> type) {
+        return findById(view, id, type);
+    }
+
+    private <T extends Component> T findById(Component root, String id,
+            Class<T> type) {
+        if (id.equals(root.getId().orElse(null)) && type.isInstance(root)) {
+            return type.cast(root);
+        }
+        for (Component child : root.getChildren().toList()) {
+            T found = findById(child, id, type);
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Opens the accordion panel with the given summary text, as if the user
+     * clicked it.
+     * <p>
+     * {@code Accordion.open(...)} (used by
+     * {@code AccordionTester#openDetails}) only sets the server-side
+     * {@code opened} property; it doesn't fire the {@code OpenedChangeEvent}
+     * that {@code CategoryView} listens to, because that event is
+     * {@code @DomEvent}-mapped and normally only fires in response to an
+     * actual client-originated DOM event. Fire it manually to simulate that
+     * client interaction.
+     */
+    private void openAccordionPanel(Accordion accordion, String summaryText) {
+        test(accordion).openDetails(summaryText);
+        int index = accordion.getOpenedIndex().orElseThrow();
+        ComponentUtil.fireEvent(accordion,
+                new Accordion.OpenedChangeEvent(accordion, true, index));
     }
 
     @Test
@@ -112,7 +170,8 @@ public class CategoryViewTest extends BrowserlessTest {
                 .collect(Collectors.toList())) {
             if (tab instanceof AccordionPanel) {
                 AccordionPanel panel = (AccordionPanel) tab;
-                Component content = panel.getSummary();
+                Component content = panel.getContent().findFirst()
+                        .orElse(null);
                 assertNotNull(content, "Tab content should not be null");
                 assertTrue(content instanceof VerticalLayout,
                         "Tab content should be a VerticalLayout");
@@ -130,10 +189,10 @@ public class CategoryViewTest extends BrowserlessTest {
         Accordion accordion = $(Accordion.class).single();
         List<Component> tabs = accordion.getChildren()
                 .collect(Collectors.toList());
-        assertEquals("Books", ((AccordionPanel) tabs.get(0)).getSummary());
+        assertEquals("Books", ((AccordionPanel) tabs.get(0)).getSummaryText());
         assertEquals("Electronics",
-                ((AccordionPanel) tabs.get(1)).getSummary());
-        assertEquals("Garden", ((AccordionPanel) tabs.get(2)).getSummary());
+                ((AccordionPanel) tabs.get(1)).getSummaryText());
+        assertEquals("Garden", ((AccordionPanel) tabs.get(2)).getSummaryText());
     }
 
     @SuppressWarnings("unchecked")
@@ -181,10 +240,7 @@ public class CategoryViewTest extends BrowserlessTest {
                 .withCaption("Open section").single();
         Accordion accordion = $(Accordion.class).single();
 
-        // Click on Electronics via the TabSheet tester
-        Component component = accordion.getChildren()
-                .collect(Collectors.toList()).get(1);
-        test(component).click();
+        openAccordionPanel(accordion, "Electronics");
 
         assertEquals("Electronics", comboBox.getValue(),
                 "ComboBox should update to Electronics");
@@ -197,9 +253,7 @@ public class CategoryViewTest extends BrowserlessTest {
                 .withCaption("Open section").single();
         Accordion accordion = $(Accordion.class).single();
 
-        Component component = accordion.getChildren()
-                .collect(Collectors.toList()).get(2);
-        test(component).click();
+        openAccordionPanel(accordion, "Garden");
 
         assertEquals("Garden", comboBox.getValue(),
                 "ComboBox should update to Garden");
@@ -316,14 +370,14 @@ public class CategoryViewTest extends BrowserlessTest {
 
     @Test
     public void addCategoryButton_existsWithCorrectId() {
-        Button addButton = $(Button.class).id("add-category-btn");
+        Button addButton = findById("add-category-btn", Button.class);
         assertNotNull(addButton, "Add Category button should exist");
         assertEquals("Add Category", addButton.getText());
     }
 
     @Test
     public void addCategoryButton_initiallyHiddenWhenNotLoggedIn() {
-        Button addButton = $(Button.class).id("add-category-btn");
+        Button addButton = findById("add-category-btn", Button.class);
         assertNotNull(addButton, "Add Category button should exist");
         assertFalse(addButton.isVisible(),
                 "Add Category button should be hidden for guest users");
@@ -332,7 +386,7 @@ public class CategoryViewTest extends BrowserlessTest {
     @Test
     public void onLoginChange_showsAddCategoryButton_whenLoggedIn() {
         // Initially hidden
-        Button addButton = $(Button.class).id("add-category-btn");
+        Button addButton = findById("add-category-btn", Button.class);
         assertFalse(addButton.isVisible(),
                 "Add Category button should start hidden");
 
@@ -349,7 +403,7 @@ public class CategoryViewTest extends BrowserlessTest {
         // Simulate login first
         view.onLoginChange(
                 new LoginChangeEvent(true, "testuser", User.Role.USER));
-        Button addButton = $(Button.class).id("add-category-btn");
+        Button addButton = findById("add-category-btn", Button.class);
         assertTrue(addButton.isVisible(),
                 "Add Category button should be visible after login");
 
@@ -363,7 +417,7 @@ public class CategoryViewTest extends BrowserlessTest {
 
     @Test
     public void onLoginChange_togglesVisibilityOnRepeatedChanges() {
-        Button addButton = $(Button.class).id("add-category-btn");
+        Button addButton = findById("add-category-btn", Button.class);
         assertFalse(addButton.isVisible(), "Should start hidden");
 
         // Login
@@ -387,7 +441,7 @@ public class CategoryViewTest extends BrowserlessTest {
         view.onLoginChange(
                 new LoginChangeEvent(true, "testuser", User.Role.USER));
 
-        Button addButton = $(Button.class).id("add-category-btn");
+        Button addButton = findById("add-category-btn", Button.class);
         assertTrue(addButton.isVisible(),
                 "Add Category button should be visible");
 
@@ -405,7 +459,7 @@ public class CategoryViewTest extends BrowserlessTest {
         view.onLoginChange(
                 new LoginChangeEvent(true, "testuser", User.Role.USER));
 
-        Button addButton = $(Button.class).id("add-category-btn");
+        Button addButton = findById("add-category-btn", Button.class);
         assertTrue(addButton.isVisible(),
                 "Add Category button should be visible");
 
@@ -456,7 +510,8 @@ public class CategoryViewTest extends BrowserlessTest {
         localView.onLoginChange(
                 new LoginChangeEvent(true, "testuser", User.Role.USER));
 
-        Button addButton = $(Button.class).id("add-category-btn");
+        Button addButton = findById(localView, "add-category-btn",
+                Button.class);
         assertTrue(addButton.isVisible(),
                 "Add Category button should be visible after login");
 
@@ -483,7 +538,7 @@ public class CategoryViewTest extends BrowserlessTest {
         view.onLoginChange(
                 new LoginChangeEvent(true, "testuser", User.Role.USER));
 
-        Button addButton = $(Button.class).id("add-category-btn");
+        Button addButton = findById("add-category-btn", Button.class);
         test(addButton).click();
 
         // Leave name empty and click Save
@@ -501,7 +556,7 @@ public class CategoryViewTest extends BrowserlessTest {
         view.onLoginChange(
                 new LoginChangeEvent(true, "testuser", User.Role.USER));
 
-        Button addButton = $(Button.class).id("add-category-btn");
+        Button addButton = findById("add-category-btn", Button.class);
         test(addButton).click();
 
         // Set name shorter than 5 chars
@@ -524,7 +579,7 @@ public class CategoryViewTest extends BrowserlessTest {
         view.onLoginChange(
                 new LoginChangeEvent(true, "testuser", User.Role.USER));
 
-        Button addButton = $(Button.class).id("add-category-btn");
+        Button addButton = findById("add-category-btn", Button.class);
         test(addButton).click();
 
         assertNotNull($(Dialog.class).first(), "Dialog should be open");
@@ -607,14 +662,14 @@ public class CategoryViewTest extends BrowserlessTest {
 
     @Test
     public void editCategoryButton_existsWithCorrectId() {
-        Button editButton = $(Button.class).id("edit-category-btn");
+        Button editButton = findById("edit-category-btn", Button.class);
         assertNotNull(editButton, "Edit Category button should exist");
         assertEquals("Edit Category", editButton.getText());
     }
 
     @Test
     public void editCategoryButton_initiallyHidden() {
-        Button editButton = $(Button.class).id("edit-category-btn");
+        Button editButton = findById("edit-category-btn", Button.class);
         assertFalse(editButton.isVisible(),
                 "Edit Category button should be hidden initially");
     }
@@ -625,7 +680,7 @@ public class CategoryViewTest extends BrowserlessTest {
         view.onLoginChange(
                 new LoginChangeEvent(true, "testuser", User.Role.USER));
 
-        Button editButton = $(Button.class).id("edit-category-btn");
+        Button editButton = findById("edit-category-btn", Button.class);
         assertFalse(editButton.isVisible(),
                 "Edit Category button should be hidden for non-admin users");
     }
@@ -636,7 +691,7 @@ public class CategoryViewTest extends BrowserlessTest {
         view.onLoginChange(
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
 
-        Button editButton = $(Button.class).id("edit-category-btn");
+        Button editButton = findById("edit-category-btn", Button.class);
         assertTrue(editButton.isVisible(),
                 "Edit Category button should be visible for admin with selection");
     }
@@ -647,7 +702,7 @@ public class CategoryViewTest extends BrowserlessTest {
         view.onLoginChange(
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
 
-        Button editButton = $(Button.class).id("edit-category-btn");
+        Button editButton = findById("edit-category-btn", Button.class);
         assertTrue(editButton.isVisible(), "Should be visible for admin");
 
         // Logout
@@ -664,7 +719,7 @@ public class CategoryViewTest extends BrowserlessTest {
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
 
         // Click edit
-        Button editButton = $(Button.class).id("edit-category-btn");
+        Button editButton = findById("edit-category-btn", Button.class);
         test(editButton).click();
 
         // Verify dialog opens with "Edit Category" title
@@ -680,7 +735,7 @@ public class CategoryViewTest extends BrowserlessTest {
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
 
         // Click edit (default selection is "Books")
-        Button editButton = $(Button.class).id("edit-category-btn");
+        Button editButton = findById("edit-category-btn", Button.class);
         test(editButton).click();
 
         // Verify field is pre-filled with "Books"
@@ -701,7 +756,7 @@ public class CategoryViewTest extends BrowserlessTest {
         }).sum();
 
         // Click edit (default selection is "Books")
-        Button editButton = $(Button.class).id("edit-category-btn");
+        Button editButton = findById("edit-category-btn", Button.class);
         test(editButton).click();
 
         // Change the category name
@@ -764,7 +819,8 @@ public class CategoryViewTest extends BrowserlessTest {
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
 
         // Click edit (default selection is "Furniture")
-        Button editButton = $(Button.class).id("edit-category-btn");
+        Button editButton = findById(localView, "edit-category-btn",
+                Button.class);
         assertTrue(editButton.isVisible(), "Edit button should be visible");
         test(editButton).click();
 
@@ -788,15 +844,13 @@ public class CategoryViewTest extends BrowserlessTest {
         view.onLoginChange(
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
 
-        Button editButton = $(Button.class).id("edit-category-btn");
+        Button editButton = findById("edit-category-btn", Button.class);
         assertTrue(editButton.isVisible(),
                 "Edit button should be visible with default selection");
 
         // Switch to another tab — edit button should remain visible
         Accordion accordion = $(Accordion.class).single();
-        Component component = accordion.getChildren()
-                .collect(Collectors.toList()).get(1);
-        test(component).click();
+        openAccordionPanel(accordion, "Electronics");
 
         assertTrue(editButton.isVisible(),
                 "Edit button should still be visible after switching tabs");
@@ -810,12 +864,10 @@ public class CategoryViewTest extends BrowserlessTest {
 
         // Switch to "Electronics" tab
         Accordion accordion = $(Accordion.class).single();
-        Component component = accordion.getChildren()
-                .collect(Collectors.toList()).get(1);
-        test(component).click();
+        openAccordionPanel(accordion, "Electronics");
 
         // Click edit
-        Button editButton = $(Button.class).id("edit-category-btn");
+        Button editButton = findById("edit-category-btn", Button.class);
         test(editButton).click();
 
         // Verify field is pre-filled with "Electronics"
@@ -832,12 +884,10 @@ public class CategoryViewTest extends BrowserlessTest {
 
         // Switch to "Electronics" tab (index 1)
         Accordion accordion = $(Accordion.class).single();
-        Component component = accordion.getChildren()
-                .collect(Collectors.toList()).get(1);
-        test(component).click();
+        openAccordionPanel(accordion, "Electronics");
 
         // Click edit
-        Button editButton = $(Button.class).id("edit-category-btn");
+        Button editButton = findById("edit-category-btn", Button.class);
         test(editButton).click();
 
         // Change the category name
