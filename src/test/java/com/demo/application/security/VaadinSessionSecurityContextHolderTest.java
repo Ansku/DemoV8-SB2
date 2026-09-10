@@ -1,13 +1,13 @@
 package com.demo.application.security;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -17,7 +17,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 /**
  * Unit tests for {@link VaadinSessionSecurityContextHolder}.
  * <p>
- * These tests run without a real {@link com.vaadin.server.VaadinSession}, so
+ * These tests run without a real {@link com.vaadin.flow.server.VaadinSession}, so
  * they exercise the fallback paths that use
  * {@link SecurityContextHolder} directly. The VaadinSession-based paths
  * are covered indirectly by the UI unit tests that run with a mocked Vaadin
@@ -25,12 +25,12 @@ import org.springframework.security.core.context.SecurityContextHolder;
  */
 public class VaadinSessionSecurityContextHolderTest {
 
-    @Before
+    @BeforeEach
     public void setUp() {
         SecurityContextHolder.clearContext();
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         SecurityContextHolder.clearContext();
     }
@@ -45,9 +45,9 @@ public class VaadinSessionSecurityContextHolderTest {
 
         VaadinSessionSecurityContextHolder.setAuthentication(auth);
 
-        assertSame("Authentication should be in SecurityContextHolder",
-                auth,
-                SecurityContextHolder.getContext().getAuthentication());
+        assertSame(auth,
+                SecurityContextHolder.getContext().getAuthentication(),
+                "Authentication should be in SecurityContextHolder");
     }
 
     @Test
@@ -60,8 +60,8 @@ public class VaadinSessionSecurityContextHolderTest {
 
         VaadinSessionSecurityContextHolder.setAuthentication(null);
 
-        assertNull("Authentication should be cleared",
-                SecurityContextHolder.getContext().getAuthentication());
+        assertNull(SecurityContextHolder.getContext().getAuthentication(),
+                "Authentication should be cleared");
     }
 
     @Test
@@ -74,7 +74,7 @@ public class VaadinSessionSecurityContextHolderTest {
 
         Authentication stored = SecurityContextHolder.getContext()
                 .getAuthentication();
-        assertNotNull("Anonymous auth should be stored", stored);
+        assertNotNull(stored, "Anonymous auth should be stored");
         assertEquals("Guest", stored.getPrincipal());
     }
 
@@ -106,7 +106,8 @@ public class VaadinSessionSecurityContextHolderTest {
         Authentication result = VaadinSessionSecurityContextHolder
                 .getAuthentication();
 
-        assertSame("Should fall back to SecurityContextHolder", auth, result);
+        assertSame(auth, result,
+                "Should fall back to SecurityContextHolder");
     }
 
     @Test
@@ -115,7 +116,7 @@ public class VaadinSessionSecurityContextHolderTest {
         Authentication result = VaadinSessionSecurityContextHolder
                 .getAuthentication();
 
-        assertNull("Should return null when nothing is set", result);
+        assertNull(result, "Should return null when nothing is set");
     }
 
     @Test
@@ -128,7 +129,7 @@ public class VaadinSessionSecurityContextHolderTest {
         Authentication result = VaadinSessionSecurityContextHolder
                 .getAuthentication();
 
-        assertSame("Should return the auth that was set", auth, result);
+        assertSame(auth, result, "Should return the auth that was set");
     }
 
     // --- restoreSecurityContext ---
@@ -155,8 +156,9 @@ public class VaadinSessionSecurityContextHolderTest {
 
         VaadinSessionSecurityContextHolder.restoreSecurityContext();
 
-        assertSame("Existing auth should not be disturbed", auth,
-                SecurityContextHolder.getContext().getAuthentication());
+        assertSame(auth,
+                SecurityContextHolder.getContext().getAuthentication(),
+                "Existing auth should not be disturbed");
     }
 
     // --- setAuthentication + getAuthentication round-trip ---

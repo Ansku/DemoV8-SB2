@@ -2,6 +2,7 @@ target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+**/generated/
 
 ### STS ###
 .apt_generated
@@ -46,5 +47,4 @@ hs_err_pid*.log
 ### Local
 local/
 error-screenshots/
-styles.css
 *.cache

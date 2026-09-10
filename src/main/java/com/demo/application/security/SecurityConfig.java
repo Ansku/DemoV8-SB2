@@ -7,9 +7,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+
+import com.vaadin.flow.spring.security.VaadinSecurityConfigurer;
 
 /**
  * Minimal Spring Security configuration.
@@ -36,41 +36,25 @@ public class SecurityConfig {
     public WebSecurityCustomizer webSecurityCustomizer() {
         // Allow Vaadin static resources without passing through Spring
         // Security.
-        return (web) -> web.ignoring().antMatchers("/VAADIN/**", "/favicon.ico",
-                "/robots.txt", "/manifest.webmanifest", "/sw.js",
-                "/offline-page.html");
+        return (web) -> web.ignoring().requestMatchers("/VAADIN/**",
+                "/favicon.ico", "/robots.txt", "/manifest.webmanifest",
+                "/sw.js", "/offline-page.html");
     }
 
     @Bean
-    protected SecurityFilterChain filterChain(HttpSecurity http)
-            throws Exception {
-        // Vaadin 8 uses server-side sessions and UIDL requests.
-        // For this demo we keep everything permitted. Security is used mainly
-        // for identity storage.
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        // All of these aren't actually used in this demo, they are just
+        // commonly used in real applications and are included here for
+        // demonstration
         http.authorizeHttpRequests(
-                authz -> authz
-                        .antMatchers("/", "/login", "/error", "/UIDL/**",
-                                "/HEARTBEAT/**")
-                        .permitAll().anyRequest().permitAll());
+                auth -> auth.requestMatchers("/", "/login", "/error",
+                        "/UIDL/**", "/HEARTBEAT/**", "/images/**").permitAll());
+        // Default security for Vaadin.
+        http.with(VaadinSecurityConfigurer.vaadin(), vaadin -> {
+            // NO-OP;
+        });
 
-        // Vaadin 8 is not a typical REST app. In this demo, turning CSRF off
-        // keeps the framework bootstrap/UIDL flow working and avoids 403
-        // responses. Revisit if you add non-Vaadin endpoints with
-        // state-changing requests.
-        http.csrf(csrf -> csrf.disable());
-
-        LOGGER.info(
-                "spring_security_configured: mode=permit_all, csrf=disabled");
+        LOGGER.info("spring_security_configured");
         return http.build();
-    }
-
-    /**
-     * Provides a {@link BCryptPasswordEncoder} for hashing user passwords.
-     *
-     * @return the password encoder bean
-     */
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
     }
 }

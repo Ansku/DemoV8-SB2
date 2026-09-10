@@ -1,20 +1,20 @@
 package com.demo.application.logging;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.util.concurrent.atomic.AtomicReference;
 
-import javax.servlet.FilterChain;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -37,7 +37,7 @@ public class UserIdMdcFilterTest {
     private MockHttpServletRequest request;
     private MockHttpServletResponse response;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         filter = new UserIdMdcFilter();
         request = new MockHttpServletRequest();
@@ -46,7 +46,7 @@ public class UserIdMdcFilterTest {
         MDC.clear();
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         SecurityContextHolder.clearContext();
         MDC.clear();
@@ -66,8 +66,8 @@ public class UserIdMdcFilterTest {
 
         filter.doFilter(request, response, chain);
 
-        assertEquals("MDC userId during request should be the principal",
-                "alice", capturedUserId.get());
+        assertEquals("alice", capturedUserId.get(),
+                "MDC userId during request should be the principal");
     }
 
     @Test
@@ -83,8 +83,8 @@ public class UserIdMdcFilterTest {
 
         filter.doFilter(request, response, chain);
 
-        assertEquals("MDC userId for anonymous token should be Guest",
-                "Guest", capturedUserId.get());
+        assertEquals("Guest", capturedUserId.get(),
+                "MDC userId for anonymous token should be Guest");
     }
 
     @Test
@@ -97,8 +97,8 @@ public class UserIdMdcFilterTest {
 
         filter.doFilter(request, response, chain);
 
-        assertEquals("MDC userId should be Guest when no auth",
-                "Guest", capturedUserId.get());
+        assertEquals("Guest", capturedUserId.get(),
+                "MDC userId should be Guest when no auth");
     }
 
     @Test
@@ -112,8 +112,8 @@ public class UserIdMdcFilterTest {
 
         filter.doFilter(request, response, chain);
 
-        assertEquals("MDC userId should be Guest when principal is null",
-                "Guest", capturedUserId.get());
+        assertEquals("Guest", capturedUserId.get(),
+                "MDC userId should be Guest when principal is null");
     }
 
     @Test
@@ -127,8 +127,8 @@ public class UserIdMdcFilterTest {
 
         filter.doFilter(request, response, chain);
 
-        assertEquals("MDC userId should be Guest when principal is blank",
-                "Guest", capturedUserId.get());
+        assertEquals("Guest", capturedUserId.get(),
+                "MDC userId should be Guest when principal is blank");
     }
 
     // --- MDC cleanup after request ---
@@ -144,15 +144,13 @@ public class UserIdMdcFilterTest {
 
         filter.doFilter(request, response, chain);
 
-        assertNull("MDC userId must be cleared after request",
-                MDC.get("userId"));
-        assertNull("MDC ts must be cleared after request",
-                MDC.get("ts"));
+        assertNull(MDC.get("userId"),
+                "MDC userId must be cleared after request");
+        assertNull(MDC.get("ts"), "MDC ts must be cleared after request");
     }
 
     @Test
-    public void doFilter_clearsMdcAfterRuntimeException()
-            throws IOException, ServletException {
+    public void doFilter_clearsMdcAfterRuntimeException() {
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken("alice", "secret",
                         AuthorityUtils.createAuthorityList("ROLE_USER")));
@@ -160,34 +158,29 @@ public class UserIdMdcFilterTest {
         FilterChain chain = throwingChain(
                 new RuntimeException("simulated error"));
 
-        try {
-            filter.doFilter(request, response, chain);
-            fail("Expected RuntimeException to propagate");
-        } catch (RuntimeException expected) {
-            assertEquals("simulated error", expected.getMessage());
-        }
+        RuntimeException expected = assertThrows(RuntimeException.class,
+                () -> filter.doFilter(request, response, chain),
+                "Expected RuntimeException to propagate");
+        assertEquals("simulated error", expected.getMessage());
 
-        assertNull("MDC userId must be cleared even after exception",
-                MDC.get("userId"));
-        assertNull("MDC ts must be cleared even after exception",
-                MDC.get("ts"));
+        assertNull(MDC.get("userId"),
+                "MDC userId must be cleared even after exception");
+        assertNull(MDC.get("ts"),
+                "MDC ts must be cleared even after exception");
     }
 
     @Test
-    public void doFilter_clearsMdcAfterServletException()
-            throws IOException, ServletException {
+    public void doFilter_clearsMdcAfterServletException() {
         FilterChain chain = throwingServletExceptionChain(
                 new ServletException("servlet error"));
 
-        try {
-            filter.doFilter(request, response, chain);
-            fail("Expected ServletException to propagate");
-        } catch (ServletException expected) {
-            assertEquals("servlet error", expected.getMessage());
-        }
+        ServletException expected = assertThrows(ServletException.class,
+                () -> filter.doFilter(request, response, chain),
+                "Expected ServletException to propagate");
+        assertEquals("servlet error", expected.getMessage());
 
-        assertNull("MDC userId must be cleared even after ServletException",
-                MDC.get("userId"));
+        assertNull(MDC.get("userId"),
+                "MDC userId must be cleared even after ServletException");
     }
 
     // --- Long userId truncation ---
@@ -212,10 +205,10 @@ public class UserIdMdcFilterTest {
 
         filter.doFilter(request, response, chain);
 
-        assertEquals("Long userId should be truncated to 64 chars",
-                64, capturedUserId.get().length());
-        assertEquals("Truncated value should be first 64 chars",
-                longPrincipal.substring(0, 64), capturedUserId.get());
+        assertEquals(64, capturedUserId.get().length(),
+                "Long userId should be truncated to 64 chars");
+        assertEquals(longPrincipal.substring(0, 64), capturedUserId.get(),
+                "Truncated value should be first 64 chars");
     }
 
     @Test
@@ -237,8 +230,8 @@ public class UserIdMdcFilterTest {
 
         filter.doFilter(request, response, chain);
 
-        assertEquals("64-char userId should not be truncated",
-                exactPrincipal, capturedUserId.get());
+        assertEquals(exactPrincipal, capturedUserId.get(),
+                "64-char userId should not be truncated");
     }
 
     // --- Principal trimming ---
@@ -256,8 +249,8 @@ public class UserIdMdcFilterTest {
 
         filter.doFilter(request, response, chain);
 
-        assertEquals("MDC userId should be trimmed",
-                "alice", capturedUserId.get());
+        assertEquals("alice", capturedUserId.get(),
+                "MDC userId should be trimmed");
     }
 
     // --- Helper methods ---

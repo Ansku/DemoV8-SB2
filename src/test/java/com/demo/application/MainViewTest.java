@@ -1,9 +1,9 @@
 package com.demo.application;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -11,9 +11,9 @@ import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.AuthorityUtils;
@@ -25,6 +25,7 @@ import com.demo.application.security.UserIdentity;
 import com.demo.application.service.AppDataCache;
 import com.demo.application.service.MessageService;
 import com.demo.application.service.ProductDataService;
+import com.demo.application.service.UIDataCache;
 import com.demo.application.service.UserService;
 import com.demo.application.ui.MainView;
 import com.demo.application.ui.view.AboutView;
@@ -36,32 +37,60 @@ import com.demo.application.ui.view.MockProductView;
 import com.demo.application.ui.view.MockUserManagementView;
 import com.demo.application.ui.view.ProductView;
 import com.demo.application.ui.view.UserManagementView;
-import com.vaadin.server.ServiceException;
-import com.vaadin.testbench.uiunittest.UIUnitTest;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.Component;
-import com.vaadin.ui.CssLayout;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.UI;
+import com.vaadin.browserless.BrowserlessTest;
+import com.vaadin.browserless.internal.Routes;
+import com.vaadin.featurepack.ui.HorizontalLayout;
+import com.vaadin.featurepack.ui.Label;
+import com.vaadin.featurepack.util.V8Utils;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.html.Div;
 
 /**
  * UI unit tests (browserless tests for application logic) for {@link MainView}.
  */
-public class MainViewTest extends UIUnitTest {
+public class MainViewTest extends BrowserlessTest {
+
+    /**
+     * Disable Flow {@code @Route} auto-discovery for this test. Without this
+     * override, {@link BrowserlessTest} scans the classpath for
+     * {@code @Route}-annotated classes and {@code MockVaadin.setup(...)} then
+     * navigates to the empty path, which causes Flow to instantiate
+     * {@link MainView} via {@code DefaultInstantiator}/{@code ReflectTools}.
+     * That instantiation fails because {@code MainView} only has a constructor
+     * that takes a {@link UIDataCache} argument (provided by Spring in
+     * production) and not a public no-arg constructor.
+     * <p>
+     * Returning empty routes prevents the navigation step. The test then mounts
+     * the manually-built {@code MainView} directly via
+     * {@link V8Utils#setContent(Component, Component)}.
+     */
+    @Override
+    protected Routes discoverRoutes() {
+        return new Routes();
+    }
 
     private UI ui;
+    private UIDataCache uiDataCache;
     private AppDataCache appDataCache;
     private UserService userService;
     private User guestUser;
     private MainView mainView;
 
-    @Before
-    public void setUp() throws ServiceException {
-        ui = mockVaadin();
+    @BeforeEach
+    public void setUp() {
+        ui = UI.getCurrent();
         ProductDataService productDataService = mock(ProductDataService.class);
         userService = mock(UserService.class);
         appDataCache = mock(AppDataCache.class);
+        // Use a real UIDataCache (backed by a mocked AppDataCache) rather than
+        // mocking UIDataCache itself: MainView resolves the current
+        // username/role by delegating to UIDataCache, which in turn reads the
+        // Authentication set on SecurityContextHolder below. A fully mocked
+        // UIDataCache would always report Guest/logged-out regardless of the
+        // authentication the tests set up.
+        uiDataCache = new UIDataCache(appDataCache);
 
         when(appDataCache.getProductDataService())
                 .thenReturn(productDataService);
@@ -84,34 +113,28 @@ public class MainViewTest extends UIUnitTest {
                         AuthorityUtils.createAuthorityList("ROLE_GUEST")));
 
         mainView = createTestMainView();
-        ui.setContent(mainView);
+        V8Utils.setContent(ui, mainView);
     }
 
-    @After
-    @Override
+    @AfterEach
     public void tearDown() {
-        try {
-            SecurityContextHolder.clearContext();
-        } finally {
-            super.tearDown();
-        }
+        SecurityContextHolder.clearContext();
     }
 
     @Test
     public void attach_buildsNavigationAndShowsHelloByDefault() {
         HorizontalLayout navBar = $(HorizontalLayout.class).id("main-nav");
         assertNotNull(navBar);
-        assertEquals(
-                "Expected nav bar to contain version + 5 buttons + login layout",
-                7, navBar.getComponentCount());
+        assertEquals(7, navBar.getComponentCount(),
+                "Expected nav bar to contain version + 5 buttons + login layout");
 
         Label versionLabel = $(Label.class).id("nav-version");
-        assertEquals("V8 / SB2", versionLabel.getValue());
+        assertEquals("V25 / SB4", versionLabel.getValue());
 
         Label userLabel = $(Label.class).id("nav-user");
         assertEquals("User: Guest (GUEST)", userLabel.getValue());
 
-        CssLayout subViewContent = $(CssLayout.class).id("subview-content");
+        Div subViewContent = $(Div.class).id("subview-content");
         assertSingleSubviewOfType(subViewContent, HelloView.class);
 
         assertNotNull($(Button.class).id("nav-login"));
@@ -119,7 +142,7 @@ public class MainViewTest extends UIUnitTest {
 
     @Test
     public void clickingNavigationButtons_swapsSubviewContent() {
-        CssLayout subViewContent = $(CssLayout.class).id("subview-content");
+        Div subViewContent = $(Div.class).id("subview-content");
 
         test($(Button.class).id("nav-categories")).click();
         assertSingleSubviewOfType(subViewContent, CategoryView.class);
@@ -136,10 +159,11 @@ public class MainViewTest extends UIUnitTest {
 
     @Test
     public void usersButton_hiddenForGuest() {
-        Button usersBtn = $(Button.class).id("nav-users");
-        assertNotNull("Users button should exist in nav bar", usersBtn);
-        assertFalse("Users button should be hidden for Guest",
-                usersBtn.isVisible());
+        // $()-based queries only match effectively visible components, so a
+        // hidden button is asserted via non-existence rather than by finding
+        // it and checking isVisible().
+        assertFalse($(Button.class).withId("nav-users").exists(),
+                "Users button should be hidden for Guest");
     }
 
     @Test
@@ -152,12 +176,10 @@ public class MainViewTest extends UIUnitTest {
 
         // Re-create the MainView so it picks up the new security context
         mainView = createTestMainView();
-        ui.setContent(mainView);
+        V8Utils.setContent(ui, mainView);
 
-        Button usersBtn = $(Button.class).id("nav-users");
-        assertNotNull("Users button should exist in nav bar", usersBtn);
-        assertFalse("Users button should be hidden for regular USER",
-                usersBtn.isVisible());
+        assertFalse($(Button.class).withId("nav-users").exists(),
+                "Users button should be hidden for regular USER");
     }
 
     @Test
@@ -170,45 +192,60 @@ public class MainViewTest extends UIUnitTest {
 
         // Re-create the MainView so it picks up the new security context
         mainView = createTestMainView();
-        ui.setContent(mainView);
+        V8Utils.setContent(ui, mainView);
 
         Button usersBtn = $(Button.class).id("nav-users");
-        assertNotNull("Users button should exist in nav bar", usersBtn);
-        assertTrue("Users button should be visible for ADMIN",
-                usersBtn.isVisible());
+        assertNotNull(usersBtn, "Users button should exist in nav bar");
+        assertTrue(usersBtn.isVisible(),
+                "Users button should be visible for ADMIN");
     }
 
     private MainView createTestMainView() {
-        return new MainView(appDataCache) {
-            @Override
-            protected ProductView createProductView() {
-                return new MockProductView(appDataCache);
-            }
-
-            @Override
-            protected CategoryView createCategoryView() {
-                return new MockCategoryView(appDataCache);
-            }
-
-            @Override
-            protected UserManagementView createUserManagementView() {
-                return new MockUserManagementView(appDataCache);
-            }
-
-            @Override
-            protected AboutView createAboutView() {
-                return new MockAboutView(appDataCache);
-            }
-        };
+        return new TestMainView(uiDataCache);
     }
 
-    private void assertSingleSubviewOfType(CssLayout container,
+    /**
+     * Named, accessible subclass used by the tests. Must be a top-level or
+     * {@code public static} nested class (not an anonymous inner class) so that
+     * {@code BrowserlessTest}'s @Route auto-discovery / ServiceLoader step can
+     * load it without "service type not accessible to unnamed module" errors.
+     */
+    public static class TestMainView extends MainView {
+
+        private final UIDataCache uiDataCache;
+
+        public TestMainView(UIDataCache uiDataCache) {
+            super(uiDataCache);
+            this.uiDataCache = uiDataCache;
+        }
+
+        @Override
+        protected ProductView createProductView() {
+            return new MockProductView(uiDataCache);
+        }
+
+        @Override
+        protected CategoryView createCategoryView() {
+            return new MockCategoryView(uiDataCache);
+        }
+
+        @Override
+        protected UserManagementView createUserManagementView() {
+            return new MockUserManagementView(uiDataCache);
+        }
+
+        @Override
+        protected AboutView createAboutView() {
+            return new MockAboutView(uiDataCache);
+        }
+    }
+
+    private void assertSingleSubviewOfType(Div container,
             Class<? extends Component> expectedType) {
         assertEquals(1, container.getComponentCount());
-        Component onlyComponent = container.getComponent(0);
-        assertTrue(
+        Component onlyComponent = container.getComponentAt(0);
+        assertTrue(expectedType.isInstance(onlyComponent),
                 "Expected content to be " + expectedType.getSimpleName()
-                        + " but was " + onlyComponent.getClass().getName(),
-                expectedType.isInstance(onlyComponent));
+                        + " but was " + onlyComponent.getClass().getName());
     }
 }
