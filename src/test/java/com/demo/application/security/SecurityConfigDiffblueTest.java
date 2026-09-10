@@ -9,21 +9,21 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 public class SecurityConfigDiffblueTest {
   /**
-   * Test {@link SecurityConfig#passwordEncoder()}.
+   * Test {@link PasswordEncoderConfig#passwordEncoder()}.
    *
    * <ul>
-   *   <li>Given {@link SecurityConfig} (default constructor).
+   *   <li>Given {@link PasswordEncoderConfig} (default constructor).
    * </ul>
    *
-   * <p>Method under test: {@link SecurityConfig#passwordEncoder()}
+   * <p>Method under test: {@link PasswordEncoderConfig#passwordEncoder()}
    */
   @Test
   @ManagedByDiffblue
   @MethodsUnderTest({
-    "org.springframework.security.crypto.password.PasswordEncoder SecurityConfig.passwordEncoder()"
+    "org.springframework.security.crypto.password.PasswordEncoder PasswordEncoderConfig.passwordEncoder()"
   })
   public void testPasswordEncoder_givenSecurityConfig() {
     // Arrange, Act and Assert
-    assertTrue(new SecurityConfig().passwordEncoder() instanceof BCryptPasswordEncoder);
+    assertTrue(new PasswordEncoderConfig().passwordEncoder() instanceof BCryptPasswordEncoder);
   }
 }

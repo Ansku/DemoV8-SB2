@@ -1,12 +1,10 @@
 package com.demo.application.security;
 
-import static com.demo.application.security.VaadinSessionSecurityContextHolder.SESSION_AUTH_KEY;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import com.vaadin.server.VaadinSession;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,13 +28,11 @@ public class VaadinSessionSecurityContextHolderTest {
     @BeforeEach
     public void setUp() {
         SecurityContextHolder.clearContext();
-        VaadinSession.getCurrent().setAttribute(SESSION_AUTH_KEY, null);
     }
 
     @AfterEach
     public void tearDown() {
         SecurityContextHolder.clearContext();
-        VaadinSession.getCurrent().setAttribute(SESSION_AUTH_KEY, null);
     }
 
     // --- setAuthentication ---
