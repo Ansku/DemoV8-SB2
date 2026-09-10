@@ -358,6 +358,14 @@ public class CategoryView extends VerticalLayout
         Optional<Component> firstMatch = filtered.findFirst();
         firstMatch.ifPresent(component -> {
             accordion.open((AccordionPanel) component);
+            // Accordion.open() only sets the server-side "opened" property;
+            // the OpenedChangeEvent that would normally update
+            // selectedCategory only fires for client-originated changes
+            // (e.g. the user clicking a panel directly), not for this
+            // programmatic open. Update it here too so selection state stays
+            // correct when triggered via the ComboBox or a data set refresh.
+            selectedCategory = findCategoryByName(caption);
+            editCategoryButton.setVisible(selectedCategory != null && isAdmin());
         });
     }
 

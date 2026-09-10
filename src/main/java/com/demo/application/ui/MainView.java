@@ -30,7 +30,6 @@ import com.vaadin.featurepack.ui.Label;
 import com.vaadin.featurepack.ui.Vaadin8ComboBox;
 import com.vaadin.featurepack.ui.VerticalLayout;
 import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.Text;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.notification.Notification;
@@ -231,12 +230,6 @@ public class MainView extends VerticalLayout {
     }
 
     private Component createLoginPopupContent() {
-        if (isLoggedIn()) {
-            // Logged in: button logs out directly
-            loginGuest();
-            refreshLoginStatus();
-            new Text("Logged out.");
-        }
         VerticalLayout popupContent = new VerticalLayout();
         popupContent.setMargin(true);
         popupContent.setSpacing(true);
