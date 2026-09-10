@@ -1,10 +1,12 @@
 package com.demo.application.security;
 
+import static com.demo.application.security.VaadinSessionSecurityContextHolder.SESSION_AUTH_KEY;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 
+import com.vaadin.server.VaadinSession;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -28,11 +30,13 @@ public class VaadinSessionSecurityContextHolderTest {
     @Before
     public void setUp() {
         SecurityContextHolder.clearContext();
+        VaadinSession.getCurrent().setAttribute(SESSION_AUTH_KEY, null);
     }
 
     @After
     public void tearDown() {
         SecurityContextHolder.clearContext();
+        VaadinSession.getCurrent().setAttribute(SESSION_AUTH_KEY, null);
     }
 
     // --- setAuthentication ---
