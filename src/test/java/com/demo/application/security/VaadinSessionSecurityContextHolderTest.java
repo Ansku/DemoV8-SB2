@@ -136,6 +136,29 @@ public class VaadinSessionSecurityContextHolderTest {
         assertSame(auth, result, "Should return the auth that was set");
     }
 
+    @Test
+    public void getAuthentication_withVaadinSessionStoredAuth_returnsStoredAuthDirectly() {
+        // A VaadinSession with a stored Authentication should be preferred
+        // over whatever is in the thread-local SecurityContextHolder.
+        Authentication sessionAuth = new UsernamePasswordAuthenticationToken(
+                "frank", "secret",
+                AuthorityUtils.createAuthorityList("ROLE_USER"));
+        Authentication threadLocalAuth = new UsernamePasswordAuthenticationToken(
+                "someone-else", "secret",
+                AuthorityUtils.createAuthorityList("ROLE_ADMIN"));
+        SecurityContextHolder.getContext()
+                .setAuthentication(threadLocalAuth);
+
+        VaadinSession session = mock(VaadinSession.class);
+        when(session.getAttribute(SESSION_AUTH_KEY)).thenReturn(sessionAuth);
+        VaadinSession.setCurrent(session);
+
+        Authentication result = VaadinSessionSecurityContextHolder
+                .getAuthentication();
+
+        assertSame(sessionAuth, result,
+                "Should return the auth stored in the VaadinSession");
+    }
     // --- restoreSecurityContext ---
 
     @Test
@@ -165,6 +188,33 @@ public class VaadinSessionSecurityContextHolderTest {
                 "Existing auth should not be disturbed");
     }
 
+    @Test
+    public void restoreSecurityContext_withStoredAuth_restoresIntoSecurityContextHolder() {
+        Authentication stored = new UsernamePasswordAuthenticationToken(
+                "eve", "secret",
+                AuthorityUtils.createAuthorityList("ROLE_USER"));
+        VaadinSession session = mock(VaadinSession.class);
+        when(session.getAttribute(SESSION_AUTH_KEY)).thenReturn(stored);
+        VaadinSession.setCurrent(session);
+
+        VaadinSessionSecurityContextHolder.restoreSecurityContext();
+
+        assertSame(stored,
+                SecurityContextHolder.getContext().getAuthentication(),
+                "Stored authentication should be restored");
+    }
+
+    @Test
+    public void restoreSecurityContext_sessionWithoutStoredAuth_doesNotChangeSecurityContextHolder() {
+        VaadinSession session = mock(VaadinSession.class);
+        when(session.getAttribute(SESSION_AUTH_KEY)).thenReturn(null);
+        VaadinSession.setCurrent(session);
+
+        VaadinSessionSecurityContextHolder.restoreSecurityContext();
+
+        assertNull(SecurityContextHolder.getContext().getAuthentication(),
+                "No authentication should be set when nothing is stored");
+    }
     // --- setAuthentication + getAuthentication round-trip ---
 
     @Test

@@ -159,6 +159,35 @@ public class ProductDataServiceTest {
         verify(productRepository).save(product);
     }
 
+    @Test
+    public void updateProduct_updatesExistingProduct() {
+        Product existing = createProduct(1L, "Old Name");
+        Product update = createProduct(1L, "New Name");
+        when(productRepository.findById(1L)).thenReturn(Optional.of(existing));
+
+        Product result = service.updateProduct(update);
+
+        // confirm that the returned instance is the one that findById returned
+        assertSame(existing, result);
+        assertEquals("New Name", result.getProductName());
+        verify(productRepository).findById(1L);
+        verify(productRepository).save(existing);
+    }
+
+    @Test
+    public void updateProduct_throwsWhenExistingNotFound() {
+        Product update = createProduct(99L, "New Name");
+        when(productRepository.findById(99L)).thenReturn(Optional.empty());
+
+        try {
+            assertThrows(IllegalArgumentException.class,
+                    () -> service.updateProduct(update));
+        } finally {
+            verify(productRepository).findById(99L);
+            // confirm that save was NOT called
+            verify(productRepository, never()).save(any(Product.class));
+        }
+    }
     // ---------------------------------------------------------------
     // getProductById
     // ---------------------------------------------------------------
@@ -344,6 +373,22 @@ public class ProductDataServiceTest {
         verify(categoryRepository).findById(1L);
     }
 
+    @Test
+    public void updateCategory_throwsWhenExistingNotFound() {
+        Category update = createCategory(99L, "Science");
+        when(categoryRepository.findAll()).thenReturn(Collections.emptyList());
+        when(categoryRepository.findById(99L)).thenReturn(Optional.empty());
+
+        try {
+            assertThrows(IllegalArgumentException.class,
+                    () -> service.updateCategory(update));
+        } finally {
+            verify(categoryRepository).findAll();
+            verify(categoryRepository).findById(99L);
+            // confirm that save was NOT called
+            verify(categoryRepository, never()).save(any(Category.class));
+        }
+    }
     // ---------------------------------------------------------------
     // deleteCategory — cascading removal
     // ---------------------------------------------------------------
@@ -470,6 +515,44 @@ public class ProductDataServiceTest {
         assertEquals(1, result.size());
         assertTrue(result.contains(found));
         verify(categoryRepository, times(2)).findById(any(Long.class));
+    }
+
+    // ---------------------------------------------------------------
+    // getCategoryByName
+    // ---------------------------------------------------------------
+
+    @Test
+    public void getCategoryByName_rejectsNullName() {
+        try {
+            assertThrows(NullPointerException.class,
+                    () -> service.getCategoryByName(null));
+        } finally {
+            verify(categoryRepository, never()).findAll();
+        }
+    }
+
+    @Test
+    public void getCategoryByName_returnsMatchingCategory() {
+        Category fiction = createCategory(1L, "Fiction");
+        Category romance = createCategory(2L, "Romance");
+        when(categoryRepository.findAll())
+                .thenReturn(Arrays.asList(fiction, romance));
+
+        Category result = service.getCategoryByName("Romance");
+
+        assertSame(romance, result);
+        verify(categoryRepository).findAll();
+    }
+
+    @Test
+    public void getCategoryByName_returnsNullWhenNotFound() {
+        Category fiction = createCategory(1L, "Fiction");
+        when(categoryRepository.findAll()).thenReturn(Arrays.asList(fiction));
+
+        Category result = service.getCategoryByName("Missing");
+
+        assertNull(result);
+        verify(categoryRepository).findAll();
     }
 
     // ---------------------------------------------------------------
