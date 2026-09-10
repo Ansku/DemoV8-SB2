@@ -3,6 +3,9 @@ package com.demo.application.ui.view;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,21 +14,24 @@ import com.demo.application.data.Category;
 import com.demo.application.data.User;
 import com.demo.application.service.AppDataCache;
 import com.demo.application.service.ProductDataService;
+import com.demo.application.service.UIDataCache;
 import com.demo.application.ui.AppDataBroadcaster;
 import com.demo.application.ui.AppDataBroadcaster.DataChangeListener;
 import com.demo.application.ui.AppDataBroadcaster.EntityType;
-import com.demo.application.ui.AppUI;
-import com.vaadin.shared.ui.ContentMode;
-import com.vaadin.ui.Accordion;
-import com.vaadin.ui.Alignment;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.ComboBox;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.Layout;
-import com.vaadin.ui.Notification;
-import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.featurepack.shared.ui.ContentMode;
+import com.vaadin.featurepack.ui.Alignment;
+import com.vaadin.featurepack.ui.HorizontalLayout;
+import com.vaadin.featurepack.ui.Label;
+import com.vaadin.featurepack.ui.Vaadin8ComboBox;
+import com.vaadin.featurepack.ui.VerticalLayout;
+import com.vaadin.featurepack.util.V8Utils;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.accordion.Accordion;
+import com.vaadin.flow.component.accordion.AccordionPanel;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
 
 /**
  * Category view that displays categories in an Accordion with a ComboBox for
@@ -38,12 +44,13 @@ public class CategoryView extends VerticalLayout
             .getLogger(CategoryView.class);
 
     private DataSet currentDataSet = DataSet.MOCK;
-    private final List<Category> mockCategories;
-    private final AppDataCache appDataCache;
+    private transient final List<Category> mockCategories;
+    private transient final AppDataCache appDataCache;
+    private transient final UIDataCache uiDataCache;
     private ProductDataService productDataService;
 
     private Accordion accordion;
-    private ComboBox<String> select;
+    private Vaadin8ComboBox<String> select;
     private Button switchDataButton;
     private Button addCategoryButton;
     private Button editCategoryButton;
@@ -80,21 +87,21 @@ public class CategoryView extends VerticalLayout
     /**
      * Creates a new CategoryView.
      *
-     * @param appDataCache
-     *            the shared application data cache
+     * @param uiDataCache
+     *            the shared UI data cache
      */
-    public CategoryView(AppDataCache appDataCache) {
+    public CategoryView(UIDataCache uiDataCache) {
         super();
         setMargin(false);
 
-        this.appDataCache = appDataCache;
+        this.uiDataCache = uiDataCache;
+        appDataCache = uiDataCache.getAppDataCache();
         productDataService = appDataCache.getProductDataService();
         mockCategories = createMockCategories();
     }
 
     @Override
     public void attach() {
-        super.attach();
         currentDataSet = getRememberedDataSet();
         init();
         // Ensure the login status is correct when the view is attached
@@ -106,24 +113,23 @@ public class CategoryView extends VerticalLayout
     @Override
     public void detach() {
         AppDataBroadcaster.unregister(broadcastListener);
-        super.detach();
     }
 
     private void init() {
-        removeAllComponents();
+        removeAll();
 
-        addComponent(new Label(
+        add(new Label(
                 "Welcome to the Categories view!<br>"
                         + "Admin and Super users can edit the categories.",
                 ContentMode.HTML));
 
         // Accordion with category tabs
         accordion = new Accordion();
-        addComponent(accordion);
+        add(accordion);
 
         // ComboBox for section navigation
-        select = new ComboBox<>();
-        select.setCaption("Open section");
+        select = new Vaadin8ComboBox<>();
+        select.setLabel("Open section");
 
         // Button to toggle between mock and database data
         switchDataButton = new Button("Switch data set");
@@ -134,14 +140,14 @@ public class CategoryView extends VerticalLayout
         addCategoryButton.setVisible(isLoggedIn());
         addCategoryButton.addClickListener(event -> {
             if (!isLoggedIn()) {
-                Notification.show("You must be logged in to add a category.",
-                        Notification.Type.WARNING_MESSAGE);
+                Notification.show("You must be logged in to add a category.")
+                        .addThemeVariants(NotificationVariant.LUMO_WARNING);
                 addCategoryButton.setVisible(false);
                 return;
             }
             AddCategoryDialog dialog = new AddCategoryDialog(
                     category -> addCategoryToCurrentDataSet(category));
-            UI.getCurrent().addWindow(dialog);
+            V8Utils.addWindow(UI.getCurrent(), dialog);
         });
 
         editCategoryButton = new Button("Edit Category");
@@ -155,7 +161,7 @@ public class CategoryView extends VerticalLayout
                     category -> updateCategoryInCurrentDataSet(selectedCategory,
                             category),
                     selectedCategory);
-            UI.getCurrent().addWindow(dialog);
+            V8Utils.addWindow(UI.getCurrent(), dialog);
         });
 
         HorizontalLayout controlBar = new HorizontalLayout(select,
@@ -166,9 +172,9 @@ public class CategoryView extends VerticalLayout
                 Alignment.BOTTOM_LEFT);
         controlBar.setComponentAlignment(editCategoryButton,
                 Alignment.BOTTOM_LEFT);
-        addComponent(controlBar);
+        add(controlBar);
 
-        addComponent(new Label("Click 'Switch data set' to load from the "
+        add(new Label("Click 'Switch data set' to load from the "
                 + "database, and click again to toggle back to the default "
                 + "data set.<br>"
                 + "Data set selection persists between views (this and "
@@ -193,23 +199,19 @@ public class CategoryView extends VerticalLayout
                 editCategoryButton.setVisible(false);
                 return;
             }
-            int tabIndex = findTabIndex(value);
-            if (tabIndex >= 0) {
-                accordion.setSelectedTab(tabIndex);
-            }
+            selectTab(value);
         });
 
         // Update ComboBox when Accordion tab changes
-        accordion.addSelectedTabChangeListener(event -> {
-            int selectedIndex = findSelectedTabIndex();
-            if (selectedIndex >= 0
-                    && selectedIndex < accordion.getComponentCount()) {
-                String caption = accordion.getTab(selectedIndex).getCaption();
+        accordion.addOpenedChangeListener(event -> {
+            accordion.getOpenedPanel().ifPresentOrElse(panel -> {
+                String caption = panel.getSummaryText();
                 select.setValue(caption);
                 selectedCategory = findCategoryByName(caption);
-            } else {
+            }, () -> {
+                select.setValue("");
                 selectedCategory = null;
-            }
+            });
             editCategoryButton
                     .setVisible(selectedCategory != null && isAdmin());
         });
@@ -243,7 +245,7 @@ public class CategoryView extends VerticalLayout
      * the browser.
      */
     private void onCategoryDataChanged() {
-        final UI ui = getUI();
+        final UI ui = getUI().orElse(null);
         if (ui == null) {
             return;
         }
@@ -305,12 +307,14 @@ public class CategoryView extends VerticalLayout
      *            the categories to display as accordion tabs
      */
     private void populateAccordion(List<Category> categories) {
-        accordion.removeAllComponents();
+        accordion.getChildren().collect(Collectors.toList()).forEach(e -> {
+            accordion.remove(e);
+        });
         for (Category category : categories) {
             String name = category.getName();
-            Layout content = new VerticalLayout(
+            VerticalLayout content = new VerticalLayout(
                     new Label("This is dummy content for " + name + "."));
-            accordion.addTab(content, name);
+            accordion.add(name, content);
         }
     }
 
@@ -339,37 +343,30 @@ public class CategoryView extends VerticalLayout
     }
 
     /**
-     * Finds the tab index matching the given caption.
+     * Selects the AccordionPanel matching the given caption. If no match is
+     * found, the selection is not changed.
      *
      * @param caption
      *            the tab caption to search for
-     * @return the zero-based index, or -1 if not found
      */
-    private int findTabIndex(String caption) {
-        for (int i = 0; i < accordion.getComponentCount(); i++) {
-            if (caption.equals(accordion.getTab(i).getCaption())) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    /**
-     * Returns the zero-based index of the currently selected accordion tab.
-     *
-     * @return the selected tab index, or -1 if none is selected
-     */
-    private int findSelectedTabIndex() {
-        if (accordion.getSelectedTab() == null) {
-            return -1;
-        }
-        for (int i = 0; i < accordion.getComponentCount(); i++) {
-            if (accordion.getTab(i).getComponent() == accordion
-                    .getSelectedTab()) {
-                return i;
-            }
-        }
-        return -1;
+    private void selectTab(String caption) {
+        Stream<Component> children = accordion.getChildren();
+        Stream<Component> filtered = children.filter(e -> {
+            return e instanceof AccordionPanel
+                    && caption.equals(((AccordionPanel) e).getSummaryText());
+        });
+        Optional<Component> firstMatch = filtered.findFirst();
+        firstMatch.ifPresent(component -> {
+            accordion.open((AccordionPanel) component);
+            // Accordion.open() only sets the server-side "opened" property;
+            // the OpenedChangeEvent that would normally update
+            // selectedCategory only fires for client-originated changes
+            // (e.g. the user clicking a panel directly), not for this
+            // programmatic open. Update it here too so selection state stays
+            // correct when triggered via the ComboBox or a data set refresh.
+            selectedCategory = findCategoryByName(caption);
+            editCategoryButton.setVisible(selectedCategory != null && isAdmin());
+        });
     }
 
     /**
@@ -410,9 +407,10 @@ public class CategoryView extends VerticalLayout
                 appDataCache.refreshCategories();
             } catch (Exception exception) {
                 LOGGER.error("add_category_persist_failed", exception);
-                Notification.show(
-                        "Failed to save category: " + exception.getMessage(),
-                        Notification.Type.ERROR_MESSAGE);
+                Notification
+                        .show("Failed to save category: "
+                                + exception.getMessage())
+                        .addThemeVariants(NotificationVariant.LUMO_ERROR);
             }
         } else {
             mockCategories.add(category);
@@ -453,9 +451,10 @@ public class CategoryView extends VerticalLayout
                 appDataCache.refreshCategoriesAndProducts();
             } catch (Exception exception) {
                 LOGGER.error("edit_category_persist_failed", exception);
-                Notification.show(
-                        "Failed to update category: " + exception.getMessage(),
-                        Notification.Type.ERROR_MESSAGE);
+                Notification
+                        .show("Failed to update category: "
+                                + exception.getMessage())
+                        .addThemeVariants(NotificationVariant.LUMO_ERROR);
             }
         } else {
             // For mock data, find and replace the category in the list.
@@ -496,25 +495,30 @@ public class CategoryView extends VerticalLayout
 
     /**
      * Returns the remembered {@link DataSet} from the current UI, shared across
-     * all views. Can be overridden in tests where no {@link AppUI} is
+     * all views. Can be overridden in tests where no {@link UIDataCache} is
      * available.
      *
      * @return the active data set, or {@link DataSet#MOCK} for a fresh UI
      */
     protected DataSet getRememberedDataSet() {
-        return ((AppUI) getUI()).getActiveDataSet();
+        if (uiDataCache != null) {
+            return uiDataCache.getActiveDataSet();
+        }
+        return null;
     }
 
     /**
      * Stores the active {@link DataSet} in the current UI so that all views
      * share the same data source. Can be overridden in tests where no
-     * {@link AppUI} is available.
+     * {@link UIDataCache} is available.
      *
      * @param dataSet
      *            the data set to remember
      */
     protected void setRememberedDataSet(DataSet dataSet) {
-        ((AppUI) getUI()).setActiveDataSet(dataSet);
+        if (uiDataCache != null) {
+            uiDataCache.setActiveDataSet(dataSet);
+        }
     }
 
     /**
@@ -523,8 +527,11 @@ public class CategoryView extends VerticalLayout
      *
      * @return {@code true} if the current user is authenticated
      */
-    public boolean isLoggedIn() {
-        return ((AppUI) getUI()).isLoggedIn();
+    protected boolean isLoggedIn() {
+        if (uiDataCache != null) {
+            return uiDataCache.isLoggedIn();
+        }
+        return false;
     }
 
     /**
@@ -532,8 +539,11 @@ public class CategoryView extends VerticalLayout
      *
      * @return {@code true} if the current user is an admin
      */
-    public boolean isAdmin() {
-        return ((AppUI) getUI()).isAdmin();
+    protected boolean isAdmin() {
+        if (uiDataCache != null) {
+            return uiDataCache.isAdmin();
+        }
+        return false;
     }
 
     /** {@inheritDoc} */
