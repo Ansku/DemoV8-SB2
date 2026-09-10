@@ -12,6 +12,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 
@@ -23,6 +24,7 @@ import com.demo.application.service.AppDataCache;
 import com.demo.application.service.UIDataCache;
 import com.demo.application.service.UserService;
 import com.vaadin.browserless.BrowserlessTest;
+import com.vaadin.browserless.internal.Routes;
 import com.vaadin.featurepack.ui.Label;
 import com.vaadin.featurepack.util.V8Utils;
 import com.vaadin.flow.component.UI;
@@ -37,6 +39,17 @@ import com.vaadin.flow.server.ServiceException;
  * UI unit tests for {@link UserManagementView}.
  */
 public class UserManagementViewTest extends BrowserlessTest {
+
+    /**
+     * Disable Flow {@code @Route} auto-discovery; without this,
+     * {@code MockVaadin.setup(...)} navigates to the empty path and Flow tries
+     * to instantiate the @code @Route -annotated {@link com.demo.application.ui.MainView},
+     * which has no public no-arg constructor.
+     */
+    @Override
+    protected Routes discoverRoutes() {
+        return new Routes();
+    }
 
     private UI ui;
     private UIDataCache uiDataCache;
@@ -62,8 +75,8 @@ public class UserManagementViewTest extends BrowserlessTest {
         regularUser = new User(2L, "johndoe", "johndoe", User.Role.USER);
         guestUser = new User(3L, "Guest", "", User.Role.GUEST);
 
-        when(userService.getAllUsers())
-                .thenReturn(Arrays.asList(adminUser, regularUser, guestUser));
+        when(userService.getAllUsers()).thenReturn(new ArrayList<>(
+                Arrays.asList(adminUser, regularUser, guestUser)));
 
         view = new MockUserManagementView(uiDataCache);
         view.setAdmin(true);
@@ -148,9 +161,8 @@ public class UserManagementViewTest extends BrowserlessTest {
                 "Access denied message should mention administrator");
 
         // Grid should not be present
-        @SuppressWarnings("unchecked")
-        Grid<User> grid = $(Grid.class).first();
-        assertNull(grid, "Grid should not be present for non-admin");
+        assertFalse($(Grid.class).exists(),
+                "Grid should not be present for non-admin");
     }
 
     @Test
@@ -238,7 +250,7 @@ public class UserManagementViewTest extends BrowserlessTest {
 
         int rowIndex = -1;
         for (int i = 0; i < test(grid).size(); i++) {
-            User row = test(grid).getRow(0);
+            User row = test(grid).getRow(i);
             if (row.equals(regularUser)) {
                 rowIndex = i;
                 break;
@@ -278,7 +290,7 @@ public class UserManagementViewTest extends BrowserlessTest {
 
         int rowIndex = -1;
         for (int i = 0; i < test(grid).size(); i++) {
-            User row = test(grid).getRow(0);
+            User row = test(grid).getRow(i);
             if (row.equals(regularUser)) {
                 rowIndex = i;
                 break;
@@ -312,7 +324,7 @@ public class UserManagementViewTest extends BrowserlessTest {
 
         int rowIndex = -1;
         for (int i = 0; i < test(grid).size(); i++) {
-            User row = test(grid).getRow(0);
+            User row = test(grid).getRow(i);
             if (row.equals(adminUser)) {
                 rowIndex = i;
                 break;
@@ -359,7 +371,7 @@ public class UserManagementViewTest extends BrowserlessTest {
 
         int rowIndex = -1;
         for (int i = 0; i < test(grid).size(); i++) {
-            User row = test(grid).getRow(0);
+            User row = test(grid).getRow(i);
             if (row.equals(xssUser)) {
                 rowIndex = i;
                 break;
@@ -367,9 +379,12 @@ public class UserManagementViewTest extends BrowserlessTest {
         }
         assertTrue(rowIndex >= 0, "New user should be found in grid");
 
-        String rendered = test(grid)
-                .getCellComponent(rowIndex, "username-column").getElement()
-                .getText();
+        // The username column is a plain text (ColumnPathRenderer) column,
+        // not a ComponentRenderer, so its rendered text is read via
+        // getCellText(row, columnIndex) rather than getCellComponent(...).
+        int usernameColumnIndex = grid.getColumns().indexOf(usernameColumn);
+        String rendered = test(grid).getCellText(rowIndex,
+                usernameColumnIndex);
 
         assertFalse(rendered.contains("<script>"),
                 "Rendered username should not contain <script> tag");
@@ -395,12 +410,11 @@ public class UserManagementViewTest extends BrowserlessTest {
                 "Access denied label should be shown for guest");
 
         // No grid should be present at all
-        @SuppressWarnings("unchecked")
-        Grid<User> grid = $(Grid.class).first();
-        assertNull(grid, "Grid should not be present for guest");
+        assertFalse($(Grid.class).exists(),
+                "Grid should not be present for guest");
 
         // No buttons should be present
-        Button anyButton = $(Button.class).first();
-        assertNull(anyButton, "No buttons should be present for guest");
+        assertFalse($(Button.class).exists(),
+                "No buttons should be present for guest");
     }
 }

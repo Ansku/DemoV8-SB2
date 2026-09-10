@@ -33,6 +33,7 @@ import com.demo.application.service.ProductDataService;
 import com.demo.application.service.UIDataCache;
 import com.demo.application.service.UserService;
 import com.vaadin.browserless.BrowserlessTest;
+import com.vaadin.browserless.internal.Routes;
 import com.vaadin.featurepack.ui.HorizontalLayout;
 import com.vaadin.featurepack.ui.Label;
 import com.vaadin.featurepack.ui.Vaadin8ComboBox;
@@ -44,6 +45,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.charts.Chart;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.grid.HeaderRow;
 import com.vaadin.flow.component.splitlayout.SplitLayout;
 import com.vaadin.flow.component.textfield.TextField;
 
@@ -51,6 +53,17 @@ import com.vaadin.flow.component.textfield.TextField;
  * UI unit tests for {@link ProductView}.
  */
 public class ProductViewTest extends BrowserlessTest {
+
+    /**
+     * Disable Flow {@code @Route} auto-discovery; without this,
+     * {@code MockVaadin.setup(...)} navigates to the empty path and Flow tries
+     * to instantiate the {@code @Route} -annotated {@link com.demo.application.ui.MainView},
+     * which has no public no-arg constructor.
+     */
+    @Override
+    protected Routes discoverRoutes() {
+        return new Routes();
+    }
 
     private UI ui;
     private ProductDataService productDataService;
@@ -79,6 +92,32 @@ public class ProductViewTest extends BrowserlessTest {
 
         view = new MockProductView(uiDataCache);
         V8Utils.setContent(ui, view);
+    }
+
+    /**
+     * Finds a component by id within {@link #view}'s component tree,
+     * regardless of visibility.
+     * <p>
+     * {@code $()} queries only match effectively visible components, so they
+     * can't be used to obtain a reference to a button that starts hidden
+     * (e.g. before login) in order to check/toggle its visibility later.
+     */
+    private <T extends Component> T findById(String id, Class<T> type) {
+        return findById(view, id, type);
+    }
+
+    private <T extends Component> T findById(Component root, String id,
+            Class<T> type) {
+        if (id.equals(root.getId().orElse(null)) && type.isInstance(root)) {
+            return type.cast(root);
+        }
+        for (Component child : root.getChildren().toList()) {
+            T found = findById(child, id, type);
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
     }
 
     @Test
@@ -125,8 +164,15 @@ public class ProductViewTest extends BrowserlessTest {
     public void grid_columnCaptionsAreCorrect() {
         @SuppressWarnings("unchecked")
         Grid<Product> grid = $(Grid.class).id("products-grid");
+        // Column.setHeader(String) (used by ProductView) sets the text on
+        // the default header row's cell, not on Column's own headerText
+        // field, so getHeaderText() (and the tester's getHeaderCell(...),
+        // which just delegates to it) always returns null; read the header
+        // row's cell text directly instead.
+        HeaderRow headerRow = grid.getHeaderRows().get(0);
         List<String> captions = new ArrayList<>();
-        grid.getColumns().forEach(col -> captions.add(col.getHeaderText()));
+        grid.getColumns()
+                .forEach(col -> captions.add(headerRow.getCell(col).getText()));
 
         assertTrue(captions.contains("Product Name"),
                 "Should have Product Name column");
@@ -246,9 +292,11 @@ public class ProductViewTest extends BrowserlessTest {
         assertFalse(grid.isDetailsVisible(firstItem),
                 "Details should not be visible initially");
 
-        // Simulate item click to open details
-        Component cell = test(grid).getCellComponent(0, 0);
-        test(cell).click();
+        // Simulate item click to open details. ProductView reacts to
+        // Grid.addItemClickListener (a row click), not a per-cell
+        // ComponentRenderer, so the click must be simulated via
+        // GridTester#clickRow rather than getCellComponent(...).click().
+        test(grid).clickRow(0);
 
         assertTrue(grid.isDetailsVisible(firstItem),
                 "Details should be visible after click");
@@ -261,13 +309,12 @@ public class ProductViewTest extends BrowserlessTest {
         Product firstItem = test(grid).getRow(0);
 
         // Open details
-        Component cell = test(grid).getCellComponent(0, 0);
-        test(cell).click();
+        test(grid).clickRow(0);
         assertTrue(grid.isDetailsVisible(firstItem),
                 "Details should be visible after first click");
 
         // Close details
-        test(cell).click();
+        test(grid).clickRow(0);
         assertFalse(grid.isDetailsVisible(firstItem),
                 "Details should be hidden after second click");
     }
@@ -279,15 +326,13 @@ public class ProductViewTest extends BrowserlessTest {
         Product firstItem = test(grid).getRow(0);
 
         // Open details for first item
-        Component cell = test(grid).getCellComponent(0, 0);
-        test(cell).click();
+        test(grid).clickRow(0);
         assertTrue(grid.isDetailsVisible(firstItem),
                 "First item details should be visible");
 
         // Click on second item - at minimum the second item's click is handled
-        cell = test(grid).getCellComponent(0, 1);
         Product secondItem = test(grid).getRow(1);
-        test(cell).click();
+        test(grid).clickRow(1);
 
         // The view's logic should close the first item's details and open
         // the second item's. Verify the second item is now shown.
@@ -302,8 +347,7 @@ public class ProductViewTest extends BrowserlessTest {
         Product firstItem = test(grid).getRow(0);
 
         // Open details via click
-        Component cell = test(grid).getCellComponent(0, 0);
-        test(cell).click();
+        test(grid).clickRow(0);
         assertTrue(grid.isDetailsVisible(firstItem),
                 "Details should be visible after click");
     }
@@ -316,14 +360,14 @@ public class ProductViewTest extends BrowserlessTest {
 
     @Test
     public void addProductButton_existsWithCorrectId() {
-        Button addButton = $(Button.class).id("add-product-btn");
+        Button addButton = findById("add-product-btn", Button.class);
         assertNotNull(addButton, "Add Product button should exist");
         assertEquals("Add Product", addButton.getText());
     }
 
     @Test
     public void addProductButton_initiallyHiddenWhenNotLoggedIn() {
-        Button addButton = $(Button.class).id("add-product-btn");
+        Button addButton = findById("add-product-btn", Button.class);
         assertNotNull(addButton, "Add Product button should exist");
         assertFalse(addButton.isVisible(),
                 "Add Product button should be hidden for guest users");
@@ -332,7 +376,7 @@ public class ProductViewTest extends BrowserlessTest {
     @Test
     public void onLoginChange_showsAddProductButton_whenLoggedIn() {
         // Initially hidden
-        Button addButton = $(Button.class).id("add-product-btn");
+        Button addButton = findById("add-product-btn", Button.class);
         assertFalse(addButton.isVisible(),
                 "Add Product button should start hidden");
 
@@ -349,7 +393,7 @@ public class ProductViewTest extends BrowserlessTest {
         // Simulate login first
         view.onLoginChange(
                 new LoginChangeEvent(true, "testuser", User.Role.USER));
-        Button addButton = $(Button.class).id("add-product-btn");
+        Button addButton = findById("add-product-btn", Button.class);
         assertTrue(addButton.isVisible(),
                 "Add Product button should be visible after login");
 
@@ -363,7 +407,7 @@ public class ProductViewTest extends BrowserlessTest {
 
     @Test
     public void onLoginChange_togglesVisibilityOnRepeatedChanges() {
-        Button addButton = $(Button.class).id("add-product-btn");
+        Button addButton = findById("add-product-btn", Button.class);
         assertFalse(addButton.isVisible(), "Should start hidden");
 
         // Login
@@ -445,7 +489,7 @@ public class ProductViewTest extends BrowserlessTest {
         localView.onLoginChange(
                 new LoginChangeEvent(true, "testuser", User.Role.USER));
 
-        Button addButton = $(Button.class).id("add-product-btn");
+        Button addButton = findById(localView, "add-product-btn", Button.class);
         assertTrue(addButton.isVisible(),
                 "Add Product button should be visible after login");
 
@@ -468,9 +512,12 @@ public class ProductViewTest extends BrowserlessTest {
         assertNotNull(stockField, "Stock Count field should be present");
         stockField.setValue("10");
 
+        // TwinColSelect renders its label as a nested NativeLabel rather
+        // than the element's own "label" property, so withCaption(...)
+        // can't find it; there's only one on the page anyway.
         @SuppressWarnings("unchecked")
         TwinColSelect<Category> categorySelect = $(TwinColSelect.class)
-                .withCaption("Categories").first();
+                .first();
         categorySelect.select(dbCat1); // Select "Books" category
 
         // Click Save in the dialog
@@ -490,7 +537,7 @@ public class ProductViewTest extends BrowserlessTest {
         view.onLoginChange(
                 new LoginChangeEvent(true, "testuser", User.Role.USER));
 
-        Button addButton = $(Button.class).id("add-product-btn");
+        Button addButton = findById("add-product-btn", Button.class);
         assertTrue(addButton.isVisible(),
                 "Add Product button should be visible");
 
@@ -546,7 +593,7 @@ public class ProductViewTest extends BrowserlessTest {
         // Make button visible and click it
         localView.onLoginChange(
                 new LoginChangeEvent(true, "testuser", User.Role.USER));
-        Button addButton = $(Button.class).id("add-product-btn");
+        Button addButton = findById(localView, "add-product-btn", Button.class);
         test(addButton).click();
 
         // Verify getCategories was called on the cache (for the dialog's
@@ -608,14 +655,14 @@ public class ProductViewTest extends BrowserlessTest {
 
     @Test
     public void editProductButton_existsWithCorrectId() {
-        Button editButton = $(Button.class).id("edit-product-btn");
+        Button editButton = findById("edit-product-btn", Button.class);
         assertNotNull(editButton, "Edit Product button should exist");
         assertEquals("Edit Product", editButton.getText());
     }
 
     @Test
     public void editProductButton_initiallyHidden() {
-        Button editButton = $(Button.class).id("edit-product-btn");
+        Button editButton = findById("edit-product-btn", Button.class);
         assertFalse(editButton.isVisible(),
                 "Edit Product button should be hidden initially");
     }
@@ -633,7 +680,7 @@ public class ProductViewTest extends BrowserlessTest {
         // Select an item
         grid.asSingleSelect().setValue(firstItem);
 
-        Button editButton = $(Button.class).id("edit-product-btn");
+        Button editButton = findById("edit-product-btn", Button.class);
         assertFalse(editButton.isVisible(),
                 "Edit Product button should be hidden for non-admin users");
     }
@@ -651,7 +698,7 @@ public class ProductViewTest extends BrowserlessTest {
         // Select an item
         grid.asSingleSelect().setValue(firstItem);
 
-        Button editButton = $(Button.class).id("edit-product-btn");
+        Button editButton = findById("edit-product-btn", Button.class);
         assertTrue(editButton.isVisible(),
                 "Edit Product button should be visible for admin with selection");
     }
@@ -666,7 +713,7 @@ public class ProductViewTest extends BrowserlessTest {
         Grid<Product> grid = $(Grid.class).id("products-grid");
         grid.asSingleSelect().setValue(test(grid).getRow(0));
 
-        Button editButton = $(Button.class).id("edit-product-btn");
+        Button editButton = findById("edit-product-btn", Button.class);
         assertTrue(editButton.isVisible(), "Should be visible with selection");
 
         // Clear selection
@@ -683,7 +730,7 @@ public class ProductViewTest extends BrowserlessTest {
         Grid<Product> grid = $(Grid.class).id("products-grid");
         grid.asSingleSelect().setValue(test(grid).getRow(0));
 
-        Button editButton = $(Button.class).id("edit-product-btn");
+        Button editButton = findById("edit-product-btn", Button.class);
         assertFalse(editButton.isVisible(),
                 "Should be hidden for guest even with selection");
 
@@ -705,7 +752,7 @@ public class ProductViewTest extends BrowserlessTest {
         Grid<Product> grid = $(Grid.class).id("products-grid");
         grid.asSingleSelect().setValue(test(grid).getRow(0));
 
-        Button editButton = $(Button.class).id("edit-product-btn");
+        Button editButton = findById("edit-product-btn", Button.class);
         assertTrue(editButton.isVisible(), "Should be visible");
 
         // Logout
@@ -726,7 +773,7 @@ public class ProductViewTest extends BrowserlessTest {
         grid.asSingleSelect().setValue(test(grid).getRow(0));
 
         // Click edit
-        Button editButton = $(Button.class).id("edit-product-btn");
+        Button editButton = findById("edit-product-btn", Button.class);
         test(editButton).click();
 
         // Verify dialog opens with "Edit Product" title
@@ -748,7 +795,7 @@ public class ProductViewTest extends BrowserlessTest {
         grid.asSingleSelect().setValue(selected);
 
         // Click edit
-        Button editButton = $(Button.class).id("edit-product-btn");
+        Button editButton = findById("edit-product-btn", Button.class);
         test(editButton).click();
 
         // Verify fields are pre-filled
@@ -783,7 +830,7 @@ public class ProductViewTest extends BrowserlessTest {
         grid.asSingleSelect().setValue(selected);
 
         // Click edit
-        Button editButton = $(Button.class).id("edit-product-btn");
+        Button editButton = findById("edit-product-btn", Button.class);
         test(editButton).click();
 
         // Change the product name
@@ -856,7 +903,7 @@ public class ProductViewTest extends BrowserlessTest {
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
 
         // Open add dialog
-        Button addButton = $(Button.class).id("add-product-btn");
+        Button addButton = findById(localView, "add-product-btn", Button.class);
         test(addButton).click();
 
         // Fill in some data
@@ -864,9 +911,13 @@ public class ProductViewTest extends BrowserlessTest {
                 .first();
         nameField.setValue("Draft Test Product");
 
-        // Simulate browser close by tearing down (triggers detach)
-        localView.detach();
-        // tearDown();
+        // Simulate the browser closing while the dialog is still open. The
+        // draft-save callback is wired to the dialog's own close() override,
+        // not to the view's detach: the dialog is a sibling of the view
+        // under the UI (added via V8Utils.addWindow), not its child, so
+        // detaching the view wouldn't reach it anyway.
+        AddProductDialog dialog = $(AddProductDialog.class).first();
+        dialog.close();
 
         // Verify draft was saved
         verify(productDataService).saveDraft(eq(adminUser), any(Product.class));
@@ -897,7 +948,7 @@ public class ProductViewTest extends BrowserlessTest {
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
 
         // Open add dialog
-        Button addButton = $(Button.class).id("add-product-btn");
+        Button addButton = findById(localView, "add-product-btn", Button.class);
         test(addButton).click();
 
         // Fill in valid data and click Save
@@ -933,7 +984,7 @@ public class ProductViewTest extends BrowserlessTest {
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
 
         // Open add dialog
-        Button addButton = $(Button.class).id("add-product-btn");
+        Button addButton = findById(localView, "add-product-btn", Button.class);
         test(addButton).click();
 
         // Fill in some data then cancel
@@ -1084,7 +1135,7 @@ public class ProductViewTest extends BrowserlessTest {
                 new LoginChangeEvent(true, "admin", User.Role.ADMIN));
 
         // Open add dialog
-        Button addButton = $(Button.class).id("add-product-btn");
+        Button addButton = findById("add-product-btn", Button.class);
         test(addButton).click();
 
         // Fill data
