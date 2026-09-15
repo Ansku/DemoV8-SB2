@@ -35,7 +35,7 @@ public final class VaadinSessionSecurityContextHolder {
     /**
      * Session attribute key used to store the {@link Authentication}.
      */
-    private static final String SESSION_AUTH_KEY = "demo.security.authentication";
+    static final String SESSION_AUTH_KEY = "demo.security.authentication";
 
     private VaadinSessionSecurityContextHolder() {
         // utility class
