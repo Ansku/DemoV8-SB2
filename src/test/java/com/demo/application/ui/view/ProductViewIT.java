@@ -1,14 +1,15 @@
 package com.demo.application.ui.view;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import com.vaadin.testbench.elements.ButtonElement;
-import com.vaadin.testbench.elements.GridElement;
-import com.vaadin.testbench.elements.TextFieldElement;
+import com.vaadin.flow.component.button.testbench.ButtonElement;
+import com.vaadin.flow.component.grid.testbench.GridElement;
+import com.vaadin.flow.component.textfield.testbench.TextFieldElement;
 
 /**
  * E2E tests for ProductView — additions to the proof-of-concept in
@@ -19,7 +20,7 @@ import com.vaadin.testbench.elements.TextFieldElement;
  *   R315  [functional]            — guest user does not see Add Product button
  *   R319  [functional · Bel 1.99] — filter.minimum_stock_zero shows all products
  */
-public class ProductViewIT extends AbstractE2ETest {
+class ProductViewIT extends AbstractE2ETest {
 
     /**
      * R3 — Given user.authenticated, When navigation.restrict_view,
@@ -28,14 +29,13 @@ public class ProductViewIT extends AbstractE2ETest {
      * Logged-in user navigates to Products — the Add Product button is visible.
      */
     @Test
-    public void authenticatedUser_seesAddProductButton() {
+    void authenticatedUser_seesAddProductButton() {
         loginAs("User0");
         navigateTo("nav-products");
 
         ButtonElement addBtn = $(ButtonElement.class).id("add-product-btn");
-        assertNotNull("Add Product button should be present", addBtn);
-        assertTrue("Add Product button should be visible when logged in",
-                addBtn.isDisplayed());
+        assertNotNull(addBtn, "Add Product button should be present");
+        assertTrue(addBtn.isDisplayed(), "Add Product button should be visible when logged in");
     }
 
     /**
@@ -43,26 +43,24 @@ public class ProductViewIT extends AbstractE2ETest {
      * (only visible to authenticated users per ProductView#onLoginChange).
      */
     @Test
-    public void guestUser_addProductButtonHidden() {
+    void guestUser_addProductButtonHidden() {
         // No login — stay as guest
         navigateTo("nav-products");
 
-        assertFalse("Add Product button should not exist for guests",
-                elementExistsById("add-product-btn"));
+        assertFalse(elementExistsById("add-product-btn"), "Add Product button should not exist for guests");
     }
 
     /**
      * Products grid is visible to all users (no auth required to browse).
      */
     @Test
-    public void productsGrid_visibleToGuest() {
+    void productsGrid_visibleToGuest() {
         navigateTo("nav-products");
 
         GridElement grid = $(GridElement.class).id("products-grid");
-        assertNotNull("Products grid should be present", grid);
-        assertTrue("Products grid should be displayed", grid.isDisplayed());
-        assertTrue("Products grid should have rows",
-                grid.getRowCount() > 0);
+        assertNotNull(grid, "Products grid should be present");
+        assertTrue(grid.isDisplayed(), "Products grid should be displayed");
+        assertTrue(grid.getRowCount() > 0, "Products grid should have rows");
     }
 
     /**
@@ -72,7 +70,7 @@ public class ProductViewIT extends AbstractE2ETest {
      * Entering 0 in the stock filter does not hide any products.
      */
     @Test
-    public void stockFilter_zeroValue_showsAllProducts() {
+    void stockFilter_zeroValue_showsAllProducts() {
         navigateTo("nav-products");
 
         GridElement grid = $(GridElement.class).id("products-grid");
@@ -81,19 +79,18 @@ public class ProductViewIT extends AbstractE2ETest {
         // Type 0 in the min stock filter
         TextFieldElement stockFilter = $(TextFieldElement.class)
                 .id("filter-stock-min");
-        stockFilter.clear();
+        stockFilter.setValue("");
         stockFilter.setValue("0");
 
         long filteredRows = grid.getRowCount();
-        org.junit.Assert.assertEquals("Zero stock filter should show all products",
-                totalRows, filteredRows);
+        assertEquals(totalRows, filteredRows, "Zero stock filter should show all products");
     }
 
     /**
      * Clearing the name filter restores all rows.
      */
     @Test
-    public void nameFilter_cleared_showsAllProducts() {
+    void nameFilter_cleared_showsAllProducts() {
         navigateTo("nav-products");
 
         GridElement grid = $(GridElement.class).id("products-grid");
@@ -102,10 +99,9 @@ public class ProductViewIT extends AbstractE2ETest {
         TextFieldElement nameFilter = $(TextFieldElement.class)
                 .id("filter-name");
         nameFilter.setValue("zzznomatch");
-        nameFilter.clear();
+        nameFilter.setValue("");
 
-        org.junit.Assert.assertEquals("Clearing name filter should restore all products",
-                totalRows, grid.getRowCount());
+        assertEquals(totalRows, grid.getRowCount(), "Clearing name filter should restore all products");
     }
 
 }

@@ -1,13 +1,13 @@
 package com.demo.application.ui.view;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import com.vaadin.testbench.elements.ButtonElement;
-import com.vaadin.testbench.elements.GridElement;
+import com.vaadin.flow.component.button.testbench.ButtonElement;
+import com.vaadin.flow.component.grid.testbench.GridElement;
 
 /**
  * E2E tests for UserManagementView.
@@ -17,7 +17,7 @@ import com.vaadin.testbench.elements.GridElement;
  *   R14   [functional · Bel 1.99]              — non-admin sees access denied
  *   R671  [functional · Bel 1.90]              — delete button absent for self
  */
-public class UserManagementViewIT extends AbstractE2ETest {
+class UserManagementViewIT extends AbstractE2ETest {
 
     /**
      * R304 — Given user.has_role_admin, When user.list, Then vaadin.render_grid.
@@ -25,15 +25,14 @@ public class UserManagementViewIT extends AbstractE2ETest {
      * Admin navigates to User Management and sees the users grid with rows.
      */
     @Test
-    public void adminUser_seesUsersGrid() {
+    void adminUser_seesUsersGrid() {
         loginAs("Admin");
         navigateTo("nav-users");
 
         GridElement grid = $(GridElement.class).id("users-grid");
-        assertNotNull("Users grid should be present", grid);
-        assertTrue("Users grid should be displayed", grid.isDisplayed());
-        assertTrue("Users grid should have at least one row",
-                grid.getRowCount() > 0);
+        assertNotNull(grid, "Users grid should be present");
+        assertTrue(grid.isDisplayed(), "Users grid should be displayed");
+        assertTrue(grid.getRowCount() > 0, "Users grid should have at least one row");
     }
 
     /**
@@ -44,16 +43,14 @@ public class UserManagementViewIT extends AbstractE2ETest {
      * absent from the DOM entirely. The users grid is therefore unreachable.
      */
     @Test
-    public void nonAdminUser_cannotAccessUsersView() {
+    void nonAdminUser_cannotAccessUsersView() {
         loginAs("User0");
 
         // nav-users button not rendered for non-admin
-        assertFalse("nav-users button should not exist for non-admin",
-                elementExistsById("nav-users"));
+        assertFalse(elementExistsById("nav-users"), "nav-users button should not exist for non-admin");
 
         // Users grid is also not in the DOM
-        assertFalse("Users grid should not exist for non-admin",
-                elementExistsById("users-grid"));
+        assertFalse(elementExistsById("users-grid"), "Users grid should not exist for non-admin");
     }
 
     /**
@@ -64,12 +61,12 @@ public class UserManagementViewIT extends AbstractE2ETest {
      * (self-deletion prevention).
      */
     @Test
-    public void adminUser_cannotDeleteSelf() {
+    void adminUser_cannotDeleteSelf() {
         loginAs("Admin");
         navigateTo("nav-users");
 
         GridElement grid = $(GridElement.class).id("users-grid");
-        assertTrue("Grid should have rows", grid.getRowCount() > 0);
+        assertTrue(grid.getRowCount() > 0, "Grid should have rows");
 
         // Find the row for "Admin" and check its delete button is disabled
         boolean foundDisabledDelete = false;
@@ -80,8 +77,7 @@ public class UserManagementViewIT extends AbstractE2ETest {
                 try {
                     ButtonElement deleteBtn = grid.getRow(i)
                             .$(ButtonElement.class).first();
-                    assertFalse("Delete button for self should be disabled",
-                            deleteBtn.isEnabled());
+                    assertFalse(deleteBtn.isEnabled(), "Delete button for self should be disabled");
                     foundDisabledDelete = true;
                 } catch (Exception e) {
                     // No button found — also acceptable (button not rendered)
@@ -90,6 +86,6 @@ public class UserManagementViewIT extends AbstractE2ETest {
                 break;
             }
         }
-        assertTrue("Should have found the Admin row", foundDisabledDelete);
+        assertTrue(foundDisabledDelete, "Should have found the Admin row");
     }
 }

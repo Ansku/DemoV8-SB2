@@ -1,18 +1,19 @@
 package com.demo.application.ui.view;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import java.time.Duration;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
-import com.vaadin.testbench.elements.ButtonElement;
-import com.vaadin.testbench.elements.LabelElement;
-import com.vaadin.testbench.elements.TextAreaElement;
+import com.vaadin.flow.component.button.testbench.ButtonElement;
+import com.vaadin.flow.component.textfield.testbench.TextAreaElement;
+import com.vaadin.testbench.TestBenchElement;
 
 /**
  * E2E tests for AboutView.
@@ -25,20 +26,19 @@ import com.vaadin.testbench.elements.TextAreaElement;
  *   R229  [functional · XSS]      — img onerror attribute stripped
  *   R234  [functional · XSS]      — onclick attribute stripped
  */
-public class AboutViewIT extends AbstractE2ETest {
+class AboutViewIT extends AbstractE2ETest {
 
     /**
      * Admin navigates to About — the edit button is visible.
      */
     @Test
-    public void adminUser_seesEditButton() {
+    void adminUser_seesEditButton() {
         loginAs("Admin");
         navigateTo("nav-about");
 
         ButtonElement editBtn = $(ButtonElement.class).id("admin-edit");
-        assertNotNull("Edit button should be present for admin", editBtn);
-        assertTrue("Edit button should be visible for admin",
-                editBtn.isDisplayed());
+        assertNotNull(editBtn, "Edit button should be present for admin");
+        assertTrue(editBtn.isDisplayed(), "Edit button should be visible for admin");
     }
 
     /**
@@ -48,26 +48,24 @@ public class AboutViewIT extends AbstractE2ETest {
      * After logout the edit button is hidden.
      */
     @Test
-    public void afterLogout_editButtonIsHidden() {
+    void afterLogout_editButtonIsHidden() {
         loginAs("Admin");
         navigateTo("nav-about");
         logout();
         navigateTo("nav-about");
 
-        assertFalse("Edit button should not exist after logout",
-                elementExistsById("admin-edit"));
+        assertFalse(elementExistsById("admin-edit"), "Edit button should not exist after logout");
     }
 
     /**
      * Non-admin user navigates to About — the edit button is not visible.
      */
     @Test
-    public void nonAdminUser_editButtonHidden() {
+    void nonAdminUser_editButtonHidden() {
         loginAs("User0");
         navigateTo("nav-about");
 
-        assertFalse("Edit button should not exist for non-admin",
-                elementExistsById("admin-edit"));
+        assertFalse(elementExistsById("admin-edit"), "Edit button should not exist for non-admin");
     }
 
     /**
@@ -80,7 +78,7 @@ public class AboutViewIT extends AbstractE2ETest {
      * sanitization logic (which is covered by SanitizationUtilTest).
      */
     @Test
-    public void adminUser_savesNote_scriptTagIsStripped() {
+    void adminUser_savesNote_scriptTagIsStripped() {
         loginAs("Admin");
         navigateTo("nav-about");
 
@@ -89,26 +87,27 @@ public class AboutViewIT extends AbstractE2ETest {
                 .until(ExpectedConditions.visibilityOfElementLocated(By.id("admins-text-area")));
 
         // setValue is atomic — avoids per-keystroke Vaadin roundtrips that replace the element
-        $(TextAreaElement.class).id("admins-text-area").setValue("Safe text <script>alert('xss')</script>");
-        // Click static label to trigger blur (saves the note) without navigating away
-        $(LabelElement.class).id("info-label").click();
+        TextAreaElement noteField = $(TextAreaElement.class).id("admins-text-area");
+        noteField.setValue("Safe text <script>alert('xss')</script>");
+        // Tab away to trigger blur (saves the note); the featurepack Label
+        // wrapper renders with display:contents (zero paint box), so a
+        // coordinate-based click on it does not land reliably.
+        noteField.sendKeys(Keys.TAB);
 
         // Wait for Vaadin server roundtrip + push to update the label
         try { Thread.sleep(1500); } catch (InterruptedException ignored) {}
 
         // Re-query the label after the Vaadin push update
-        String rendered = $(LabelElement.class).id("admins-note").getAttribute("innerHTML");
-        assertFalse("Rendered note must not contain <script> tag",
-                rendered.contains("<script>"));
-        assertTrue("Rendered note should contain the safe text",
-                rendered.contains("Safe text"));
+        String rendered = $(TestBenchElement.class).id("admins-note").getDomProperty("innerHTML");
+        assertFalse(rendered.contains("<script>"), "Rendered note must not contain <script> tag");
+        assertTrue(rendered.contains("Safe text"), "Rendered note should contain the safe text");
     }
 
     /**
      * R226 — bold tag is stripped by default safelist.
      */
     @Test
-    public void adminUser_savesNote_boldTagIsStripped() {
+    void adminUser_savesNote_boldTagIsStripped() {
         loginAs("Admin");
         navigateTo("nav-about");
 
@@ -116,14 +115,16 @@ public class AboutViewIT extends AbstractE2ETest {
         new WebDriverWait(getDriver(), Duration.ofSeconds(10))
                 .until(ExpectedConditions.visibilityOfElementLocated(By.id("admins-text-area")));
         // setValue is atomic — avoids per-keystroke Vaadin roundtrips that replace the element
-        $(TextAreaElement.class).id("admins-text-area").setValue("Text with <b>bold</b>");
-        // Click static label to trigger blur (saves the note) without navigating away
-        $(LabelElement.class).id("info-label").click();
+        TextAreaElement noteField = $(TextAreaElement.class).id("admins-text-area");
+        noteField.setValue("Text with <b>bold</b>");
+        // Tab away to trigger blur (saves the note); see note above about
+        // display:contents labels not being reliably clickable.
+        noteField.sendKeys(Keys.TAB);
 
         // Wait for Vaadin server roundtrip + push to update the label
         try { Thread.sleep(1500); } catch (InterruptedException ignored) {}
-        String rendered = $(LabelElement.class).id("admins-note").getAttribute("innerHTML");
-        assertFalse("Bold tag should be stripped", rendered.contains("<b>"));
-        assertTrue("Plain text should remain", rendered.contains("Text with"));
+        String rendered = $(TestBenchElement.class).id("admins-note").getDomProperty("innerHTML");
+        assertFalse(rendered.contains("<b>"), "Bold tag should be stripped");
+        assertTrue(rendered.contains("Text with"), "Plain text should remain");
     }
 }

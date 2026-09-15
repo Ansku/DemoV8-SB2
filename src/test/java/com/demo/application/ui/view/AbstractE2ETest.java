@@ -1,21 +1,21 @@
 package com.demo.application.ui.view;
 
-import org.junit.After;
-import org.junit.Before;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.By;
-import java.time.Duration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
-import org.springframework.test.context.junit4.SpringRunner;
-import org.junit.runner.RunWith;
+
+import java.time.Duration;
 
 import com.demo.application.Application;
+
 import com.vaadin.testbench.TestBenchTestCase;
-import com.vaadin.testbench.elements.ButtonElement;
-import com.vaadin.testbench.elements.ComboBoxElement;
-import com.vaadin.testbench.elements.LabelElement;
+import com.vaadin.flow.component.button.testbench.ButtonElement;
+import com.vaadin.flow.component.combobox.testbench.ComboBoxElement;
+import com.vaadin.testbench.TestBenchElement;
 
 /**
  * Base class for all browser-based E2E tests.
@@ -34,13 +34,12 @@ import com.vaadin.testbench.elements.LabelElement;
  *   User0..User9   (Role.USER)
  *   Guest          (Role.GUEST)
  */
-@RunWith(SpringRunner.class)
 @SpringBootTest(classes = Application.class, webEnvironment = WebEnvironment.DEFINED_PORT)
 public abstract class AbstractE2ETest extends TestBenchTestCase {
 
     protected static final String BASE_URL = "http://localhost:8686";
 
-    @Before
+    @BeforeEach
     public void setUpBrowser() {
         ChromeOptions options = new ChromeOptions();
         options.addArguments("--headless=new");
@@ -52,7 +51,7 @@ public abstract class AbstractE2ETest extends TestBenchTestCase {
         getDriver().get(BASE_URL);
     }
 
-    @After
+    @AfterEach
     public void tearDownBrowser() {
         if (getDriver() != null) {
             getDriver().quit();
@@ -94,7 +93,7 @@ public abstract class AbstractE2ETest extends TestBenchTestCase {
      * Returns the current text of the user identity label (nav-user).
      */
     protected String getCurrentUserLabel() {
-        return $(LabelElement.class).id("nav-user").getText();
+        return $(TestBenchElement.class).id("nav-user").getText();
     }
 
     /**

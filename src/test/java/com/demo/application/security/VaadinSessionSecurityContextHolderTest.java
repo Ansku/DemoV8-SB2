@@ -32,13 +32,16 @@ public class VaadinSessionSecurityContextHolderTest {
     @BeforeEach
     public void setUp() {
         SecurityContextHolder.clearContext();
-        VaadinSession.getCurrent().setAttribute(SESSION_AUTH_KEY, null);
+        VaadinSession session = VaadinSession.getCurrent();
+        if (session != null) {
+            session.setAttribute(SESSION_AUTH_KEY, null);
+        }
     }
 
     @AfterEach
     public void tearDown() {
         SecurityContextHolder.clearContext();
-        VaadinSession.getCurrent().setAttribute(SESSION_AUTH_KEY, null);
+        VaadinSession.setCurrent(null);
     }
 
     // --- setAuthentication ---
