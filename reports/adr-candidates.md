@@ -1,0 +1,766 @@
+# Architecture decisions — candidates
+
+*System under study:* Vaadin 8 demo application with Spring Boot 2 — a product catalogue and user management web app with authentication, role-based access control, real-time push, and a draft/message system, built with Vaadin 8 UI components, Spring MVC, Spring Security, Spring Data JPA, and H2
+
+**377 candidate decision(s)** promoted from 2042 recovered requirements.
+
+> Deterministically promoted: an outcome that SELECTS a technology or pattern, or a claim in decision language (“instead of”, “changed from X to Y”). **Candidates** — one evolving decision may appear as several rows (OP1.3 fold deferred); same-subject rows grouped. Strength ● = signals fired (claim / outcome / temporal / commit). Structured records + provenance: `adr.json`; review-ready drafts: `adr/ADR-*.md`.
+
+## domain  (103)
+
+- **[R372]** admin user has a draft and clicks discard button → jpa.persist_entity — saveDraft called with null product to delete draft  ●●●○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R547]** category ID is not null → jpa.find_by_id — retrieves existing category by ID or throws exception if not found  ●●●○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R548]** category ID is not null and category exists → jpa.merge_entity — updates existing category name and persists changes  ●●●○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R302]** category ID is not null and category exists → jpa.persist_entity — explicitly saves updated category (redundant but easier to test than implicit save)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R478]** category is deleted via deleteCategory → jpa.query_repository — retrieves all products via productRepository.findAll() to check for category references  ●●●○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R477]** category is deleted via deleteCategory → product.delete — category is removed from all products that reference it  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R561]** current dataset is DATABASE and product has categories → jpa.merge_entity — resolves managed category entities before persisting product  ●●●○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R363]** currentDataSet equals DATABASE → jpa.persist_entity — persists category to database via productDataService.updateCategory  ●●●○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R559]** currentDataSet equals DATABASE → jpa.persist_entity — resolves product categories to managed Hibernate entities to avoid transient reference errors  ●●●○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R354]** currentDataSet equals DATABASE → retrieves categories from cache only (appDataCache.getCategories) for DATABASE dataset  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R542]** currentDataSet is DATABASE and update succeeds → session.store_attribute — stores edited category name in pendingSelectionName so broadcast refresh re-selects it instead of jumping to first tab  ●●●○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R541]** currentDataSet is DATABASE and update succeeds → ui.push_update — refreshes shared cache and broadcasts to all UIs via appDataCache.refreshCategoriesAndProducts to ensure category references stay consistent  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R503]** for each ID in the input set → jpa.find_by_id — retrieves category entity by primary key from repository  ●●●○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R494]** getAllProducts is called → jpa.query_repository — delegates to productRepository.findAll() to retrieve all products  ●●●○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R684]** iterating users from userService.getAllUsers() → jpa.query_repository — retrieves all users via userService  ●●●○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R535]** updateCategory called with a different instance of an existing category (same ID and name) → jpa.find_by_id — retrieves the existing category instance by ID  ●●●○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R571]** updateCategory called with a different instance of an existing category (same ID, different name) → product.update — returns the existing instance with its name updated from the passed-in instance, not the passed-in instance itself  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R443]** updateMessage is called → jpa.persist_entity — saves a Message entity via the repository  ●●●○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R444]** updateMessage is called → transaction.commit_changes — persists changes within a transactional boundary (@Transactional annotation)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R543]** updateProduct is called with a product → jpa.persist_entity — saves the product entity to the database via repository  ●●●○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R655]** User copy constructor is invoked → jpa.persist_entity — creates a defensive copy of User entity by copying all fields (id, username, passwd, role, version)  ●●●○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R296]** user.list is invoked → transaction.begin_scope — method executes within read-only transactional boundary (@Transactional(readOnly=true))  ●●●○ · live-conflict
+  - alternative(s): delay 3 units; log users fetch all
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R682]** user.list is invoked → jpa.query_repository — executes repository findAll() query to fetch all user entities  ●●●○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R659]** actor is admin and target user is not self → validation.sanitize_html — sanitizes username before logging and display  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R662]** actor is admin and target user is not self and deletion succeeds → ui.push_update — refreshes shared cache and broadcasts update to all connected UIs  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R309]** admin saves message in AboutView editor → broadcaster.notify_listeners — broadcasts MESSAGE entity change to all UIs via AppDataBroadcaster  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R310]** admin saves message in AboutView editor → validator.check_constraint — sanitizes user input with JSoup via SanitizationUtil.sanitizeHtml to prevent XSS  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R706]** administrator changes another user's role successfully → ui.push_update — refreshes shared cache (appDataCache.refreshUsers()) and broadcasts to all UIs  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R637]** authority string starts with ROLE_ and can be parsed as User.Role enum value → user.authorize_role — resolves role by converting authority string (after ROLE_ prefix) to User.Role enum  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R592]** before MainView attaches → user.authenticate — ensures a valid authentication context exists (prevents MainView from mixing UI setup with security concerns)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R643]** caller requests admin status check → delegates admin check to AppUI instance — retrieves UI, casts to AppUI, and invokes its isAdmin() method  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R353]** caller requests all categories and products → product.list — returns a map keyed by entity class (Product.class, Category.class) with corresponding entity lists as values  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R364]** category successfully persisted to database → broadcaster.notify_listeners — refreshes shared cache and broadcasts to all UIs via appDataCache.refreshCategories  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R483]** category to be deleted has no products or drafts referencing it → product.delete — unrelated products are not saved (no unnecessary database writes)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R303]** constructor invoked with userId parameter → validates userId is non-null via Objects.requireNonNull  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R563]** current data set is DATABASE and persistence fails → validation.reject_input — catches persistence exceptions and displays error notification to user (prevents crash propagation)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R366]** currentDataSet does not equal DATABASE (mock mode) → adds category to in-memory mockCategories collection and refreshes view  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R537]** currentDataSet does not equal DATABASE → vaadin.render_grid — updates grid display with mockProducts items  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R356]** currentDataSet equals MOCK → collects categories from mockProducts, cachedProducts, and cachedCategories combined  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R566]** currentDataSet is DATABASE and update fails → vaadin.show_notification — displays error notification to user with exception message  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R567]** currentDataSet is not DATABASE (mock data mode) → form.extract_values — finds and replaces category in mockCategories list using original reference for identity matching (mock categories have no ID), then refreshes view with updated category  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R365]** database persist operation throws exception → vaadin.show_notification — displays error notification with exception message  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R484]** deleteCategory called with ID not found in repository → product.delete (category variant) — deletion is silent when category does not exist, does not throw exception  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R472]** deleteProduct called with ID of non-existent product → validation.reject_input — rejects non-existent product ID with IllegalArgumentException stating product not found  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R480]** deleteProduct called with null id → jpa.find_by_id — validates id is non-null via Objects.requireNonNull before repository access  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R413]** draftProduct is null → draft.save deletes all existing drafts for user and returns null  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R572]** duplicate name detected during category update → jpa.find_by_id — does NOT retrieve the category being updated (early rejection before fetch)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R368]** editingCategory is not null (update mode) → category.update — preserves entity identity (ID and version) for optimistic locking during update  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R335]** filtering products by minimum price where product price equals the filter threshold exactly → product.search — products with price exactly equal to the minimum price threshold are included in search results (boundary is inclusive)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R497]** filters applied → logs filter state (name, price range, availability, stock minimum, category) at debug level  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R502]** findCategoriesByIds is called → transaction.begin_scope — executes within a read-only transactional boundary  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R379]** findDraft is called → transaction.begin_scope — executes within transactional boundary (@Transactional annotation)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R492]** generating a random set of categories for a product → selects between min and (min+max-0) categories randomly from the provided category list, returning them as a Set to ensure uniqueness  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R505]** grid data provider is a ListDataProvider → vaadin.render_grid — applies filter predicate to grid's ListDataProvider to display filtered product collection  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R506]** grid data provider is ListDataProvider → product.list — retrieves filtered product collection from grid's ListDataProvider by streaming items and applying all filters  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R507]** grid does not use ListDataProvider → product.list — returns current products without filtering (fallback path)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R591]** guest user identity is needed → user.authenticate — creates guest user identity with fixed ID, name 'Guest', and authenticated=false  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R698]** LoginChangeEvent received → vaadin.access_ui_thread — responds to login change event by checking role and conditionally rebuilding view  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R594]** MainView attaches to UI in production environment → user.authenticate — authentication is already initialized by AppUI.init() calling ensureAuthenticationInitialized() before attach  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R595]** MainView attaches to UI in test environment → user.authenticate — authentication is already initialized by SecurityContextHolder configuration in test setUp  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R438]** Message#getDateStamp() is called → returns the LocalDateTime dateStamp field value for the Message entity  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R491]** mock price generation → generates random price between 5.0 and 29.9 (BigDecimal from random int 50–299 divided by 10)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R332]** price filter set to value exactly matching a product price → product.search — price maximum filter is inclusive (products with price exactly equal to the maximum pass the filter)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R515]** product name filter is non-empty → product.search — filters products by name using case-insensitive substring match  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R329]** product name filter is set to a substring value → product.search — filters product grid by name substring match (case-sensitive)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R458]** product.create invoked with mock dataset active → productDataService.findCategoriesByIds is NOT called — category lookup is skipped when mock dataset is active  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R459]** product.create invoked with mock dataset active → productDataService.updateProduct is NOT called — product update is skipped when mock dataset is active  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R554]** product.update is called AND product ID is null → jpa.persist_entity — creates new product via repository save  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R556]** product.update is called AND product ID is not null AND product exists → jpa.merge_entity — updates existing product state via updateFrom method  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R391]** productDataService.findDraft throws exception → logs error with userId and exception, then terminates without crash (prevents draft check failure from aborting caller)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R640]** repository lookup succeeds → user.authorize_role — returns role from resolved user entity when repository lookup succeeds  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R468]** Save button clicked on mock dataset → jpa.persist_entity — updateCategory service method is NOT called when mock dataset is active  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R406]** saveDraft called with valid user and product → draft.save — persists draft entity to repository without persisting the associated product  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R410]** saveDraft is called → transaction.begin_scope — method executes within transactional boundary (@Transactional)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R467]** saving new category on mock dataset → product.create — new category is added to accordion UI without persisting to database (mock dataset behaviour)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R360]** selecting individual categories → selects each category randomly from the full list using random.nextInt(categories.size())  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R606]** setAuthentication called with an Authentication object → user.authenticate — stores authentication in SecurityContextHolder (fallback path ensures authentication is preserved)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R604]** user chooses guest login → spring_security.load_userdetails — synchronises MDC logging context from guest authentication  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R690]** user data change broadcast received and UI instance exists → user.list — retrieves current user collection from appDataCache  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R347]** user data changes → ui.push_update — responds to user entity changes by refreshing the user grid display  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R711]** user data changes → broadcaster.register_listener — subscribes to user entity change notifications  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R677]** user has admin role → provides role change UI via ComboBox component in change-role column  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R396]** user has no drafts in repository → draft.restore — queries draft repository by user and returns null when empty list is returned  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R403]** user is null → draft.save rejects null user — throws NullPointerException (requires non-null user)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R695]** user login state changes (LoginChangeEvent received) → spring_security.check_authority — evaluates user role (ADMIN) from login event to control UI element visibility  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R601]** username is null or contains only whitespace → user.authenticate — defaults missing username to guest identifier (GUEST_USER_ID constant)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R342]** verifying a user's password → spring_security.encode_password — uses Spring Security PasswordEncoder to match raw password against stored hash  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R681]** caller requests user collection → jpa.query_repository — retrieves cached users from in-memory snapshot via AtomicReference  ●○○○
+- **[R762]** constructing a Product from another Product instance → jpa.persist_entity — creates a copy by transferring id, version, and other attributes from the source Product  ●○○○
+- **[R744]** draft has been loaded into dialog → draft.save — delete draft from database after restoration (pass null to clear)  ●○○○
+- **[R722]** Draft#getCategories() is called → jpa.query_repository — returns the categories collection associated with this draft  ●○○○
+- **[R723]** Draft#getPrice() is called → jpa.find_by_id — retrieves the price field value from the Draft entity  ●○○○
+- **[R719]** Draft#getProduct() is called → form.extract_values — extracts draft state and converts it to Product representation via toProduct()  ●○○○
+- **[R803]** edit dialog callback fires AND original product found in grid → product.update — update existing product in dataset and UI components (grid, pieChart)  ●○○○
+- **[R842]** grid is not null → user.list — retrieves all users from userService and displays them in the grid  ●○○○
+- **[R843]** grid is not null → jpa.query_repository — queries all users via userService.getAllUsers()  ●○○○
+- **[R802]** product name is updated → jpa.merge_entity — updates the productName field of the Product entity  ●○○○
+- **[R800]** product price is modified → jpa.merge_entity — updates the price field of the Product entity  ●○○○
+- **[R788]** product price is requested → jpa.find_by_id — retrieves the price field value from the Product entity  ●○○○
+- **[R767]** product.fetch_by_id — retrieving a product by its identifier → jpa.find_by_id — retrieves product entity by primary key via repository  ●○○○
+- **[R709]** updateUser is invoked → jpa.query_repository — uses Spring Data JPA repository for persistence operations  ●○○○
+- **[R857]** user role assignment is requested → jpa.merge_entity — updates the user's role field in the entity state  ●○○○
+- **[R840]** UserServiceImpl exists → jpa.query_repository — uses Spring Data JPA repository for persistence operations  ●○○○
+
+## ui  (93)
+
+- **[R866]** HTML input contains bold tag and Safelist.simpleText() is used → sanitizes HTML allowing bold tags when simpleText safelist permits them  ●●●○ · live-conflict
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1110]** AboutView constructor is invoked → vaadin.bind_field — retrieves MessageService from AppDataCache and stores it in instance field  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R968]** AddProductDialog is instantiated with categories and save callback, but no existing product → form.populate_fields — delegates to three-argument constructor, passing null for the product parameter (realises product creation mode)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1434]** admin user blurs text area with whitespace-padded input → vaadin.validate_binder — text area blur triggers validation that trims whitespace before calling messageService.updateMessage  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1119]** admin's note label is present → vaadin.bind_field — admin's note label uses HTML content mode (not plain text or preformatted)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R933]** all validation passes → form.extract_values — collects selected categories from category select into a HashSet  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R869]** broadcast event received and editor is open (adminsNoteField is visible) → form.extract_values — closes editor to prevent concurrent edit conflict  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1063]** broadcast event received AND UI instance exists → vaadin.access_ui_thread — executes category refresh code in UI lock context via ui.access()  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1016]** broadcast event received indicating category or product data changed → vaadin.access_ui_thread — executes UI update in UI lock context via ui.access()  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1087]** building product from dialog fields → vaadin.bind_field — binds category select to Product.categories as a Set  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1114]** building product from dialog fields with valid price → vaadin.bind_field — parses price field string to BigDecimal and binds to Product.price  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1115]** building product from dialog fields with valid stock count → vaadin.bind_field — parses stock count field string to Integer and binds to Product.stockCount  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1304]** category has zero or negative aggregated stock → displays 0.5 as minimum value for categories with non-positive stock (prevents empty pie slices)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1138]** CategoryView component instantiated in test context → vaadin.bind_field — CategoryView implements LoginChangeListener interface (component subscribes to login state changes)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R982]** CategoryView constructor is invoked → initialises mock category data via createMockCategories()  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R988]** CategoryView constructor is invoked → retrieves ProductDataService from AppDataCache via getProductDataService()  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R878]** CategoryView initialization → vaadin.render_grid — displays categories in an Accordion component with synchronized ComboBox navigation  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1305]** chart configuration → vaadin.render_grid — configures pie chart with title 'Stock by Category', point selection enabled, and pointer cursor  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1086]** constructor is invoked → vaadin.bind_field — configures category select as twin-column component with available categories and category name display  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R971]** editing existing product → form.populate_fields — creates new Product by copying editingProduct when in edit mode  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R970]** editingProduct field is null during pre-fill → form.populate_fields — provides default values when existing product fields are null (empty string for name, '0' for price/stock, COMING for availability)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R937]** entity collections are retrieved → creates immutable snapshots of Product, Category, and User collections via unmodifiableList wrapping  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1001]** HelloView constructor is invoked → ui.display_image — displays external image resource (images/image.png) from Brownville's Food Pantry for Deer  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R975]** HelloView DateField is initialized → form.populate_fields — DateField defaults to today's date (LocalDate.now())  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1936]** HelloView implementation → createNoOpBinder is a dummy/placeholder implementation (not production-ready)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1358]** HelloView is rendered in the UI → vaadin.render_grid — HelloView contains a HorizontalLayout with style name 'hello-content' (responsive row layout)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1109]** HelloView left side is rendered → vaadin.bind_field — two required text fields are bound to Binder instances for validation  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1319]** info label is rendered → vaadin.render_grid — info label uses HTML content mode (not plain text or preformatted)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R2042]** initial project setup → vaadin.bind_field — Vaadin 8 components integrated with Spring Boot 2 infrastructure  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R871]** login state changes (user logs in or out) → ui.push_update — broadcasts login state change to connected clients via event mechanism  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1293]** login UI layout construction → vaadin.render_grid — assembles horizontal layout containing user label, login popup, register popup, login toggle, and register button with middle-left alignment  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1220]** MainView attaches with no authenticated user → vaadin.navigate_view — shows HelloView as the default subview in subview-content container  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1209]** MainView constructs AboutView component → vaadin.navigate_view — instantiates AboutView with appDataCache dependency  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1216]** MainView initialization → vaadin.navigate_view — HelloView is shown as initial sub-view on startup  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1260]** MainView initialization → vaadin.render_grid — creates navigation bar with HorizontalLayout containing version label, navigation buttons, and login layout  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1261]** MainView initialization → vaadin.render_grid — creates sub-view content container using CssLayout with full width  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1224]** MainView initialization after security context change → vaadin.navigate_view — MainView is re-created and set as UI content to pick up new security context  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1081]** MainView is initialized → applies custom background style (CUSTOM_BG) to allow white borderless fields  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1213]** MainView needs to display product data → vaadin.navigate_view — instantiates ProductView with appDataCache for product display  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1208]** MainView needs to instantiate CategoryView → vaadin.navigate_view — instantiates CategoryView with appDataCache dependency  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1117]** MainViewTest needs CategoryView dependency → vaadin.bind_field — test overrides createCategoryView to inject MockCategoryView with appDataCache  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1219]** no tab matches the requested caption → returns -1 when no accordion tab has the given caption (sentinel for not-found)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1414]** no VaadinSession is available → restoreSecurityContext does not throw — gracefully handles absence of VaadinSession (no-op fallback)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1059]** on every Vaadin request (including WebSocket push messages) → vaadin.access_ui_thread — restores Spring Security context from VaadinSession to thread-local SecurityContextHolder  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R950]** price field contains value → form.extract_values — trims whitespace from price field and parses as BigDecimal  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1296]** price filter fields are laid out → vaadin.render_grid — arranges price min and max fields in a horizontal layout with equal expand ratios  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1303]** product has null stock count → treats null stock count as zero when aggregating  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1095]** product name filter field is created → vaadin.bind_field — creates a text field for case-insensitive substring filtering of product names  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1390]** product selection in grid → vaadin.render_grid — grid supports single-select mode for product selection  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1179]** ProductView add-product dialog is opened when database data set is active → vaadin.bind_field — category dropdown in add-product dialog is populated from appDataCache.getCategories() rather than hitting the service directly  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1187]** ProductView component instantiation → vaadin.bind_field — ProductView implements LoginChangeListener interface to receive login state changes  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1195]** ProductView detaches from UI → broadcaster.register_listener — unregisters broadcastListener from AppDataBroadcaster (cleanup step in detach lifecycle)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R979]** ProductView initialisation → creates a details row generator that displays dummy product details when a grid row is clicked  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R980]** ProductView initialisation → creates filter header row for grid to enable product filtering  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R983]** ProductView initialisation → arranges UI with horizontal split panel — 80% left (grid and buttons) and 20% right (pie chart)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1182]** ProductView is initialized → vaadin.bind_field — connects Product Name text field to product data model  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1271]** ProductView UI is rendered → vaadin.render_grid — ProductView contains a pie chart component (Chart instance present in component hierarchy)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1399]** ProductView UI is rendered → vaadin.render_grid — ProductView contains a Grid component with id 'products-grid' for displaying Product entities  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1034]** ProductView UI layout is rendered → the left side of the split panel contains a button bar (HorizontalLayout) for product operations  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1035]** ProductView UI layout is rendered → the left side of the split panel is a VerticalLayout containing both the Grid and button bar  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1272]** ProductView UI layout is rendered → vaadin.render_grid — the left side of the split panel contains a Grid component for displaying product data  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1090]** ProductView UI test setup → vaadin.bind_field — locates 'Switch data set' button by caption in test  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1393]** ProductViewTest verifies grid details visibility → vaadin.render_grid — grid component displays product data and supports details expansion via click interaction  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1427]** role value changes and event is user-originated → vaadin.validate_binder — ignores null role values (returns early without update)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R990]** showDraftRestoreDialog is invoked → vaadin.show_notification — creates and displays a modal, non-resizable, non-closable window titled 'Draft Found' with 400px width  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1904]** test execution → test verifies TabSheet tab-switching behaviour using Vaadin TestBench  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1374]** test needs to locate a category by name in the filter ComboBox → vaadin.render_grid — retrieves Category from ComboBox's ListDataProvider by filtering on name match  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1317]** test setup for ADMIN user → spring_security.check_authority — simulates ADMIN login by setting SecurityContextHolder authentication with ROLE_ADMIN authority  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1145]** test setup for CategoryView UI tests → vaadin.bind_field — initializes mock Vaadin UI context with mocked ProductDataService and AppDataCache  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1118]** test setup for MainView UI unit tests → vaadin.bind_field — mocks Vaadin UI context (UI, content attachment) for browserless testing  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1188]** test setUp for ProductView UI test → vaadin.bind_field — mocks Vaadin UI infrastructure (mockVaadin) for testing ProductView  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1379]** test setup for ProductViewFilterTest → vaadin.render_grid — instantiates MockProductView with mocked cache and sets as UI content  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R874]** test setup requires AboutView instance → vaadin.navigate_view — provides mock AboutView implementation for browserless UI unit tests  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1116]** test setup requires ProductView instance → vaadin.bind_field — returns a mock ProductView backed by appDataCache for test isolation  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1435]** text area blur event fires with XSS payload → vaadin.validate_binder — invokes SanitizationUtil.sanitizeHtml with Safelist.none() to strip script tags and content  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1428]** TextField requires validation without data binding → vaadin.validate_binder — creates a Binder with required-field validation but no-op getter/setter (validation-only binding)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1007]** UI initialisation runs during a normal request → avoids managing MDC in UI init to keep behaviour consistent with global UserIdMdcFilter that sets MDC userId/ts for each request  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R904]** user clicks 'Switch data set' button while using database data → session.store_attribute — switches to mock data set and stores data set preference  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1018]** user data change broadcast received → vaadin.access_ui_thread — executes grid refresh in UI lock context via ui.access()  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1054]** user detaches from ProductView without explicit save or cancel action → draft.save — persists unsaved product form state as draft when browser closes or user navigates away  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1185]** user has ADMIN role AND a product is selected in the grid → vaadin.bind_field — sets selected value on grid's single-select model  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1285]** user is admin → vaadin.render_grid — creates VerticalLayout with margin disabled and adds title label with ID 'user-management-title' and text 'User Management'  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1210]** user management UI is requested → vaadin.navigate_view — instantiates UserManagementView component with appDataCache dependency  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1038]** user moves focus away from admin note editor → vaadin.bind_field — blur listener triggers save and close of editor  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1190]** user role change interaction on non-current user → vaadin.bind_field — ComboBox for user role is created via the column's ValueProvider and bound to the user model  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1402]** user role change interaction on non-current user → vaadin.render_grid — Grid component renders a 'change-role-column' with role ComboBoxes for each user  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R993]** user with ADMIN role blurs text area after editing message → vaadin.bind_field — text area value is bound to message update flow  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R998]** user with USER role is logged in → vaadin.navigate_view — clicking add-category button opens a dialog (Window component)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1191]** UserManagementView component is instantiated → vaadin.bind_field — UserManagementView implements LoginChangeListener interface (realises real-time login state propagation)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1412]** username-column ValueProvider receives User with HTML/script tags in username → vaadin.render_grid — username column sanitizes HTML in ValueProvider (removes <script> tags from rendered username)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1508]** AboutView registration query → vaadin.navigate_view — registers to handle MESSAGE entity type (declares which entity types this view responds to)  ●○○○
+- **[R1444]** admin edits the note → message.send — admin can edit the note via inline text area; changes are persisted via MessageService  ●○○○
+- **[R1488]** MainViewTest requires a UserManagementView instance for testing → vaadin.bind_field — provides a mock UserManagementView implementation that uses appDataCache instead of real dependencies  ●○○○
+
+## security  (68)
+
+- **[R222]** admin user blurs text area after entering input containing script tags → validation.reject_input — sanitizes HTML input by stripping script tags and their content before persisting message  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R13]** any HTTP request to the application → user.authorize_role — all requests are permitted without authentication or role check  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R61]** any state-changing HTTP request → CSRF protection is disabled — requests are not validated for CSRF tokens  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R218]** any validation fails → validation.reject_input — returns null to signal validation failure, preventing product creation or update  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R280]** application authentication logic → spring_security.load_userdetails — Spring Data provides authentication logic for user verification  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R47]** application startup → filter.intercept_request — registers a servlet filter to intercept HTTP requests  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R54]** authenticated user principal contains leading or trailing whitespace → filter.intercept_request — MDC userId is set by trimming whitespace from the authenticated principal name  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R16]** authentication changes (login or logout) → spring_security.configure_chain — updates thread-local SecurityContextHolder with the Authentication  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R17]** authentication changes (login or logout) → session.store_attribute — stores Authentication in VaadinSession under SESSION_AUTH_KEY  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R154]** authentication is available and contains authorities with ROLE_ prefix → spring_security.check_authority — extracts role from Spring Security granted authorities by parsing ROLE_ prefix  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R138]** authentication is null → session.store_attribute — stores guest user identifier in MDC when no authentication is provided  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R24]** authentication is provided → session.store_attribute — extracts user identifier from Authentication principal and stores it in MDC for structured logging context  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R209]** building product from dialog fields with invalid price → validation.reject_input — sets Product.price to BigDecimal.ZERO when price field contains non-numeric input  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R210]** building product from dialog fields with invalid stock count → validation.reject_input — sets Product.stockCount to 0 when stock count field contains non-numeric input  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R35]** caller requests login status → filter.check_authentication — retrieves authentication from VaadinSessionSecurityContextHolder to determine if user is logged in  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R208]** constructor is invoked → vaadin.bind_field — configures category select as twin-column component with available categories and category name display  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R114]** current view implements LoginChangeListener → vaadin.broadcast_ui — notifies the current view of login state changes by invoking onLoginChange callback with login event  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R57]** database is empty (userCount == 0) → vaadin.sanitize_html — sanitizes username for user-facing HTML via SanitizationUtil.sanitizeHtml  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R169]** database is empty (userCount == 0) → spring_security.encode_password — hashes plaintext passwords with BCrypt via passwordEncoder.encode before persisting  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R2027]** demo project initialization → spring_security.load_userdetails — authentication logic present via Spring Data  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R43]** filter registration for UserIdMdcFilter → filter applies to all URL patterns (/*)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R44]** filter registration for UserIdMdcFilter → filter executes with highest precedence (before other filters)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R226]** HTML input containing <b> bold tag → validation.reject_input — strips bold tag from HTML input by default (returns plain text without markup)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R229]** HTML input contains <img> tag with onerror attribute → validation.reject_input — strips onerror attribute from img tags (XSS attack vector removed)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R6]** HTTP request enters filter chain → populates SLF4J MDC with userId for request duration using SecurityLog.putUserContext  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1927]** initial project setup → establishes minimal Spring Security configuration with intentionally lightweight user handling (demo project scaffolding)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R2028]** initial project setup → spring_security.load_userdetails — Spring Data provides authentication logic  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R34]** input contains <script> tag with content → validation.reject_input — strips <script> elements and their content entirely (XSS protection)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R60]** input contains <script> tag with simpleText safelist → html.sanitize — removes <script> elements and their content entirely using JSoup  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R230]** input contains HTML anchor tag with href attribute → validation.reject_input — strips HTML link tags from sanitized output, returning only text content  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R231]** input contains HTML with multiple tags and text → sanitizes HTML input by stripping tags and preserving text content  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R227]** input contains iframe with javascript: protocol in src attribute → validation.reject_input — sanitization strips iframe elements with javascript: protocol URIs (XSS prevention)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R85]** input is whitespace-only string → JSoup normalizes whitespace-only content to empty string  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R12]** input string is non-null → delegates to Jsoup.clean with provided safelist to strip markup  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R95]** no existing authentication present in VaadinSessionSecurityContextHolder → session.establish — creates anonymous guest authentication with ROLE_GUEST when no real authentication exists  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R143]** no real authentication (null or AnonymousAuthenticationToken) → session.store_attribute — stores guest authentication in VaadinSessionSecurityContextHolder and syncs MDC logging context  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R181]** no valid role found in Spring Security authorities → spring_security.load_userdetails — falls back to resolving user from repository when authorities do not yield a role  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R125]** on every Vaadin request (including WebSocket push messages) → session.retrieve_attribute — synchronises MDC (logging context) from the restored authentication  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R126]** per-request security context handling in Vaadin session request handler → session.retrieve_attribute — restores Spring Security context from Vaadin session at request start  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R214]** price field contains value → form.extract_values — trims whitespace from price field and parses as BigDecimal  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R28]** principal exists → extracts userId from principal via toString() for MDC stability  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R51]** principal name exceeds 64 characters → filter.intercept_request — truncates userId to 64 characters before storing in MDC  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R132]** ProductView needs to retrieve the active dataset → session.retrieve_attribute — retrieves the active DataSet from the UI session by casting getUI() to AppUI and calling getActiveDataSet()  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R2026]** project setup → spring_security.configure_chain — Spring Data provides authentication logic in demo project  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R26]** raw password is provided for encoding → spring_security.encode_password — hashes password using Spring Security's PasswordEncoder  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R179]** retrieving the current authenticated username → spring_security.load_userdetails — retrieves Authentication from VaadinSessionSecurityContextHolder  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R45]** RuntimeException thrown during request processing → logs structured error with exception type (avoids logging sensitive details)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1906]** SanitizationUtil class instantiation attempt → prevents instantiation via private constructor (utility class pattern)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R235]** sanitizing HTML with Safelist.simpleText() → validation.reject_input — strips div tags from input, leaving only text content  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R53]** SecurityContext authentication has null principal → filter.intercept_request — sets MDC userId to 'Guest' when principal is null  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R93]** SecurityLog.putUserContext is called → SecurityLog.putUserContext stores a timestamp in MDC under key 'ts'  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R135]** setAuthentication invoked → session.retrieve_attribute — retrieves stored Authentication from SecurityContextHolder.getContext().getAuthentication() and verifies identity  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R166]** Spring Security CSRF configuration → spring_security.configure_chain — disables CSRF protection via csrf.disable() to support Vaadin 8 UIDL flow  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R165]** Spring Security filter chain configuration → spring_security.configure_chain — configures security filter chain with permitAll() for all endpoints (/, /login, /error, /UIDL/**, /HEARTBEAT/**) and anyRequest()  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R164]** Spring Security filter chain processes requests → spring_security.configure_chain — configures security to bypass static resources (/VAADIN/**, /favicon.ico, /robots.txt, /manifest.webmanifest, /sw.js, /offline-page.html)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R20]** test setup for MainView UI unit tests → session.establish — configures SecurityContextHolder with AnonymousAuthenticationToken for GUEST identity as default test context  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R129]** UI instance is AppUI → session.retrieve_attribute — delegates authentication check to AppUI.isLoggedIn()  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R98]** UI is an instance of AppUI → retrieves username from AppUI.getCurrentUsername()  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R221]** updateProduct called with null argument → validation.reject_input — rejects null product parameter with NullPointerException  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R15]** user-supplied string is displayed in HTML content mode → sanitization.strip_html_tags — strips all HTML tags from input, keeping only plain text (default safelist is Safelist.none())  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R182]** user chooses guest login → spring_security.load_userdetails — synchronises MDC logging context from guest authentication  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R25]** UserIdentity constructor is invoked → session.store_attribute — stores userId, displayName, and authenticated flag in immutable identity object for UI/session  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R141]** UserScope is closed and a previous userId was stored → session.store_attribute — restores previous userId to MDC  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R23]** Vaadin @Push is enabled and UI events arrive on WebSocket threads → session.retrieve_attribute — retrieves Authentication from VaadinSession when current session exists  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R21]** VaadinSession is absent → session.establish — falls back to SecurityContextHolder to retrieve authentication when VaadinSession is unavailable  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R176]** VaadinSession is absent → spring_security.load_userdetails — retrieves authentication from SecurityContextHolder.getContext() when VaadinSession is unavailable  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R4]** VaadinSession.getCurrent() returns null → session.store_attribute — falls back to storing authentication in SecurityContextHolder when VaadinSession unavailable  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R122]** VaadinSessionSecurityContextHolder.setAuthentication has been called → session.store_attribute — VaadinSessionSecurityContextHolder.getAuthentication retrieves the stored Authentication object  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+
+## framework  (52)
+
+- **[R1772]** application startup → spring_boot.autoconfigure_bean — registers UserIdMdcFilter as a Spring-managed bean  ●●●○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1770]** application startup → spring_boot.autoconfigure_bean — init() is invoked automatically at application startup via @PostConstruct  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1771]** application startup → eagerly loads products and categories from database at startup by calling refreshAll()  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1802]** application startup → spring_boot.inject_dependency — wires ProductDataService, UserService, and MessageService into AppDataCache via constructor injection  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1993]** initial project setup → spring_boot.autoconfigure_bean — method created as part of initial Vaadin 8 + Spring Boot 2 demo project setup  ●●●○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1897]** initial project setup → demo project created with Vaadin 8 and Spring Boot 2 components  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1925]** initial project setup → spring_boot.autoconfigure_bean — demo project created with Vaadin 8 and Spring Boot 2 stack  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1975]** initial project setup → Demo project established with Vaadin 8 and Spring Boot 2 integration, including validation logic, database handling, broadcast logic, Spring Data authentication, and custom theme styling  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1976]** initial project setup → spring_boot.autoconfigure_bean — Demo project created with Vaadin 8 and Spring Boot 2 integration (including components, validation, database, broadcast, authentication, and styling infrastructure)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1978]** initial project setup → spring_boot.autoconfigure_bean — demo project created with Vaadin 8 and Spring Boot 2 stack  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1982]** initial project setup → Vaadin 8 with Spring Boot 2 demo project established with authentication logic via Spring Data  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1983]** initial project setup → spring_boot.autoconfigure_bean — demo project established with Vaadin 8 and Spring Boot 2  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1984]** initial project setup → spring_boot.autoconfigure_bean — demo project scaffolding with Vaadin 8 + Spring Boot 2, including components, validation, database handling, broadcast logic, Spring Data authentication, and custom theme  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1985]** initial project setup → spring_boot.autoconfigure_bean — demo project created with Vaadin 8 and Spring Boot 2  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1986]** initial project setup → spring_boot.autoconfigure_bean — demo project created with Vaadin 8 and Spring Boot 2 components  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1987]** initial project setup → spring_boot.autoconfigure_bean — demo project includes Vaadin 8 with Spring Boot 2, database handling, and Spring Data authentication  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1988]** initial project setup → spring_boot.autoconfigure_bean — demo project created with Vaadin 8 and Spring Boot 2 integration (initial scaffold)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1990]** initial project setup → spring_boot.autoconfigure_bean — Vaadin 8 with Spring Boot 2 demo project established with validation, database, broadcast, Spring Data authentication, and custom theme  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1991]** initial project setup → spring_boot.autoconfigure_bean — Vaadin 8 + Spring Boot 2 demo project with components, validation, database, broadcast, authentication, and styling infrastructure  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1992]** initial project setup → establishes Vaadin 8 with Spring Boot 2 demo project structure  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R2024]** initial project setup → demo project created with Vaadin 8 and Spring Boot 2, including Spring Data for authentication logic  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R2025]** initial project setup → spring_boot.inject_dependency — userService dependency wired via Spring Boot auto-configuration  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1907]** AppDataBroadcaster class instantiation attempted → class is a non-instantiable utility holder (private constructor)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1807]** AppUI constructor is invoked with MainView parameter → spring_boot.inject_dependency — wires MainView bean into AppUI via constructor injection  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1774]** cache snapshots are updated → broadcaster.notify_listeners — broadcasts change event for PRODUCT, CATEGORY, and USER entity types via AppDataBroadcaster  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1769]** data change event received for any EntityType → broadcaster.register_listener — subscribes to AppDataBroadcaster push events and delegates to onMessageDataChanged  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R2022]** demo project initialization → spring_boot.autoconfigure_bean — Vaadin 8 with Spring Boot 2 demo project established with components, validation, database, broadcast, authentication, and styling infrastructure  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1989]** demo project structure → Vaadin 8 components with Spring Boot 2 — various UI components, validation logic, database handling, broadcast logic, Spring Data authentication, custom theme styling  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1801]** DemoDataInitializer is instantiated → spring_boot.inject_dependency — wires ProductRepository, CategoryRepository, UserRepository, MessageRepository, and PasswordEncoder into DemoDataInitializer via constructor injection  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R2020]** initial project creation → spring_boot.autoconfigure_bean — demo project setup with Vaadin 8, Spring Boot 2, Spring Data, authentication, validation, broadcast logic, custom theme  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R2023]** initial project creation → demo project setup with Vaadin 8 and Spring Boot 2 — includes components, validation, database, broadcast, authentication, and styling  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1779]** listener callback is invoked → broadcaster.notify_listeners — wraps listener.onDataChanged() in try-catch to isolate listener exceptions  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1808]** MainView constructor is called with AppDataCache → spring_boot.inject_dependency — receives AppDataCache via constructor injection  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1803]** MessageServiceImpl is instantiated → spring_boot.inject_dependency — MessageRepository is injected into MessageServiceImpl via constructor  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1804]** ProductDataServiceImpl instance is created → spring_boot.inject_dependency — wires ProductRepository, CategoryRepository, DraftRepository, and UserRepository into ProductDataServiceImpl  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1926]** ProductDataServiceImpl is instantiated → spring_boot.autoconfigure_bean — ProductDataServiceImpl is registered as a Spring bean via dependency injection constructor  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1811]** ProductView requires data access → spring_boot.inject_dependency — provides appDataCache to ProductView for data retrieval  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1994]** project initialization → spring_boot.autoconfigure_bean — demo project established with Vaadin 8 and Spring Boot 2 infrastructure (various components, validation, database handling, broadcast logic, Spring Data authentication, custom theme styling)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1995]** project initialization → demo project established with Vaadin 8 and Spring Boot 2 stack  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1998]** Project initialization → Demo project created with Vaadin 8, Spring Boot 2, Spring Data, and H2 database infrastructure  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1773]** Spring Boot application context startup → spring_boot.autoconfigure_bean — Spring Boot auto-configures and wires all application beans  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1791]** Spring Security configuration is initialised → spring_boot.autoconfigure_bean — registers BCryptPasswordEncoder as the PasswordEncoder bean  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1815]** test setup for ProductDataService unit tests → spring_boot.inject_dependency — mocks productRepository, categoryRepository, draftRepository, userRepository and injects them into ProductDataServiceImpl  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1830]** user types in username field → validator.check_constraint — validates username on every value change (live validation)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1792]** UserManagementView is instantiated → spring_boot.inject_dependency — receives AppDataCache via constructor injection  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1794]** UserManagementView is instantiated → retrieves UserService from AppDataCache for user management operations  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1831]** username fails re-validation on save → validator.check_constraint — performs server-side validation guard before database persistence  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1836]** userService.updateUser throws IllegalArgumentException → validator.collect_errors — catches exception, logs warning, updates validation label with failure message  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1795]** UserServiceImpl is instantiated → spring_boot.inject_dependency — wires UserRepository into the service via constructor injection  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1796]** UserServiceImpl is instantiated → spring_boot.inject_dependency — wires PasswordEncoder into the service via constructor injection  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1805]** UserServiceImpl is instantiated → spring_boot.inject_dependency — injects backend.mode configuration property (defaults to empty string if absent)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1980]** Vaadin 8 demo project with Spring Boot 2 → establishes initial project structure with Vaadin 8, Spring Boot 2, validation, database handling, broadcast logic, Spring Data authentication, and custom theme  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+
+## persistence  (50)
+
+- **[R1713]** user exists in repository → jpa.merge_entity — updates existing user entity fields (username, password, role) and persists  ●●●○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1579]** any exception occurs during user refresh → catches all exceptions and logs error — prevents refresh failure from propagating  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1622]** Availability enum constant is constructed → jpa.persist_entity — constructor stores the name field for enum constant persistence  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1552]** cache refresh completes successfully → broadcaster.notify_listeners — broadcasts change notification for PRODUCT, CATEGORY, and USER entity types via AppDataBroadcaster  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1557]** cache refresh is requested → updates cachedProducts, cachedCategories, and cachedUsers atomically — all three snapshots are swapped together so consumers always see a consistent set  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1655]** cache refresh is requested → returns map keyed by entity class (Product.class, Category.class, User.class) with corresponding entity lists as values  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1709]** cache refresh is requested → transaction.begin_scope — executes within read-only transaction with REPEATABLE_READ isolation  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1711]** caller requests all categories and products → transaction.begin_scope — executes within a read-only transaction with REPEATABLE_READ isolation  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1706]** categories are loaded → creates immutable snapshot of loaded categories (unmodifiable list wrapping a defensive copy)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1624]** Category entity instantiation → jpa.persist_entity — provides no-argument constructor required by JPA for entity instantiation  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1639]** category ID is not null and category exists → jpa.persist_entity — explicitly saves updated category (redundant but easier to test than implicit save)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1558]** category snapshot is created → atomically updates cachedCategories reference (thread-safe via AtomicReference.set)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1703]** CategoryView switches to database data source → jpa.query_repository — retrieves categories from appDataCache (mocked database source)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1689]** DataSet.DATABASE equals currentDataSet → jpa.query_repository — retrieves categories from appDataCache (database-backed cache)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1603]** deleteCategory called with a category ID that does not exist → jpa.find_by_id — queries category by ID and returns empty Optional when not found  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1602]** deleteProduct called with id that does not exist in database → jpa.find_by_id — queries repository by id and returns null when product not found  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1626]** Draft entity has productId field → jpa.persist_entity — Draft stores productId as a Long field  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1561]** Draft entity instantiation → jpa.persist_entity — Draft is a JPA entity that can be persisted to database  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1697]** draft.restore retrieves a draft → jpa.query_repository — executes repository query method (draftRepository.findByUser) to fetch draft  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1619]** entity extends AbstractEntity base class → jpa.persist_entity — provides common ID field for all JPA entities  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1586]** entity has non-null id → jpa.compute_entity_hash — computes hash code based on entity id when id is present  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1587]** entity has null id → jpa.compute_entity_hash — delegates to Object.hashCode() when id is null (pre-persistence state)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1560]** entity has version field → jpa.persist_entity — provides version field for optimistic locking (part of JPA entity persistence infrastructure)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1621]** entity ID assignment → jpa.persist_entity — assigns Long ID to entity instance  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1578]** exception occurs during cache refresh → logs error and continues execution — refresh failure does not crash the application  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1577]** exception occurs during category refresh → catches all exceptions and logs error (app_data_category_cache_refresh_failed) without propagating failure  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1660]** findByUsername is called → transaction.begin_scope — executes within read-only transactional boundary (@Transactional(readOnly=true))  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1682]** findByUsername is called with a username → jpa.query_repository — delegates to userRepository.findByUsername to retrieve user entity  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1599]** findCategoriesByIds called with a set containing both existing and non-existing category IDs → jpa.find_by_id — retrieves categories by ID from repository, once per ID in the input set  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1681]** getAllProducts is invoked → jpa.query_repository — retrieves all products via productRepository.findAll()  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1710]** getAllProducts is invoked → transaction.begin_scope — executes within a read-only transactional boundary (@Transactional(readOnly = true))  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1675]** getLastMessage is invoked → jpa.query_repository — executes repository query method findFirstByOrderByDateStampDesc to retrieve most recent message  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1707]** getLastMessage is invoked → transaction.begin_scope — operation runs within a read-only transactional boundary  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1627]** Message entity is instantiated → jpa.persist_entity — provides no-argument constructor required by JPA for entity instantiation  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1628]** Message entity is instantiated with message content and date stamp → jpa.persist_entity — initializes Message entity by setting message content and date stamp fields via setters  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1708]** message retrieval operation → transaction.begin_scope — operates within read-only transactional boundary  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1676]** MessageServiceImpl is instantiated → jpa.query_repository — MessageServiceImpl holds a reference to MessageRepository for database operations  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1572]** product and category lists are extracted → updates cachedProducts and cachedCategories atomically via AtomicReference.set() to ensure thread-safe snapshot swap  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1657]** product cache successfully refreshed → broadcaster.notify_listeners — broadcasts product entity change via AppDataBroadcaster.broadcast(EntityType.PRODUCT)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1566]** Product entity has categories field → jpa.persist_entity — Product can be associated with multiple Category entities via a categories collection  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1650]** product form is submitted with valid data → jpa.persist_entity — persists the product with resolved categories via productDataService.updateProduct  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1570]** product snapshot created → updates cached product reference atomically (cachedProducts.set) — readers see consistent snapshot  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1672]** products loaded from database → creates immutable snapshot of product collection (unmodifiable list wrapping a new ArrayList)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1677]** retrieving messages → jpa.query_repository — executes findAll query via messageRepository  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1646]** test setup for ProductDataService unit tests → jpa.persist_entity — configures all repository mocks to return the same entity instance passed to save() (echo behaviour for test isolation)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1613]** updateCategory called with a different instance of an existing category (same ID, different name) → jpa.merge_entity — updates name field on the existing entity instance retrieved by ID, not on the passed-in instance  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1633]** User entity is instantiated with id, username, passwd, and role → jpa.persist_entity — initializes User entity fields via setter methods  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1556]** user snapshot has been created → stores snapshot in AtomicReference — ensures thread-safe publication of consistent snapshot  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1580]** users have been loaded from database → creates immutable snapshot of loaded users — wraps collection in unmodifiable list  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1767]** updateMessage is called → transaction.commit_changes — persists changes within transactional boundary  ●○○○
+
+## testing  (7)
+
+- **[R1853]** MainView test setup → test.isolate_ui_logic — provides test fixture that isolates MainView application logic from browser/UI rendering (browserless unit test)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1901]** MainView unit tests execute → enables browserless unit tests for MainView application logic by mocking UI dependencies  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1919]** MainView unit tests execute → test harness overrides createAboutView() factory method to inject MockAboutView with appDataCache  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1902]** MainViewTest extends MainView for testing → overrides createCategoryView factory method to inject mock dependency  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1852]** test execution for ProductView → vaadin.validate_binder — UI unit test verifies ProductView's data set toggle behavior using Vaadin TestBench selectors  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R2033]** test suite initialization → test infrastructure created with Vaadin 8 UI testing framework and Spring Boot 2 test harness  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1860]** test teardown after each test method → spring_security.clear_context — clears Spring Security authentication context to prevent test cross-contamination  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+
+## utilities  (3)
+
+- **[R1867]** comparing two AbstractEntity instances for equality → jpa.compare_entity_identity — compares entities by reference identity first, then by id field if non-null, falling back to super.equals  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1877]** product and category lists retrieved from repositories → wraps each list in an unmodifiable defensive copy (Collections.unmodifiableList around new ArrayList)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+- **[R1876]** Thread.sleep is interrupted during artificial delay → suppresses InterruptedException without propagating (continues execution)  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
+
+## project_management  (1)
+
+- **[R1964]** initial project creation → demo project setup with Vaadin 8 and Spring Boot 2 stack  ●●○○
+  - decided by `458a0da` (2026-04-13): Demo project, Vaadin 8 with Spring Boot 2
