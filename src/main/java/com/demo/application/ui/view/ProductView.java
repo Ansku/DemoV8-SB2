@@ -21,33 +21,39 @@ import com.demo.application.data.Product;
 import com.demo.application.data.User;
 import com.demo.application.service.AppDataCache;
 import com.demo.application.service.ProductDataService;
+import com.demo.application.service.UIDataCache;
 import com.demo.application.service.UserService;
 import com.demo.application.ui.AppDataBroadcaster;
 import com.demo.application.ui.AppDataBroadcaster.DataChangeListener;
 import com.demo.application.ui.AppDataBroadcaster.EntityType;
-import com.demo.application.ui.AppUI;
-import com.vaadin.addon.charts.Chart;
-import com.vaadin.addon.charts.model.ChartType;
-import com.vaadin.addon.charts.model.Configuration;
-import com.vaadin.addon.charts.model.Cursor;
-import com.vaadin.addon.charts.model.DataSeries;
-import com.vaadin.addon.charts.model.DataSeriesItem;
-import com.vaadin.addon.charts.model.PlotOptionsPie;
-import com.vaadin.data.provider.ListDataProvider;
-import com.vaadin.shared.ui.ContentMode;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.ComboBox;
-import com.vaadin.ui.Grid;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.HorizontalSplitPanel;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
-import com.vaadin.ui.TextField;
-import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Window;
-import com.vaadin.ui.components.grid.HeaderRow;
-import com.vaadin.ui.themes.ValoTheme;
+import com.vaadin.featurepack.shared.ui.ContentMode;
+import com.vaadin.featurepack.ui.HorizontalLayout;
+import com.vaadin.featurepack.ui.Label;
+import com.vaadin.featurepack.ui.Vaadin8ComboBox;
+import com.vaadin.featurepack.ui.VerticalLayout;
+import com.vaadin.featurepack.util.V8Utils;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.charts.Chart;
+import com.vaadin.flow.component.charts.model.ChartType;
+import com.vaadin.flow.component.charts.model.Configuration;
+import com.vaadin.flow.component.charts.model.Cursor;
+import com.vaadin.flow.component.charts.model.DataSeries;
+import com.vaadin.flow.component.charts.model.DataSeriesItem;
+import com.vaadin.flow.component.charts.model.PlotOptionsPie;
+import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.dialog.Dialog;
+import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.grid.Grid.Column;
+import com.vaadin.flow.component.grid.HeaderRow;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
+import com.vaadin.flow.component.splitlayout.SplitLayout;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.provider.ListDataProvider;
+import com.vaadin.flow.data.renderer.ComponentRenderer;
+import com.vaadin.flow.theme.lumo.LumoUtility;
 
 /**
  * Dummy implementation for ProductView.
@@ -57,9 +63,10 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
     private static final Logger LOGGER = LoggerFactory
             .getLogger(ProductView.class);
 
-    private final AppDataCache appDataCache;
-    private final UserService userService;
-    private final ProductDataService productDataService;
+    private transient final UIDataCache uiDataCache;
+    private transient final AppDataCache appDataCache;
+    private transient final UserService userService;
+    private transient final ProductDataService productDataService;
 
     private DataSet currentDataSet = DataSet.MOCK;
     private List<Product> mockProducts;
@@ -84,9 +91,9 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
     private TextField nameFilterField;
     private TextField priceMinField;
     private TextField priceMaxField;
-    private ComboBox<Availability> availabilityComboBox;
+    private Vaadin8ComboBox<Availability> availabilityComboBox;
     private TextField stockMinField;
-    private ComboBox<Category> categoryComboBox;
+    private Vaadin8ComboBox<Category> categoryComboBox;
 
     /**
      * Listener registered with the {@link AppDataBroadcaster} to receive
@@ -111,16 +118,17 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
     /**
      * Creates a new ProductView.
      *
-     * @param appDataCache
+     * @param uiDataCache
      *            the shared application data cache (also provides access to
      *            {@link ProductDataService} for writes and {@link UserService}
      *            for login status)
      */
-    public ProductView(AppDataCache appDataCache) {
+    public ProductView(UIDataCache uiDataCache) {
         super();
         setMargin(false);
 
-        this.appDataCache = appDataCache;
+        this.uiDataCache = uiDataCache;
+        appDataCache = uiDataCache.getAppDataCache();
         userService = appDataCache.getUserService();
         productDataService = appDataCache.getProductDataService();
         mockProducts = sortedProducts();
@@ -128,7 +136,6 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
 
     @Override
     public void attach() {
-        super.attach();
         currentDataSet = getRememberedDataSet();
         init();
         // Ensure the login status is correct when the view is attached
@@ -140,57 +147,62 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
     @Override
     public void detach() {
         AppDataBroadcaster.unregister(broadcastListener);
-        super.detach();
     }
 
     private void init() {
-        removeAllComponents();
-        addComponent(new Label(
+        removeAll();
+        add(new Label(
                 "This is the Products view.<br>"
                         + "Admin and Super users can edit the products.",
                 ContentMode.HTML));
 
-        HorizontalSplitPanel splitPanel = new HorizontalSplitPanel();
+        SplitLayout splitPanel = new SplitLayout();
         splitPanel.setWidth("100%");
 
         // left side: container for grid and controls
         VerticalLayout leftSide = new VerticalLayout();
         leftSide.setMargin(false);
 
+        Label gridTitle = new Label("Products");
+        gridTitle.setId("grid-title");
+
         // Grid setup
-        grid = new Grid<>("Products");
+        grid = new Grid<>();
         grid.setId("products-grid");
         grid.setSizeFull();
 
-        grid.addColumn(Product::getProductName).setCaption("Product Name")
-                .setId("productName").setResizable(true);
+        grid.addColumn(Product::getProductName).setHeader("Product Name")
+                .setKey("productName").setResizable(true);
         grid.addColumn(product -> String.format("%.2f €", product.getPrice()))
-                .setCaption("Price").setId("price").setWidth(150)
-                .setResizable(true).setStyleGenerator(item -> "v-align-right");
+                .setHeader("Price").setKey("price")
+                .setWidth(String.valueOf(150) + "px").setResizable(true)
+                .setPartNameGenerator(item -> "v-align-right");
         grid.addColumn(product -> product.getAvailability() != null
                 ? product.getAvailability().toString()
-                : "").setCaption("Availability").setId("availability")
+                : "").setHeader("Availability").setKey("availability")
                 .setResizable(true);
         grid.addColumn(product -> product.getStockCount() == 0 ? "-"
-                : product.getStockCount().toString()).setCaption("In Stock")
-                .setId("stock").setWidth(90).setResizable(true)
-                .setStyleGenerator(item -> "v-align-right");
+                : product.getStockCount().toString()).setHeader("In Stock")
+                .setKey("stock").setWidth(String.valueOf(90) + "px")
+                .setResizable(true)
+                .setPartNameGenerator(item -> "v-align-right");
         grid.addColumn(product -> product.getCategories() != null
                 ? joinCategoryNames(product.getCategories())
-                : "").setCaption("Categories").setId("categories")
+                : "").setHeader("Categories").setKey("categories")
                 .setResizable(true);
 
         // Add details generator for dummy details row
-        grid.setDetailsGenerator(item -> {
-            VerticalLayout detailsLayout = new VerticalLayout();
-            detailsLayout.setMargin(false);
-            // detailsLayout.setSpacing(false);
-            detailsLayout.addComponent(
-                    new Label("Dummy details for: " + item.getProductName()));
-            detailsLayout
-                    .addComponent(new Label("This is a dummy details row."));
-            return detailsLayout;
-        });
+        grid.setItemDetailsRenderer(
+                new ComponentRenderer<Component, Product>(item -> {
+                    VerticalLayout detailsLayout = new VerticalLayout();
+                    detailsLayout.setMargin(false);
+                    // detailsLayout.setSpacing(false);
+                    detailsLayout.add(new Label(
+                            "Dummy details for: " + item.getProductName()));
+                    detailsLayout
+                            .add(new Label("This is a dummy details row."));
+                    return detailsLayout;
+                }));
         grid.addItemClickListener(event -> {
             Product item = event.getItem();
             boolean currentlyVisible = grid.isDetailsVisible(item);
@@ -232,8 +244,8 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
         addProductButton.setVisible(isLoggedIn());
         addProductButton.addClickListener(event -> {
             if (!isLoggedIn()) {
-                Notification.show("You must be logged in to add a product.",
-                        Notification.Type.WARNING_MESSAGE);
+                Notification.show("You must be logged in to add a product.")
+                        .addThemeVariants(NotificationVariant.LUMO_WARNING);
                 addProductButton.setVisible(false);
                 return;
             }
@@ -243,7 +255,7 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
                         addProductToCurrentDataSet(product, grid, pieChart);
                     });
             configureDraftSave(dialog);
-            UI.getCurrent().addWindow(dialog);
+            V8Utils.addWindow(UI.getCurrent(), dialog);
         });
 
         editProductButton = new Button("Edit Product");
@@ -261,7 +273,7 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
                                 pieChart);
                     }, selected);
             configureDraftSave(dialog);
-            UI.getCurrent().addWindow(dialog);
+            V8Utils.addWindow(UI.getCurrent(), dialog);
         });
 
         grid.asSingleSelect().addValueChangeListener(event -> {
@@ -271,16 +283,17 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
 
         HorizontalLayout buttonBar = new HorizontalLayout(switchDataButton,
                 clearFiltersButton, addProductButton, editProductButton);
-        leftSide.addComponents(grid, buttonBar);
-        rightSide.addComponent(pieChart);
+        leftSide.add(gridTitle, grid, buttonBar);
+        leftSide.setExpandRatio(grid, 1);
+        rightSide.add(pieChart);
 
-        splitPanel.setFirstComponent(leftSide);
-        splitPanel.setSecondComponent(rightSide);
-        splitPanel.setSplitPosition(80, Unit.PERCENTAGE);
+        splitPanel.addToPrimary(leftSide);
+        splitPanel.addToSecondary(rightSide);
+        splitPanel.setSplitterPosition(80d);
 
-        addComponent(splitPanel);
+        add(splitPanel);
 
-        addComponent(new Label("Click 'Switch data set' to load from the "
+        add(new Label("Click 'Switch data set' to load from the "
                 + "database, and click again to toggle back to the default "
                 + "data set.<br>"
                 + "Data set selection persists between views (this and "
@@ -300,11 +313,11 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
                 List<Product> dbProducts = appDataCache.getProducts();
                 grid.setItems(dbProducts);
                 currentDataSet = DataSet.DATABASE;
-                switchDataButton.setCaption("Switch data set");
+                switchDataButton.setText("Switch data set");
             } else {
                 grid.setItems(mockProducts);
                 currentDataSet = DataSet.MOCK;
-                switchDataButton.setCaption("Switch data set");
+                switchDataButton.setText("Switch data set");
             }
             refreshCategoryComboBox();
             applyFilters();
@@ -319,7 +332,7 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
      * pushed to the browser.
      */
     private void onCategoryOrProductDataChanged() {
-        final UI ui = getUI();
+        final UI ui = getUI().orElse(null);
         if (ui == null) {
             return;
         }
@@ -348,7 +361,7 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
         // Product Name — free-text, case-insensitive substring match
         nameFilterField = new TextField();
         nameFilterField.setId("filter-name");
-        nameFilterField.addStyleName(ValoTheme.TEXTFIELD_SMALL);
+        nameFilterField.addClassName(LumoUtility.FontSize.SMALL);
         nameFilterField.setPlaceholder("Filter\u2026");
         nameFilterField.setWidth("100%");
         nameFilterField.addValueChangeListener(event -> {
@@ -356,12 +369,13 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
                     : "";
             applyFilters();
         });
-        filterRow.getCell("productName").setComponent(nameFilterField);
+        Column<Product> productNameColumn = grid.getColumnByKey("productName");
+        filterRow.getCell(productNameColumn).setComponent(nameFilterField);
 
         // Price Min
         priceMinField = new TextField();
         priceMinField.setId("filter-price-min");
-        priceMinField.addStyleName(ValoTheme.TEXTFIELD_SMALL);
+        priceMinField.addClassName(LumoUtility.FontSize.SMALL);
         priceMinField.setPlaceholder("Min");
         priceMinField.setWidth("100%");
         priceMinField.addValueChangeListener(event -> {
@@ -372,7 +386,7 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
         // Price Max
         priceMaxField = new TextField();
         priceMaxField.setId("filter-price-max");
-        priceMaxField.addStyleName(ValoTheme.TEXTFIELD_SMALL);
+        priceMaxField.addClassName(LumoUtility.FontSize.SMALL);
         priceMaxField.setPlaceholder("Max");
         priceMaxField.setWidth("100%");
         priceMaxField.addValueChangeListener(event -> {
@@ -386,40 +400,45 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
         priceLayout.setSpacing(false);
         priceLayout.setExpandRatio(priceMinField, 1);
         priceLayout.setExpandRatio(priceMaxField, 1);
-        filterRow.getCell("price").setComponent(priceLayout);
+        Column<Product> priceColumn = grid.getColumnByKey("price");
+        filterRow.getCell(priceColumn).setComponent(priceLayout);
 
         // Availability — combo box with all enum values
-        availabilityComboBox = new ComboBox<>();
+        availabilityComboBox = new Vaadin8ComboBox<>();
         availabilityComboBox.setId("filter-availability");
-        availabilityComboBox.addStyleName(ValoTheme.COMBOBOX_SMALL);
+        availabilityComboBox.addClassName(LumoUtility.FontSize.SMALL);
         availabilityComboBox.setItems(Availability.values());
         availabilityComboBox.setPlaceholder("All");
-        availabilityComboBox.setEmptySelectionAllowed(true);
+        availabilityComboBox.setClearButtonVisible(true);
         availabilityComboBox.setWidth("100%");
         availabilityComboBox.addValueChangeListener(event -> {
             availabilityFilter = event.getValue();
             applyFilters();
         });
-        filterRow.getCell("availability").setComponent(availabilityComboBox);
+        Column<Product> availabilityColumn = grid
+                .getColumnByKey("availability");
+        filterRow.getCell(availabilityColumn)
+                .setComponent(availabilityComboBox);
 
         // In Stock — minimum threshold
         stockMinField = new TextField();
         stockMinField.setId("filter-stock-min");
-        stockMinField.addStyleName(ValoTheme.TEXTFIELD_SMALL);
+        stockMinField.addClassName(LumoUtility.FontSize.SMALL);
         stockMinField.setPlaceholder("Min");
         stockMinField.setWidth("100%");
         stockMinField.addValueChangeListener(event -> {
             stockMinFilter = parsePositiveInteger(event.getValue());
             applyFilters();
         });
-        filterRow.getCell("stock").setComponent(stockMinField);
+        Column<Product> stockColumn = grid.getColumnByKey("stock");
+        filterRow.getCell(stockColumn).setComponent(stockMinField);
 
         // Categories — combo box populated from current products
-        categoryComboBox = new ComboBox<>();
+        categoryComboBox = new Vaadin8ComboBox<>();
         categoryComboBox.setId("filter-category");
-        categoryComboBox.addStyleName(ValoTheme.COMBOBOX_SMALL);
+        categoryComboBox.addClassName(LumoUtility.FontSize.SMALL);
         categoryComboBox.setPlaceholder("All");
-        categoryComboBox.setEmptySelectionAllowed(true);
+        categoryComboBox.setClearButtonVisible(true);
         categoryComboBox.setItemCaptionGenerator(Category::getName);
         categoryComboBox.setWidth("100%");
         refreshCategoryComboBox();
@@ -427,7 +446,8 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
             categoryFilter = event.getValue();
             applyFilters();
         });
-        filterRow.getCell("categories").setComponent(categoryComboBox);
+        Column<Product> categoriesColumn = grid.getColumnByKey("categories");
+        filterRow.getCell(categoriesColumn).setComponent(categoryComboBox);
     }
 
     /**
@@ -779,9 +799,10 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
                 appDataCache.refreshProducts();
             } catch (Exception exception) {
                 LOGGER.error("add_product_persist_failed", exception);
-                Notification.show(
-                        "Failed to save product: " + exception.getMessage(),
-                        Notification.Type.ERROR_MESSAGE);
+                Notification
+                        .show("Failed to save product: "
+                                + exception.getMessage())
+                        .addThemeVariants(NotificationVariant.ERROR);
             }
         } else {
             mockProducts.add(product);
@@ -821,25 +842,30 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
 
     /**
      * Returns the remembered {@link DataSet} from the current UI, shared across
-     * all views. Can be overridden in tests where no {@link AppUI} is
+     * all views. Can be overridden in tests where no {@link UIDataCache} is
      * available.
      *
      * @return the active data set, or {@link DataSet#MOCK} for a fresh UI
      */
     protected DataSet getRememberedDataSet() {
-        return ((AppUI) getUI()).getActiveDataSet();
+        if (uiDataCache != null) {
+            return uiDataCache.getActiveDataSet();
+        }
+        return null;
     }
 
     /**
      * Stores the active {@link DataSet} in the current UI so that all views
      * share the same data source. Can be overridden in tests where no
-     * {@link AppUI} is available.
+     * {@link UIDataCache} is available.
      *
      * @param dataSet
      *            the data set to remember
      */
     protected void setRememberedDataSet(DataSet dataSet) {
-        ((AppUI) getUI()).setActiveDataSet(dataSet);
+        if (uiDataCache != null) {
+            uiDataCache.setActiveDataSet(dataSet);
+        }
     }
 
     /**
@@ -848,8 +874,11 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
      *
      * @return {@code true} if the current user is authenticated
      */
-    public boolean isLoggedIn() {
-        return ((AppUI) getUI()).isLoggedIn();
+    protected boolean isLoggedIn() {
+        if (uiDataCache != null) {
+            return uiDataCache.isLoggedIn();
+        }
+        return false;
     }
 
     /**
@@ -857,8 +886,11 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
      *
      * @return {@code true} if the current user is an admin
      */
-    public boolean isAdmin() {
-        return ((AppUI) getUI()).isAdmin();
+    protected boolean isAdmin() {
+        if (uiDataCache != null) {
+            return uiDataCache.isAdmin();
+        }
+        return false;
     }
 
     /**
@@ -894,9 +926,10 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
                 appDataCache.refreshProducts();
             } catch (Exception exception) {
                 LOGGER.error("edit_product_persist_failed", exception);
-                Notification.show(
-                        "Failed to update product: " + exception.getMessage(),
-                        Notification.Type.ERROR_MESSAGE);
+                Notification
+                        .show("Failed to update product: "
+                                + exception.getMessage())
+                        .addThemeVariants(NotificationVariant.ERROR);
             }
         } else {
             // For mock data, find and replace the product in the list.
@@ -999,17 +1032,17 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
      *            the draft product data
      */
     private void showDraftRestoreDialog(User user, Product draftProduct) {
-        Window dialog = new Window("Draft Found");
+        Dialog dialog = new Dialog("Draft Found");
         dialog.setId("draft-restore-dialog");
         dialog.setModal(true);
         dialog.setResizable(false);
-        dialog.setClosable(false);
+        V8Utils.setClosable(dialog, false);
         dialog.setWidth("400px");
-        dialog.center();
+        V8Utils.center(dialog);
 
         VerticalLayout content = new VerticalLayout();
         content.setMargin(true);
-        content.addComponent(new Label(
+        content.add(new Label(
                 "You have unsaved product data from a previous session. "
                         + "Would you like to restore it?"));
 
@@ -1032,10 +1065,9 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
         });
         discardButton.setId("draft-discard-btn");
 
-        content.addComponent(
-                new HorizontalLayout(restoreButton, discardButton));
-        dialog.setContent(content);
-        UI.getCurrent().addWindow(dialog);
+        content.add(new HorizontalLayout(restoreButton, discardButton));
+        dialog.add(content);
+        V8Utils.addWindow(UI.getCurrent(), dialog);
     }
 
     /**
@@ -1072,7 +1104,7 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
             }, draftProduct);
         }
         configureDraftSave(dialog);
-        UI.getCurrent().addWindow(dialog);
+        V8Utils.addWindow(UI.getCurrent(), dialog);
 
         // Remove the draft from the database now that it's been loaded
         try {
@@ -1130,13 +1162,15 @@ public class ProductView extends VerticalLayout implements LoginChangeListener {
     }
 
     /**
-     * Returns the currently authenticated username from the UI. Can be
-     * overridden in tests.
+     * Returns the currently authenticated username. Can be overridden in tests.
      *
      * @return the current username, or {@code null} if not available
      */
     protected String getCurrentUsername() {
-        return ((AppUI) getUI()).getCurrentUsername();
+        if (uiDataCache != null) {
+            return uiDataCache.getCurrentUsername();
+        }
+        return null;
     }
 
 }

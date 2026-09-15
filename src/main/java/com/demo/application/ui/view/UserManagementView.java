@@ -12,19 +12,21 @@ import org.springframework.security.core.Authentication;
 import com.demo.application.data.User;
 import com.demo.application.security.VaadinSessionSecurityContextHolder;
 import com.demo.application.service.AppDataCache;
+import com.demo.application.service.UIDataCache;
 import com.demo.application.service.UserService;
 import com.demo.application.ui.AppDataBroadcaster;
 import com.demo.application.ui.AppDataBroadcaster.DataChangeListener;
 import com.demo.application.ui.AppDataBroadcaster.EntityType;
-import com.demo.application.ui.AppUI;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.ComboBox;
-import com.vaadin.ui.Grid;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
-import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.renderers.ComponentRenderer;
+import com.vaadin.featurepack.ui.Label;
+import com.vaadin.featurepack.ui.Vaadin8ComboBox;
+import com.vaadin.featurepack.ui.VerticalLayout;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.Notification.Position;
+import com.vaadin.flow.component.notification.NotificationVariant;
+import com.vaadin.flow.data.renderer.ComponentRenderer;
 
 /**
  * Admin-only user management view that displays a Grid of all users and allows
@@ -56,8 +58,9 @@ public class UserManagementView extends VerticalLayout
         }
     };
 
-    private final AppDataCache appDataCache;
-    private final UserService userService;
+    private transient final AppDataCache appDataCache;
+    private transient final UserService userService;
+    private transient final UIDataCache uiDataCache;
 
     private Grid<User> grid;
     private Label accessDeniedLabel;
@@ -66,41 +69,38 @@ public class UserManagementView extends VerticalLayout
     /**
      * Creates a new UserManagementView.
      *
-     * @param appDataCache
-     *            the shared application data cache
-     * @param userService
-     *            the user service for CRUD operations
+     * @param uiDataCache
+     *            the shared UI data cache
      */
-    public UserManagementView(AppDataCache appDataCache) {
+    public UserManagementView(UIDataCache uiDataCache) {
         super();
         setMargin(false);
 
-        this.appDataCache = appDataCache;
+        this.uiDataCache = uiDataCache;
+        appDataCache = uiDataCache.getAppDataCache();
         userService = appDataCache.getUserService();
     }
 
     @Override
     public void attach() {
-        super.attach();
         buildView();
         AppDataBroadcaster.register(broadcastListener);
     }
 
     @Override
     public void detach() {
-        super.detach();
         AppDataBroadcaster.unregister(broadcastListener);
     }
 
     private void buildView() {
-        removeAllComponents();
+        removeAll();
 
         if (!isAdmin()) {
             LOGGER.warn("user_management_access_denied: user is not admin");
             accessDeniedLabel = new Label(
                     "Access Denied. You must be an administrator to view this page.");
             accessDeniedLabel.setId("access-denied-label");
-            addComponent(accessDeniedLabel);
+            add(accessDeniedLabel);
             return;
         }
 
@@ -112,28 +112,30 @@ public class UserManagementView extends VerticalLayout
         Label titleLabel = new Label("User Management");
         titleLabel.setId("user-management-title");
 
-        grid = new Grid<>("Users");
+        Label gridTitle = new Label("Users");
+        gridTitle.setId("grid-title");
+
+        grid = new Grid<>();
         grid.setId("users-grid");
         grid.setSizeFull();
 
         grid.addColumn(user -> sanitizeHtml(user.getUsername()))
-                .setCaption("Username").setId("username-column")
+                .setHeader("Username").setKey("username-column")
                 .setResizable(true);
 
         grid.addColumn(
                 user -> user.getRole() != null ? user.getRole().toString() : "")
-                .setCaption("Role").setId("role-column").setResizable(true);
+                .setHeader("Role").setKey("role-column").setResizable(true);
 
-        grid.addColumn(user -> createRoleComboBox(user),
-                new ComponentRenderer()).setCaption("Change Role")
-                .setId("change-role-column");
+        grid.addColumn(new ComponentRenderer<Vaadin8ComboBox<User.Role>, User>(
+                user -> createRoleComboBox(user))).setHeader("Change Role")
+                .setKey("change-role-column");
+        grid.addColumn(new ComponentRenderer<Button, User>(
+                user -> createDeleteButton(user))).setHeader("Actions")
+                .setKey("actions-column");
 
-        grid.addColumn(user -> createDeleteButton(user),
-                new ComponentRenderer()).setCaption("Actions")
-                .setId("actions-column");
-
-        contentLayout.addComponents(titleLabel, grid);
-        addComponent(contentLayout);
+        contentLayout.add(titleLabel, gridTitle, grid);
+        add(contentLayout);
 
         refreshGrid();
     }
@@ -146,21 +148,21 @@ public class UserManagementView extends VerticalLayout
      *            the user whose role can be changed
      * @return the role change ComboBox
      */
-    private ComboBox<User.Role> createRoleComboBox(User user) {
-        ComboBox<User.Role> roleCombo = new ComboBox<>();
+    private Vaadin8ComboBox<User.Role> createRoleComboBox(User user) {
+        Vaadin8ComboBox<User.Role> roleCombo = new Vaadin8ComboBox<>();
         roleCombo.setItems(Arrays.asList(User.Role.USER, User.Role.ADMIN));
-        roleCombo.setEmptySelectionAllowed(false);
+        roleCombo.setClearButtonVisible(false);
         roleCombo.setValue(user.getRole());
         roleCombo.setWidth("120px");
 
         // Prevent self-demotion
         if (isCurrentUser(user)) {
             roleCombo.setEnabled(false);
-            roleCombo.setDescription("You cannot change your own role");
+            roleCombo.setTooltipText("You cannot change your own role");
         }
 
         roleCombo.addValueChangeListener(event -> {
-            if (event.isUserOriginated()) {
+            if (event.isFromClient()) {
                 User.Role newRole = event.getValue();
                 if (newRole == null) {
                     return;
@@ -171,10 +173,11 @@ public class UserManagementView extends VerticalLayout
                     LOGGER.info(
                             "user_role_changed: targetUserId={}, newRole={}",
                             user.getId(), newRole);
-                    Notification.show(
-                            "Role updated for "
-                                    + sanitizeHtml(user.getUsername()),
-                            Notification.Type.TRAY_NOTIFICATION);
+                    Notification
+                            .show("Role updated for "
+                                    + sanitizeHtml(user.getUsername()), 5000,
+                                    Position.BOTTOM_END)
+                            .addThemeVariants(NotificationVariant.INFO);
 
                     // Refresh the shared cache and broadcast to all UIs
                     appDataCache.refreshUsers();
@@ -182,9 +185,9 @@ public class UserManagementView extends VerticalLayout
                     LOGGER.error(
                             "user_role_change_failed: targetUserId={}, error={}",
                             user.getId(), ex.getMessage());
-                    Notification.show(
-                            "Failed to update role: " + ex.getMessage(),
-                            Notification.Type.ERROR_MESSAGE);
+                    Notification
+                            .show("Failed to update role: " + ex.getMessage())
+                            .addThemeVariants(NotificationVariant.ERROR);
                     refreshGrid();
                 }
             }
@@ -203,18 +206,18 @@ public class UserManagementView extends VerticalLayout
      */
     private Button createDeleteButton(User user) {
         Button deleteButton = new Button("Delete");
-        deleteButton.addStyleName("danger");
+        deleteButton.addClassName("danger");
 
         // Prevent self-deletion
         if (isCurrentUser(user)) {
             deleteButton.setEnabled(false);
-            deleteButton.setDescription("You cannot delete your own account");
+            deleteButton.setTooltipText("You cannot delete your own account");
         }
 
         deleteButton.addClickListener(event -> {
             if (!isAdmin()) {
-                Notification.show("Access denied.",
-                        Notification.Type.ERROR_MESSAGE);
+                Notification.show("Access denied.")
+                        .addThemeVariants(NotificationVariant.ERROR);
                 return;
             }
             try {
@@ -222,16 +225,18 @@ public class UserManagementView extends VerticalLayout
                 userService.removeUser(user.getId());
                 LOGGER.info("user_deleted: targetUserId={}, username={}",
                         user.getId(), deletedUsername);
-                Notification.show("User '" + deletedUsername + "' deleted.",
-                        Notification.Type.TRAY_NOTIFICATION);
+                Notification
+                        .show("User '" + deletedUsername + "' deleted.", 5000,
+                                Position.BOTTOM_END)
+                        .addThemeVariants(NotificationVariant.INFO);
 
                 // Refresh the shared cache and broadcast to all UIs
                 appDataCache.refreshUsers();
             } catch (Exception ex) {
                 LOGGER.error("user_delete_failed: targetUserId={}, error={}",
                         user.getId(), ex.getMessage());
-                Notification.show("Failed to delete user: " + ex.getMessage(),
-                        Notification.Type.ERROR_MESSAGE);
+                Notification.show("Failed to delete user: " + ex.getMessage())
+                        .addThemeVariants(NotificationVariant.ERROR);
                 refreshGrid();
             }
         });
@@ -280,26 +285,32 @@ public class UserManagementView extends VerticalLayout
 
     /**
      * Checks whether the current user has the ADMIN role. Can be overridden in
-     * tests where no {@link AppUI} is available.
+     * tests where no {@link UIDataCache} is available.
      *
      * @return {@code true} if the current user is an admin
      */
-    public boolean isAdmin() {
-        return ((AppUI) getUI()).isAdmin();
+    protected boolean isAdmin() {
+        if (uiDataCache != null) {
+            return uiDataCache.isAdmin();
+        }
+        return false;
     }
 
     /**
      * Checks whether a real user (not guest) is currently logged in. Can be
-     * overridden in tests where no {@link AppUI} is available.
+     * overridden in tests where no {@link UIDataCache} is available.
      *
      * @return {@code true} if the current user is authenticated
      */
-    public boolean isLoggedIn() {
-        return ((AppUI) getUI()).isLoggedIn();
+    protected boolean isLoggedIn() {
+        if (uiDataCache != null) {
+            return uiDataCache.isLoggedIn();
+        }
+        return false;
     }
 
     public void onUserDataChanged() {
-        final UI ui = getUI();
+        final UI ui = getUI().orElse(null);
         if (ui == null) {
             return;
         }

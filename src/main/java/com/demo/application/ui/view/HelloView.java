@@ -1,24 +1,26 @@
 package com.demo.application.ui.view;
 
 import java.time.LocalDate;
+import java.util.Locale;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.vaadin.data.Binder;
-import com.vaadin.data.HasValue.ValueChangeListener;
-import com.vaadin.server.ExternalResource;
-import com.vaadin.shared.ui.ContentMode;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.DateField;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Image;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.Layout;
-import com.vaadin.ui.ProgressBar;
-import com.vaadin.ui.TextField;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.themes.ValoTheme;
+import com.vaadin.featurepack.shared.ui.ContentMode;
+import com.vaadin.featurepack.ui.HorizontalLayout;
+import com.vaadin.featurepack.ui.Label;
+import com.vaadin.featurepack.ui.VerticalLayout;
+import com.vaadin.flow.component.AbstractField.ComponentValueChangeEvent;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.HasValue.ValueChangeListener;
+import com.vaadin.flow.component.Text;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.datepicker.DatePicker;
+import com.vaadin.flow.component.html.Image;
+import com.vaadin.flow.component.progressbar.ProgressBar;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.binder.Binder;
+import com.vaadin.flow.theme.lumo.LumoUtility;
 
 /**
  * Dummy implementation for HelloView.
@@ -31,7 +33,7 @@ public class HelloView extends VerticalLayout implements LoginChangeListener {
     public HelloView() {
         setMargin(false); // mainView already has margin
 
-        addComponent(new Label(
+        add(new Label(
                 "Hello! Here are some random components to play with "
                         + "(and some cute deer).<br>No changes persist within "
                         + "this view, see the other views for that.<br>"
@@ -43,25 +45,24 @@ public class HelloView extends VerticalLayout implements LoginChangeListener {
         responsiveRow.setStyleName("hello-content"); // custom styles
 
         // form content on the left
-        final Layout formContent = createLeftSide();
-        formContent.addStyleName("hello-form"); // custom styles
+        final Component formContent = createLeftSide();
+        formContent.addClassNames("hello-form"); // custom styles
 
         // image on the right, screenshot from Brownville's Food Pantry for Deer
-        Image image = new Image(null, new ExternalResource("images/image.png"));
-        image.setStyleName("hello-image"); // custom styles
+        Image image = new Image("images/image.png", null);
+        image.setClassName("hello-image"); // custom styles
 
         // build the view
-        responsiveRow.addComponents(formContent, image);
-        addComponent(responsiveRow);
+        responsiveRow.add(formContent, image);
+        add(responsiveRow);
     }
 
     @Override
     public void attach() {
-        super.attach();
         LOGGER.info("attached");
     }
 
-    private Layout createLeftSide() {
+    private Component createLeftSide() {
         // this is not a 'real' form, so no FormLayout
         final VerticalLayout formContent = new VerticalLayout();
         formContent.setMargin(false);
@@ -72,9 +73,12 @@ public class HelloView extends VerticalLayout implements LoginChangeListener {
 
         // input fields
         TextField nameInput = new TextField("Type your name here:");
-        DateField dateInput = new DateField("Select a date:");
+        DatePicker dateInput = new DatePicker("Select a date:");
         dateInput.setValue(LocalDate.now());
-        dateInput.setDateFormat("yyyy-MM-dd");
+        dateInput.setLocale(Locale.forLanguageTag("sv-SE"));
+        // dateInput.setDateFormat("yyyy-MM-dd");/* Auto-migration: TODO:
+        // setDateFormat is no longer support. Please refactor to use
+        // 'setLocale' instead. */
 
         // button below the fields for doing random stuff with the input
         Button button = new Button("Add a line of text below");
@@ -93,9 +97,9 @@ public class HelloView extends VerticalLayout implements LoginChangeListener {
 
         // two required fields, the values aren't actually used
         final TextField required1 = new TextField("Styled required field");
-        required1.addStyleName(ValoTheme.TEXTFIELD_BORDERLESS);
+        required1.addClassNames(LumoUtility.Border.NONE);
         // borderless style also removes the background
-        required1.addStyleName("custom-bg"); // custom styles
+        required1.addClassName("custom-bg"); // custom styles
         required1.setRequiredIndicatorVisible(true);
 
         final TextField required2 = new TextField("Normal required field");
@@ -104,17 +108,18 @@ public class HelloView extends VerticalLayout implements LoginChangeListener {
 
         // a progress bar below required fields
         final ProgressBar progressBar = new ProgressBar();
-        progressBar.setCaption("Progress of filling required fields:");
         progressBar.setSizeFull();
 
         // build the form content
-        inputRow.addComponents(nameInput, dateInput);
+        inputRow.add(nameInput, dateInput);
 
-        requiredFieldsRow.addComponents(required1, required2);
-        requiredFieldsAndProgress.addComponent(requiredFieldsRow);
-        requiredFieldsAndProgress.addComponent(progressBar);
+        requiredFieldsRow.add(required1, required2);
+        requiredFieldsAndProgress.add(requiredFieldsRow);
+        requiredFieldsAndProgress
+                .add(new Text("Progress of filling required fields:"));
+        requiredFieldsAndProgress.add(progressBar);
 
-        formContent.addComponents(inputRow, button, linesContainer,
+        formContent.add(inputRow, button, linesContainer,
                 requiredFieldsAndProgress);
 
         // form logic, such as it is
@@ -140,7 +145,7 @@ public class HelloView extends VerticalLayout implements LoginChangeListener {
     }
 
     private void handleInputFieldValuesAndValidateRequiredFields(Button button,
-            TextField nameInput, DateField dateInput,
+            TextField nameInput, DatePicker dateInput,
             final VerticalLayout linesContainer, Binder<String> binder1,
             Binder<String> binder2) {
         button.addClickListener(e -> {
@@ -151,14 +156,14 @@ public class HelloView extends VerticalLayout implements LoginChangeListener {
                 name = "Stranger";
             }
             LocalDate date = dateInput.getValue();
-            linesContainer.addComponent(new Label(
+            linesContainer.add(new Label(
                     "Thanks, " + name + ", your date selection: " + date));
         });
     }
 
     private void handleProgressBarUpdates(final ProgressBar progressBar,
             final TextField requiredField1, final TextField requiredField2) {
-        ValueChangeListener<String> progressListener = e -> {
+        ValueChangeListener<ComponentValueChangeEvent<TextField, String>> progressListener = e -> {
             String value1 = requiredField1.getValue();
             String value2 = requiredField2.getValue();
 
@@ -178,7 +183,7 @@ public class HelloView extends VerticalLayout implements LoginChangeListener {
         requiredField2.addValueChangeListener(progressListener);
 
         // initialize progress bar
-        progressListener.valueChange(null);
+        progressListener.valueChanged(null);
     }
 
     /** {@inheritDoc} */

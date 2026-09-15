@@ -4,8 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-
-import com.vaadin.server.VaadinSession;
+import com.vaadin.flow.server.VaadinSession;
 
 /**
  * Bridges Spring Security's thread-local {@link SecurityContextHolder} with
@@ -35,7 +34,7 @@ public final class VaadinSessionSecurityContextHolder {
     /**
      * Session attribute key used to store the {@link Authentication}.
      */
-    private static final String SESSION_AUTH_KEY = "demo.security.authentication";
+    static final String SESSION_AUTH_KEY = "demo.security.authentication";
 
     private VaadinSessionSecurityContextHolder() {
         // utility class

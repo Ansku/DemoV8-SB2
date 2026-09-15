@@ -9,25 +9,28 @@ import java.util.function.Consumer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.vaadin.tatu.TwinColSelect;
 
 import com.demo.application.data.Availability;
 import com.demo.application.data.Category;
 import com.demo.application.data.Product;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.ComboBox;
-import com.vaadin.ui.FormLayout;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Notification;
-import com.vaadin.ui.TextField;
-import com.vaadin.ui.TwinColSelect;
-import com.vaadin.ui.Window;
+import com.vaadin.featurepack.ui.FormLayout;
+import com.vaadin.featurepack.ui.HorizontalLayout;
+import com.vaadin.featurepack.ui.Vaadin8ComboBox;
+import com.vaadin.featurepack.util.V8Utils;
+import com.vaadin.flow.component.ModalityMode;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.dialog.Dialog;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
+import com.vaadin.flow.component.textfield.TextField;
 
 /**
  * Dialog window for adding a new or editing an existing {@link Product}.
  * Provides fields for product name, price, availability, stock count, and
  * categories with input validation.
  */
-public class AddProductDialog extends Window {
+public class AddProductDialog extends Dialog {
 
     private static final Logger LOGGER = LoggerFactory
             .getLogger(AddProductDialog.class);
@@ -37,17 +40,19 @@ public class AddProductDialog extends Window {
 
     private final TextField productNameField;
     private final TextField priceField;
-    private final ComboBox<Availability> availabilityCombo;
+    private final Vaadin8ComboBox<Availability> availabilityCombo;
     private final TextField stockCountField;
     private final TwinColSelect<Category> categorySelect;
 
-    /** The product being edited, or {@code null} when creating a new product. */
+    /**
+     * The product being edited, or {@code null} when creating a new product.
+     */
     private final Product editingProduct;
 
     /**
      * Optional callback invoked on {@link #detach()} to auto-save the current
-     * field values as a draft when the dialog is closed without an explicit Save
-     * or Cancel (e.g. browser close, session timeout).
+     * field values as a draft when the dialog is closed without an explicit
+     * Save or Cancel (e.g. browser close, session timeout).
      */
     private Consumer<Product> draftSaveCallback;
 
@@ -88,12 +93,12 @@ public class AddProductDialog extends Window {
     public AddProductDialog(Collection<Category> availableCategories,
             Consumer<Product> onSave, Product existingProduct) {
         super(existingProduct != null ? "Edit Product" : "Add Product");
-        this.editingProduct = existingProduct;
-        this.completed = false;
-        setModal(true);
+        editingProduct = existingProduct;
+        completed = false;
+        setModality(ModalityMode.STRICT);
         setResizable(false);
         setWidth("500px");
-        center();
+        V8Utils.center(this);
 
         FormLayout form = new FormLayout();
         form.setMargin(true);
@@ -107,9 +112,9 @@ public class AddProductDialog extends Window {
         priceField.setWidth("100%");
         priceField.setRequiredIndicatorVisible(true);
 
-        availabilityCombo = new ComboBox<>("Availability");
+        availabilityCombo = new Vaadin8ComboBox<>("Availability");
         availabilityCombo.setItems(Arrays.asList(Availability.values()));
-        availabilityCombo.setEmptySelectionAllowed(false);
+        availabilityCombo.setClearButtonVisible(false);
         availabilityCombo.setValue(Availability.COMING);
         availabilityCombo.setWidth("100%");
         availabilityCombo.setRequiredIndicatorVisible(true);
@@ -119,12 +124,13 @@ public class AddProductDialog extends Window {
         stockCountField.setWidth("100%");
         stockCountField.setRequiredIndicatorVisible(true);
 
-        categorySelect = new TwinColSelect<>("Categories");
+        categorySelect = new TwinColSelect<>();
+        categorySelect.setLabel("Categories");
         categorySelect.setItems(availableCategories);
-        categorySelect.setItemCaptionGenerator(Category::getName);
+        categorySelect.setItemLabelGenerator(Category::getName);
         categorySelect.setWidth("100%");
 
-        form.addComponents(productNameField, priceField, availabilityCombo,
+        form.add(productNameField, priceField, availabilityCombo,
                 stockCountField, categorySelect);
 
         // Pre-fill fields when editing an existing product
@@ -169,8 +175,8 @@ public class AddProductDialog extends Window {
         HorizontalLayout buttons = new HorizontalLayout(saveButton,
                 cancelButton);
 
-        form.addComponent(buttons);
-        setContent(form);
+        form.add(buttons);
+        add(form);
     }
 
     /**
@@ -186,7 +192,7 @@ public class AddProductDialog extends Window {
     }
 
     @Override
-    public void detach() {
+    public void close() {
         if (!completed && draftSaveCallback != null) {
             Product draft = buildDraftProduct();
             if (draft != null) {
@@ -197,7 +203,7 @@ public class AddProductDialog extends Window {
                 draftSaveCallback.accept(draft);
             }
         }
-        super.detach();
+        super.close();
     }
 
     /**
@@ -257,18 +263,18 @@ public class AddProductDialog extends Window {
     private Product validateAndBuild() {
         String name = productNameField.getValue();
         if (name == null || name.trim().isEmpty()) {
-            Notification.show("Product name is required.",
-                    Notification.Type.WARNING_MESSAGE);
+            Notification.show("Product name is required.")
+                    .addThemeVariants(NotificationVariant.LUMO_WARNING);
             return null;
         }
         name = name.trim();
         if (name.length() < PRODUCT_NAME_MIN_LENGTH
                 || name.length() > PRODUCT_NAME_MAX_LENGTH) {
-            Notification.show(
-                    "Product name must be between " + PRODUCT_NAME_MIN_LENGTH
-                            + " and " + PRODUCT_NAME_MAX_LENGTH
-                            + " characters.",
-                    Notification.Type.WARNING_MESSAGE);
+            Notification
+                    .show("Product name must be between "
+                            + PRODUCT_NAME_MIN_LENGTH + " and "
+                            + PRODUCT_NAME_MAX_LENGTH + " characters.")
+                    .addThemeVariants(NotificationVariant.LUMO_WARNING);
             return null;
         }
 
@@ -276,20 +282,20 @@ public class AddProductDialog extends Window {
         try {
             price = new BigDecimal(priceField.getValue().trim());
             if (price.compareTo(BigDecimal.ZERO) < 0) {
-                Notification.show("Price must not be negative.",
-                        Notification.Type.WARNING_MESSAGE);
+                Notification.show("Price must not be negative.")
+                        .addThemeVariants(NotificationVariant.LUMO_WARNING);
                 return null;
             }
         } catch (NumberFormatException e) {
-            Notification.show("Price must be a valid number.",
-                    Notification.Type.WARNING_MESSAGE);
+            Notification.show("Price must be a valid number.")
+                    .addThemeVariants(NotificationVariant.LUMO_WARNING);
             return null;
         }
 
         Availability availability = availabilityCombo.getValue();
         if (availability == null) {
-            Notification.show("Availability is required.",
-                    Notification.Type.WARNING_MESSAGE);
+            Notification.show("Availability is required.")
+                    .addThemeVariants(NotificationVariant.LUMO_WARNING);
             return null;
         }
 
@@ -297,13 +303,13 @@ public class AddProductDialog extends Window {
         try {
             stockCount = Integer.parseInt(stockCountField.getValue().trim());
             if (stockCount < 0) {
-                Notification.show("Stock count must not be negative.",
-                        Notification.Type.WARNING_MESSAGE);
+                Notification.show("Stock count must not be negative.")
+                        .addThemeVariants(NotificationVariant.LUMO_WARNING);
                 return null;
             }
         } catch (NumberFormatException e) {
-            Notification.show("Stock count must be a valid integer.",
-                    Notification.Type.WARNING_MESSAGE);
+            Notification.show("Stock count must be a valid integer.")
+                    .addThemeVariants(NotificationVariant.LUMO_WARNING);
             return null;
         }
 

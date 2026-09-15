@@ -1,21 +1,21 @@
 package com.demo.application.ui.view;
 
-import com.demo.application.service.AppDataCache;
+import com.demo.application.service.UIDataCache;
 
 /**
- * Mock implementation of CategoryView for testing purposes. Fakes login handling
- * to depend only on LoginChangeEvents to allow testing of login-dependent
- * features without requiring actual authentication. Also provides a local
- * {@link DataSet} store so that {@link com.demo.application.ui.AppUI AppUI} is
- * not needed.
+ * Mock implementation of CategoryView for testing purposes. Fakes login
+ * handling to depend only on LoginChangeEvents to allow testing of
+ * login-dependent features without requiring actual authentication. Also
+ * provides a local {@link DataSet} store so that {@link UIDataCache} is not
+ * needed.
  */
 public class MockCategoryView extends CategoryView {
     private boolean loggedIn = false;
     private boolean admin = false;
     private DataSet rememberedDataSet = DataSet.MOCK;
 
-    public MockCategoryView(AppDataCache appDataCache) {
-        super(appDataCache);
+    public MockCategoryView(UIDataCache uiDataCache) {
+        super(uiDataCache);
     }
 
     @Override

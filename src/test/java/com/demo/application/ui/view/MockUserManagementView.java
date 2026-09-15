@@ -1,7 +1,7 @@
 package com.demo.application.ui.view;
 
 import com.demo.application.data.User;
-import com.demo.application.service.AppDataCache;
+import com.demo.application.service.UIDataCache;
 
 /**
  * Mock implementation of UserManagementView for testing purposes. Fakes login
@@ -14,8 +14,8 @@ public class MockUserManagementView extends UserManagementView {
     private boolean admin = false;
     private String currentUsername = "Guest";
 
-    public MockUserManagementView(AppDataCache appDataCache) {
-        super(appDataCache);
+    public MockUserManagementView(UIDataCache uiDataCache) {
+        super(uiDataCache);
     }
 
     @Override

@@ -1,4 +1,4 @@
-package com.demo.application.ui;
+package com.demo.application.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -7,59 +7,42 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.context.support.WebApplicationContextUtils;
 
 import com.demo.application.security.SecurityLog;
 import com.demo.application.security.UserIdentity;
 import com.demo.application.security.VaadinSessionSecurityContextHolder;
 import com.demo.application.ui.view.DataSet;
-import com.vaadin.annotations.Push;
-import com.vaadin.annotations.Theme;
-import com.vaadin.annotations.Title;
-import com.vaadin.server.RequestHandler;
-import com.vaadin.server.VaadinRequest;
-import com.vaadin.server.VaadinResponse;
-import com.vaadin.server.VaadinSession;
-import com.vaadin.spring.annotation.SpringUI;
-import com.vaadin.ui.UI;
+import com.vaadin.flow.server.VaadinServlet;
+import com.vaadin.flow.server.VaadinServletService;
+import com.vaadin.flow.spring.annotation.SpringComponent;
+import com.vaadin.flow.spring.annotation.UIScope;
 
-@Title("###V8-SB2###")
-@Theme("v8sb2")
-@SpringUI
-@Push
-public class AppUI extends UI {
+import jakarta.annotation.PostConstruct;
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(AppUI.class);
+/**
+ * Application-scoped (per-UI) bean that holds per-UI state such as the active
+ * data set and provides authentication helper methods.
+ */
+@SpringComponent
+@UIScope
+public class UIDataCache {
+
+    private static final Logger LOGGER = LoggerFactory
+            .getLogger(UIDataCache.class);
 
     @Value("${spring.datasource.url:}")
     private String dataSourceUrl;
 
-    private final MainView mainView;
+    private transient AppDataCache appDataCache;
 
-    public AppUI(final MainView mainView) {
-        super();
-        this.mainView = mainView;
+    public UIDataCache(AppDataCache appDataCache) {
+        this.appDataCache = appDataCache;
     }
 
-    @Override
-    protected void init(VaadinRequest request) {
-        // MDC userId/ts is set globally by UserIdMdcFilter for the duration of
-        // each request. This UI init runs during a normal request, so avoid
-        // managing MDC here to keep behavior consistent.
-
-        // Restore Spring Security context from VaadinSession on every request
-        // (including WebSocket push messages), where the thread-local
-        // SecurityContextHolder may be empty.
-        getSession().addRequestHandler(new RequestHandler() {
-            @Override
-            public boolean handleRequest(VaadinSession session,
-                    VaadinRequest request, VaadinResponse response) {
-                VaadinSessionSecurityContextHolder.restoreSecurityContext();
-                SecurityLog.syncMdcFromAuthentication(
-                        VaadinSessionSecurityContextHolder.getAuthentication());
-                return false; // continue normal request handling
-            }
-        });
-
+    @PostConstruct
+    void init() {
         boolean datasourceConfigured = dataSourceUrl != null
                 && !dataSourceUrl.trim().isEmpty();
 
@@ -70,8 +53,6 @@ public class AppUI extends UI {
 
         LOGGER.info("ui_init: datasourceConfigured={}, currentUser={}",
                 datasourceConfigured, getCurrentUsername());
-
-        setContent(mainView);
     }
 
     /**
@@ -92,6 +73,27 @@ public class AppUI extends UI {
             SecurityLog.syncMdcFromAuthentication(guestAuth);
             LOGGER.debug("auth_initialized: defaulting to Guest");
         }
+    }
+
+    public AppDataCache getAppDataCache() {
+        if (appDataCache == null) {
+            VaadinServletService service = (VaadinServletService) VaadinServletService
+                    .getCurrent();
+            if (service == null) {
+                throw new IllegalStateException(
+                        "app_data_cache_unavailable: no current VaadinServletService");
+            }
+            VaadinServlet servlet = service.getServlet();
+            WebApplicationContext context = WebApplicationContextUtils
+                    .getWebApplicationContext(servlet.getServletContext());
+            if (context == null) {
+                throw new IllegalStateException(
+                        "app_data_cache_unavailable: no Spring WebApplicationContext");
+            }
+            appDataCache = context.getBean(AppDataCache.class);
+            LOGGER.debug("app_data_cache_rehydrated_after_deserialization");
+        }
+        return appDataCache;
     }
 
     /**
@@ -186,4 +188,21 @@ public class AppUI extends UI {
         return username.trim();
     }
 
+    /**
+     * Restores authentication from Vaadin session and syncs MDC for the current
+     * request. Must be called from a Vaadin lifecycle phase where the session
+     * is locked (for example MainView.attach()).
+     */
+    public void restoreSecurityContextForCurrentRequest() {
+        VaadinServletService currentService = (VaadinServletService) VaadinServletService
+                .getCurrent();
+        if (currentService == null) {
+            LOGGER.debug("security_context_restore_skipped: "
+                    + "no current VaadinService");
+            return;
+        }
+        VaadinSessionSecurityContextHolder.restoreSecurityContext();
+        SecurityLog.syncMdcFromAuthentication(
+                VaadinSessionSecurityContextHolder.getAuthentication());
+    }
 }

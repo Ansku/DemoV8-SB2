@@ -15,7 +15,7 @@ import com.demo.application.data.User;
 import com.demo.application.security.SecurityLog;
 import com.demo.application.security.UserIdentity;
 import com.demo.application.security.VaadinSessionSecurityContextHolder;
-import com.demo.application.service.AppDataCache;
+import com.demo.application.service.UIDataCache;
 import com.demo.application.service.UserService;
 import com.demo.application.ui.view.AboutView;
 import com.demo.application.ui.view.CategoryView;
@@ -24,23 +24,27 @@ import com.demo.application.ui.view.LoginChangeEvent;
 import com.demo.application.ui.view.LoginChangeListener;
 import com.demo.application.ui.view.ProductView;
 import com.demo.application.ui.view.UserManagementView;
-import com.vaadin.spring.annotation.SpringComponent;
-import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.ComboBox;
-import com.vaadin.ui.Component;
-import com.vaadin.ui.CssLayout;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.Layout;
-import com.vaadin.ui.Notification;
-import com.vaadin.ui.PopupView;
-import com.vaadin.ui.TextField;
-import com.vaadin.ui.VerticalLayout;
+import com.vaadin.featurepack.ui.Alignment;
+import com.vaadin.featurepack.ui.HorizontalLayout;
+import com.vaadin.featurepack.ui.Label;
+import com.vaadin.featurepack.ui.Vaadin8ComboBox;
+import com.vaadin.featurepack.ui.VerticalLayout;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
+import com.vaadin.flow.component.popover.Popover;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.auth.AnonymousAllowed;
+import com.vaadin.flow.spring.annotation.SpringComponent;
+import com.vaadin.flow.spring.annotation.UIScope;
 
 @SpringComponent
 @UIScope
+@Route
+@AnonymousAllowed
 public class MainView extends VerticalLayout {
 
     private static final Logger LOGGER = LoggerFactory
@@ -48,26 +52,26 @@ public class MainView extends VerticalLayout {
 
     private static final String CUSTOM_BG = "custom-bg";
 
-    private final AppDataCache appDataCache;
-    private final UserService userService;
+    private transient final UserService userService;
+    private transient final UIDataCache uiDataCache;
 
     private Label userLabel;
 
     private Button loginToggle;
 
-    private PopupView loginPopup;
+    private Popover loginPopup;
 
     private Button registerButton;
 
-    private PopupView registerPopup;
+    private Popover registerPopup;
 
-    private ComboBox<String> usernameSelect;
+    private Vaadin8ComboBox<String> usernameSelect;
 
     private Component currentView;
 
     private Button usersBtn;
 
-    public MainView(AppDataCache appDataCache) {
+    public MainView(UIDataCache uiDataCache) {
         super();
         // VerticalLayout:
         // setMargin(true) and setSpacing(true) on by default
@@ -76,18 +80,19 @@ public class MainView extends VerticalLayout {
         // a bit darker background so that borderless fields can be white
         setStyleName(CUSTOM_BG);
 
-        this.appDataCache = appDataCache;
-        userService = appDataCache.getUserService();
+        this.uiDataCache = uiDataCache;
+        userService = uiDataCache.getAppDataCache().getUserService();
     }
 
     @Override
     public void attach() {
-        super.attach();
-        removeAllComponents();
+        // Ensure the security context is properly initialized for the current
+        // request.
+        if (uiDataCache != null) {
+            uiDataCache.restoreSecurityContextForCurrentRequest();
+        }
+        removeAll();
         init();
-        // Authentication is already initialized:
-        // - Production: AppUI.init() calls ensureAuthenticationInitialized()
-        // - Tests: SecurityContextHolder is configured in setUp()
         refreshLoginStatus();
     }
 
@@ -102,13 +107,13 @@ public class MainView extends VerticalLayout {
 
         // sub-view content container below the nav bar
         // single element content expected, no need for bells and whistles
-        final CssLayout subViewContent = new CssLayout();
+        final Div subViewContent = new Div();
         subViewContent.setId("subview-content");
         subViewContent.setWidthFull(); // every layer must be full width
 
         // nav bar contents and sub-view content initialization logic,
         // random view names
-        Label versionLabel = new Label("V8 / SB2");
+        Label versionLabel = new Label("V25 / SB4");
         versionLabel.setId("nav-version");
 
         Button helloBtn = new Button("Hello",
@@ -133,55 +138,55 @@ public class MainView extends VerticalLayout {
         loginLayout.setId("nav-login-layout");
 
         // build the main view
-        navBar.addComponents(versionLabel, helloBtn, aboutBtn, categoryBtn,
-                productBtn, usersBtn, loginLayout);
+        navBar.add(versionLabel, helloBtn, aboutBtn, categoryBtn, productBtn,
+                usersBtn, loginLayout);
         navBar.setComponentAlignment(versionLabel, Alignment.MIDDLE_LEFT);
         navBar.setComponentAlignment(loginLayout, Alignment.MIDDLE_RIGHT);
         navBar.setExpandRatio(loginLayout, 1.0f);
 
-        addComponents(navBar, subViewContent);
+        add(navBar, subViewContent);
 
         // show initial sub-view
         showView(new HelloView(), subViewContent);
     }
 
     protected ProductView createProductView() {
-        return new ProductView(appDataCache);
+        return new ProductView(uiDataCache);
     }
 
     protected CategoryView createCategoryView() {
-        return new CategoryView(appDataCache);
+        return new CategoryView(uiDataCache);
     }
 
     protected UserManagementView createUserManagementView() {
-        return new UserManagementView(appDataCache);
+        return new UserManagementView(uiDataCache);
     }
 
     protected AboutView createAboutView() {
-        return new AboutView(appDataCache);
+        return new AboutView(uiDataCache);
     }
 
     /**
      * Checks whether a real user (not guest) is currently logged in. Delegates
-     * to {@link AppUI} in production; falls back to the security context
-     * directly when no {@code AppUI} is available (e.g. in unit tests).
+     * to {@link UIDataCache} in production; falls back to the security context
+     * directly when no {@link UIDataCache} is available (e.g. in unit tests).
      *
      * @return {@code true} if the current user is not a guest
      */
     private boolean isLoggedIn() {
-        if (getUI() instanceof AppUI) {
-            return ((AppUI) getUI()).isLoggedIn();
+        if (uiDataCache != null) {
+            return uiDataCache.isLoggedIn();
         }
-        // Fallback for unit tests where the UI is not an AppUI
+        // Fallback for unit tests where the UI is not an UIDataCache
         String username = getCurrentUsername();
         return username != null && !UserIdentity.GUEST_USER_ID.equals(username);
     }
 
     /**
      * Creates the login area for the navigation bar. Contains a user label and
-     * a single button. When logged out, the button opens a {@link PopupView}
-     * with a username selector and Login/Cancel actions. When logged in, the
-     * button directly logs the user out.
+     * a single button. When logged out, the button opens a {@link Popover} with
+     * a username selector and Login/Cancel actions. When logged in, the button
+     * directly logs the user out.
      *
      * @return the login area layout
      */
@@ -189,9 +194,9 @@ public class MainView extends VerticalLayout {
         userLabel = new Label(getUserText());
         userLabel.setId("nav-user");
 
-        loginPopup = new PopupView(null, createLoginPopupContent());
+        loginPopup = new Popover(createLoginPopupContent());
         loginPopup.setId("nav-login-popup");
-        loginPopup.setHideOnMouseOut(false);
+        // loginPopup.setHideOnMouseOut(false);
 
         loginToggle = new Button();
         loginToggle.setId("nav-login");
@@ -202,18 +207,18 @@ public class MainView extends VerticalLayout {
                 refreshLoginStatus();
             } else {
                 // Logged out (guest): button opens login popup
-                loginPopup.setPopupVisible(true);
+                loginPopup.open();
             }
         });
 
-        registerPopup = new PopupView(null, createRegisterPopupContent());
+        registerPopup = new Popover(createRegisterPopupContent());
         registerPopup.setId("nav-register-popup");
-        registerPopup.setHideOnMouseOut(false);
+        // registerPopup.setHideOnMouseOut(false);
 
         registerButton = new Button("Register");
         registerButton.setId("nav-register");
         registerButton.addClickListener(click -> {
-            registerPopup.setPopupVisible(true);
+            registerPopup.open();
         });
 
         HorizontalLayout loginArea = new HorizontalLayout(userLabel, loginPopup,
@@ -230,9 +235,9 @@ public class MainView extends VerticalLayout {
         popupContent.setSpacing(true);
 
         // Popup content (persists across open/close)
-        usernameSelect = new ComboBox<>();
+        usernameSelect = new Vaadin8ComboBox<>();
         usernameSelect.setId("nav-login-username");
-        usernameSelect.setEmptySelectionAllowed(true);
+        usernameSelect.setClearButtonVisible(true);
         usernameSelect.setPlaceholder("Select user");
         usernameSelect.setWidth("160px");
         usernameSelect.setItems(loadAllUsernames());
@@ -246,7 +251,7 @@ public class MainView extends VerticalLayout {
         HorizontalLayout popupButtons = new HorizontalLayout(popupLoginButton,
                 popupCancelButton);
 
-        popupContent.addComponents(usernameSelect, popupButtons);
+        popupContent.add(usernameSelect, popupButtons);
 
         // Login button logic
         popupLoginButton.addClickListener(click -> {
@@ -295,14 +300,14 @@ public class MainView extends VerticalLayout {
                     previousUserId, safeForLog(selected));
 
             usernameSelect.setValue(null);
-            loginPopup.setPopupVisible(false);
+            loginPopup.close();
             refreshLoginStatus();
         });
 
         // Cancel button logic: reset contents and close popup
         popupCancelButton.addClickListener(click -> {
             usernameSelect.setValue(null);
-            loginPopup.setPopupVisible(false);
+            loginPopup.close();
         });
 
         return popupContent;
@@ -330,7 +335,7 @@ public class MainView extends VerticalLayout {
         Label validationLabel = new Label();
         validationLabel.setId("nav-register-validation");
         validationLabel.setVisible(false);
-        validationLabel.addStyleName("v-label-failure");
+        validationLabel.addClassName("v-label-failure");
 
         Button saveButton = new Button("Save");
         saveButton.setId("nav-register-save");
@@ -342,8 +347,7 @@ public class MainView extends VerticalLayout {
         HorizontalLayout popupButtons = new HorizontalLayout(saveButton,
                 cancelButton);
 
-        popupContent.addComponents(newUsernameField, validationLabel,
-                popupButtons);
+        popupContent.add(newUsernameField, validationLabel, popupButtons);
 
         // Live validation on value change
         newUsernameField.addValueChangeListener(event -> {
@@ -391,17 +395,18 @@ public class MainView extends VerticalLayout {
                 newUsernameField.clear();
                 validationLabel.setVisible(false);
                 saveButton.setEnabled(false);
-                registerPopup.setPopupVisible(false);
+                registerPopup.close();
 
                 // Refresh login popup ComboBox and pre-select the new user
                 usernameSelect.setItems(loadAllUsernames());
                 usernameSelect.setValue(username);
-                loginPopup.setPopupVisible(true);
+                loginPopup.open();
 
-                Notification.show(
-                        "User '" + username
+                Notification
+                        .show("User '" + username
                                 + "' registered successfully. Please log in.",
-                        Notification.Type.TRAY_NOTIFICATION);
+                                5000, Notification.Position.BOTTOM_END)
+                        .addThemeVariants(NotificationVariant.INFO);
             } catch (IllegalArgumentException ex) {
                 LOGGER.warn("user_registration_failed: username={}, reason={}",
                         safeForLog(username), ex.getMessage());
@@ -417,7 +422,7 @@ public class MainView extends VerticalLayout {
             newUsernameField.clear();
             validationLabel.setVisible(false);
             saveButton.setEnabled(false);
-            registerPopup.setPopupVisible(false);
+            registerPopup.close();
         });
 
         return popupContent;
@@ -503,17 +508,17 @@ public class MainView extends VerticalLayout {
 
     /**
      * Returns the username of the currently authenticated user. Delegates to
-     * {@link AppUI} in production; falls back to the security context directly
-     * when no {@code AppUI} is available (e.g. in unit tests).
+     * {@link UIDataCache} in production; falls back to the security context
+     * directly when no {@link UIDataCache} is available (e.g. in unit tests).
      *
      * @return the current username, or {@link UserIdentity#GUEST_USER_ID}
      */
     private String getCurrentUsername() {
-        if (getUI() instanceof AppUI) {
-            String username = ((AppUI) getUI()).getCurrentUsername();
+        if (uiDataCache != null) {
+            String username = uiDataCache.getCurrentUsername();
             return username != null ? username : UserIdentity.GUEST_USER_ID;
         }
-        // Fallback for unit tests where the UI is not an AppUI
+        // Fallback for unit tests where the UI is not a UIDataCache
         Authentication authentication = VaadinSessionSecurityContextHolder
                 .getAuthentication();
         if (authentication == null) {
@@ -561,14 +566,15 @@ public class MainView extends VerticalLayout {
     }
 
     private void refreshLoginStatus() {
-        if (userLabel != null) {
+        if (userLabel != null && loginToggle != null
+                && registerButton != null) {
             userLabel.setValue(getUserText());
 
             if (isLoggedIn()) {
-                loginToggle.setCaption("Logout");
+                loginToggle.setText("Logout");
                 registerButton.setVisible(false);
             } else {
-                loginToggle.setCaption("Login");
+                loginToggle.setText("Login");
                 registerButton.setVisible(true);
             }
 
@@ -598,9 +604,9 @@ public class MainView extends VerticalLayout {
         }
     }
 
-    private void showView(Component view, Layout subViewContent) {
-        subViewContent.removeAllComponents();
-        subViewContent.addComponent(view);
+    private void showView(Component view, Div subViewContent) {
+        subViewContent.removeAll();
+        subViewContent.add(view);
         currentView = view;
     }
 
